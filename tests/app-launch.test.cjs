@@ -761,7 +761,7 @@ test('plan tabs keep primary navigation visible and open working tools without p
     const cabaret = button('Open Bobbie’s Cabaret Show');
     const cabaretArt = cabaret.find(node => node.type?.name === 'FittedArtwork');
     assert.equal(cabaretArt.props.source, harness.artworkId('assets/characters/map-menu-cabaret.jpg'));
-    assert.equal(cabaretArt.props.resizeMode, 'cover');
+    assert.equal(cabaretArt.props.resizeMode, 'contain');
     assert.ok(cabaret.props.style.flat(Infinity).some(style => style?.width === '100%' && style?.maxWidth === 480));
     const spa = button('Open Em’s Pet Spa');
     assert.ok(spa.props.style.flat(Infinity).some(style => style?.width >= 190));
@@ -774,7 +774,7 @@ test('plan tabs keep primary navigation visible and open working tools without p
     for (const [label, file] of Object.entries(artworkFiles)) {
       const art = button(label).find(node => node.type?.name === 'FittedArtwork');
       assert.equal(art.props.source, harness.artworkId(`assets/characters/map-menu-${file}.jpg`));
-      assert.equal(art.props.resizeMode, 'cover');
+      assert.equal(art.props.resizeMode, 'contain');
       const artFrame = art.findByType('View');
       await act(() => artFrame.props.onLayout({nativeEvent:{layout:{width:150,height:120}}}));
       assert.equal(art.findByProps({testID:'payplace-artwork-mark'}).props.source,
@@ -782,7 +782,7 @@ test('plan tabs keep primary navigation visible and open working tools without p
     }
     const billsArt = button('Open Bills & Banking').find(node => node.type?.name === 'FittedArtwork');
     assert.equal(billsArt.props.source, harness.artworkId('assets/characters/billiam-canonical.png'));
-    assert.equal(billsArt.props.resizeMode, 'cover');
+    assert.equal(billsArt.props.resizeMode, 'contain');
     assert.ok(button('Open Chapo’s Kitchen').findAllByType('Text').every(node => node.props.numberOfLines === undefined));
     await press('Open Chapo’s Kitchen');
     assert.equal(button('Open Home').props.accessibilityState.selected, true);
@@ -797,7 +797,7 @@ test('plan tabs keep primary navigation visible and open working tools without p
       assert.equal(tab.props.accessibilityRole, 'tab');
       const art = tab.find(node => node.type?.name === 'FittedArtwork');
       assert.equal(art.props.source, harness.artworkId(`assets/characters/bottom-tab-${scene}.jpg`));
-      assert.equal(art.props.resizeMode, 'cover');
+      assert.equal(art.props.resizeMode, 'contain');
       assert.ok(tab.findAllByType('Text').every(text => text.props.numberOfLines === undefined),
         'large text may wrap instead of truncating the destination');
     }
@@ -979,7 +979,7 @@ test('compact money pages keep entries visible and open forms and neighborhood e
     await press('Open My Finances');
     const helpArt = button('How My Finances works').find(node => node.type?.name === 'FittedArtwork');
     assert.equal(helpArt.props.source, harness.artworkId('assets/characters/feature-how-home-works-daddy.png'));
-    assert.equal(helpArt.props.resizeMode, 'cover');
+    assert.equal(helpArt.props.resizeMode, 'contain');
     for (const [title, file] of [
       ['Review my bills', 'finances-bills-westley.jpg'],
       ['One small step', 'finances-step-tate.jpg'],
@@ -1125,7 +1125,7 @@ test('compact money pages keep entries visible and open forms and neighborhood e
     const budgetCategories = button('Open purchases and remembered categories')
       .find(node => node.type?.name === 'FittedArtwork');
     assert.equal(budgetCategories.props.source, harness.artworkId('assets/characters/budget-entry-purchases.jpg'));
-    assert.equal(budgetCategories.props.resizeMode, 'cover');
+    assert.equal(budgetCategories.props.resizeMode, 'contain');
     const editArtwork = button('Edit money info').find(node => node.type?.name === 'FittedArtwork');
     assert.equal(editArtwork.props.source, harness.artworkId('assets/characters/budget-entry-edit.jpg'));
     assert.equal(input('Current bank balance'), undefined);
