@@ -2406,6 +2406,8 @@ function OnboardingFlow({ initialAnswers, onProgress, onComplete, onExit, onSamp
 }
 
 function Header({ onSecurity, onHelp, onPlans, tab }) {
+  const { width } = useWindowDimensions();
+  const actionWidth = Math.max(96, Math.min(144, (width - 48) / 3));
   const helpArtwork = tab === "Finances" ? require("./assets/characters/feature-how-home-works-daddy.png")
     : tab === "Debt" ? require("./assets/characters/feature-how-debt-works.png")
       : require("./assets/characters/header-art-help.jpg");
@@ -2420,17 +2422,17 @@ function Header({ onSecurity, onHelp, onPlans, tab }) {
         </View>
       </View>
 
-      <View style={styles.headerActions}>
+      <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.headerActions}>
         {onHelp && <IllustratedButton artwork={helpArtwork} label="Help"
           accessibilityLabel={`How ${neighborhoodLabel(tab)} works`} onPress={onHelp}
-          style={styles.headerHelp} labelStyle={styles.compactArtLabel} />}
+          style={[styles.headerHelp, { width: actionWidth }]} labelStyle={styles.compactArtLabel} />}
         {onPlans && <IllustratedButton artwork={require("./assets/characters/header-art-plans.jpg")} label="Plans"
           testID="open-plans" accessibilityLabel="Open PayPlace plans" onPress={onPlans}
-          style={styles.headerPlans} labelStyle={styles.compactArtLabel} />}
+          style={[styles.headerPlans, { width: actionWidth }]} labelStyle={styles.compactArtLabel} />}
         {onSecurity && <IllustratedButton artwork={require("./assets/characters/header-art-security.jpg")} label="Security"
           accessibilityLabel="Open security and backup settings" onPress={onSecurity}
-          style={styles.headerSecurity} labelStyle={styles.compactArtLabel} />}
-      </View>
+          style={[styles.headerSecurity, { width: actionWidth }]} labelStyle={styles.compactArtLabel} />}
+      </ScrollView>
     </View>
   );
 }
@@ -4476,10 +4478,10 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     paddingBottom: 6,
   },
-  headerActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: 6, marginTop: 5 },
-  headerHelp: { flex: 1, minWidth: 72, minHeight: 65, borderColor: palette.purple },
-  headerPlans: { minWidth: 64, minHeight: 65, borderColor: palette.gold },
-  headerSecurity: { minWidth: 74, minHeight: 65, borderColor: palette.teal },
+  headerActions: { flexDirection: 'row', alignItems: 'stretch', gap: 8, paddingBottom: 4, marginTop: 5 },
+  headerHelp: { flexShrink: 0, minHeight: 65, borderColor: palette.purple },
+  headerPlans: { flexShrink: 0, minHeight: 65, borderColor: palette.gold },
+  headerSecurity: { flexShrink: 0, minHeight: 65, borderColor: palette.teal },
   compactArtLabel: { fontSize: 13, lineHeight: 17, paddingVertical: 3, paddingHorizontal: 5 },
   deletionShortcut: { minWidth: 50, minHeight: 48, borderColor: palette.purple },
   headerTopRow: {
