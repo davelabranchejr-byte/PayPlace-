@@ -170,6 +170,7 @@ function ScenePass({ kind, width }) {
 }
 
 const landmarks = [
+  { id: 'Lighthouse', label: 'Visit Wyatt and Tomas’s Lighthouse and Bill Shock', caption: 'Wyatt & Tomas’s Lighthouse', x: 7, y: 26 },
   { id: 'Billiam', label: 'Tap the mailbox to visit Billiam', caption: 'Billiam’s Mailbox', x: 27, y: 74 },
   { id: 'Calm', label: 'Tap the bridge to visit Calm Garden', caption: 'Calm Garden', x: 54, y: 78 },
 ];
@@ -268,6 +269,10 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
       </>:[0,1].map(index=><Butterfly key={index} index={index} width={width} playing={playing}/>)}
       <NeighborhoodEffects weather={weatherKind} {...{leaves, dark, playing, width, height}} />
     </View>
+    {onOpen && <Pressable accessibilityRole="button" accessibilityLabel="Visit Wyatt and Tomas’s Lighthouse" onPress={() => onOpen('Lighthouse')}
+      style={{position:'absolute',left:'2%',top:'3%',width:'10%',height:'20%',minWidth:44,minHeight:44}}>
+      <FittedArtwork source={require('../assets/characters/lighthouse-wyatt.png')} aspectRatio={1199/1312} style={{height:'100%'}} accessible={false} />
+    </Pressable>}
     {onOpen && <RoomDestinations destinations={destinations.map(({ id, label, caption, x, y, captionY }) => ({
       label: label || `Visit ${caption} from the map`, caption: fullMap ? undefined : caption, open: () => onOpen(id),
       area: { ...(fullMap ? s.quietLandmark : captionY ? s.paintedLandmark : s.landmark),
@@ -279,6 +284,10 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   </FittedArtwork>
   </ScrollView>
   </View>
+  {fullMap && onOpen && <View style={s.placeNames} testID="full-map-place-names">{destinations.map(({ id, caption }) => <Pressable
+    key={id} accessibilityRole="button" accessibilityLabel={`Visit ${caption}`} onPress={() => onOpen(id)} style={s.placeName}>
+    <Text style={s.placeNameText}>{caption}</Text>
+  </Pressable>)}</View>}
   {!mapOnly && <View style={s.mapControls}>
     <Text style={s.hint}>{neighborhoodWeatherNames[weatherKind]}{scrollEnd > 1 ? ' · Swipe to explore' : ''}</Text>
     {scrollEnd > 1 && <View style={s.arrows}>
@@ -299,6 +308,9 @@ function PanButton({ direction, disabled, onPress }) {
 const s=StyleSheet.create({
   viewport: { borderRadius: 18, overflow: 'hidden', backgroundColor: '#173C50' },
   mapViewport: { flex: 1, borderRadius: 0 },
+  placeNames: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', backgroundColor: '#173C50', padding: 4, gap: 4 },
+  placeName: { minHeight: 44, flexBasis: '18%', flexGrow: 1, minWidth: 100, padding: 6, justifyContent: 'center', backgroundColor: '#FFF0BD', borderRadius: 9 },
+  placeNameText: { color: '#24123C', fontSize: 12, fontWeight: '800', textAlign: 'center' },
   mapCenter: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
   scene: { backgroundColor: '#173C50' },
   decor: { position: 'absolute', width: '9%', height: '24%' },

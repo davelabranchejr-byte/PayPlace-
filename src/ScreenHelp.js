@@ -5,6 +5,13 @@ import { Modal, SafeAreaView, ScrollView, StyleSheet, View } from 'react-native'
 import { Text } from "./Privacy";
 
 const TAB_HELP = {
+  Lighthouse: { summary: 'Wyatt and Tomas keep a steady light on bills just before payday.', steps: [
+    'Set your next payday and pay frequency in Budget, and full dates for unpaid bills in Bills & Banking.',
+    'Bill Shock flags bills due one or two calendar days before a projected payday. Paid and overdue bills are excluded.',
+    'Optional discreet notifications arrive one day before a flagged bill is due, using your bill-reminder time or Quiet Mode time. Phone settings may delay delivery.',
+    'Payday dates are estimates. Review your bill dates and current balance before acting. The lighthouse does not move money or pay bills.',
+    'Back to the neighborhood returns to the map. Wyatt and Tomas’s lighthouse is also in the neighborhood menu.',
+  ] },
   Spa: { summary: 'Em’s cozy neighborhood pet spa.', steps: [
     'Tap the grooming station to track an appointment, the lounge to view the current stay, or the scrapbook to revisit favorite scenes.',
     'The current stay includes grooming, a slumber party, a blanket fort and a seaside daydream. Use Previous or Next to see each illustration.',

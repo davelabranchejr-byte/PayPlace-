@@ -1,5 +1,6 @@
 export const NEIGHBORHOOD_DESTINATIONS = [
   { id: 'Home', label: 'Home', color: '#6550AF', tile: 0 },
+  { id: 'Lighthouse', label: 'Wyatt & Tomas’s Lighthouse', color: '#176F9F' },
   { id: 'Finances', label: 'My Finances', color: '#A52167' },
   { id: 'Spa', label: 'Em’s Pet Spa', color: '#A52167', tile: 1 },
   { id: 'Daddy', label: 'Daddy’s House', color: '#6550AF', tile: 0 },
@@ -24,7 +25,7 @@ export function neighborhoodLabel(id) {
 export const PRIMARY_DESTINATIONS = ['Home', 'Finances', 'Budget', 'Bills'].map(id =>
   id === 'Bills' ? {...NEIGHBORHOOD_DESTINATIONS.find(place => place.id === id), label:'Bills & Banking'}
       : NEIGHBORHOOD_DESTINATIONS.find(place => place.id === id));
-export const NEIGHBOR_DESTINATIONS = ['Spa', 'Calm', 'Annie', 'Bobbie', 'Westley', 'Tate', 'Chapo', 'Daddy']
+export const NEIGHBOR_DESTINATIONS = ['Lighthouse', 'Spa', 'Calm', 'Annie', 'Bobbie', 'Westley', 'Tate', 'Chapo', 'Daddy']
   .map(id => NEIGHBORHOOD_DESTINATIONS.find(place => place.id === id));
 export function primaryDestination(id) {
   if (id === 'AtGlance') return 'Budget';

@@ -21,6 +21,7 @@ export const spaPorchArtwork = {
 };
 
 export function buildingArtwork(id) {
+  if (id === 'Lighthouse') return require('../assets/characters/lighthouse-wyatt.png');
   if (id === 'Neighborhood') id = 'Home';
   const place = NEIGHBORHOOD_DESTINATIONS.find(item => item.id === id);
   if (id === 'Billiam') return require('../assets/characters/billiam-mailbox.png');
