@@ -1157,6 +1157,7 @@ test('compact money pages keep entries visible and open forms and neighborhood e
     assert.equal(directory.props.horizontal,true);
     const tiles = directory.findAllByType('TouchableOpacity');
     assert.deepEqual(tiles.map(tile => tile.props.accessibilityLabel), [
+      'Open Wyatt & Tomas’s Lighthouse',
       'Open Em’s Pet Spa', 'Open Calm Garden', 'Open Annie’s House', 'Open Bobbie’s Boutique',
       'Open Westley’s Den', 'Open Tate’s Hangout', 'Open Chapo’s Kitchen', 'Open Daddy’s House',
     ]);
@@ -1516,4 +1517,34 @@ test('Smart Mirror records an already reflected purchase once without another ba
    assert.equal(finance.bobbieFunMoney.entries.length,1);
    assert.equal(finance.bobbieFunMoney.entries[0].amount,25.25);
  } finally {if(renderer)await act(()=>renderer.unmount());}
+});
+
+test('lighthouse opens from the map, preserves the plan, saves its opt-in and returns home', async () => {
+  const harness = appHarness({balance:87,bills:[],debts:[]});
+  let renderer,pending;
+  const button=label=>renderer.root.findAll(n=>['Pressable','TouchableOpacity'].includes(n.type)).find(n=>n.props.accessibilityLabel===label || textContent(n.props.children)===label);
+  const press=async label=>{assert.ok(button(label),label);await act(async()=>button(label).props.onPress());};
+  try {
+    await act(async()=>{renderer=create(React.createElement(harness.App));});
+    await act(()=>{pending=button('Unlock PayPlace').props.onPress();});
+    await act(async()=>{harness.completeAuthentication({success:true});await pending;});
+    await press('Visit Wyatt and Tomas’s Lighthouse');
+    assert.ok(renderer.root.findByProps({testID:'lighthouse-screen'}));
+    assert.ok(button('Set my payday in Budget'));
+    const art=renderer.root.findAll(n=>n.type?.name==='FittedArtwork');
+    assert.ok(art.some(n=>n.props.source===harness.artworkId('assets/characters/lighthouse-wyatt.png')));
+    assert.ok(art.some(n=>n.props.source===harness.artworkId('assets/characters/lighthouse-tomas.png')));
+    await press('Bill Shock notifications');
+    assert.equal(harness.finance().billShock.enabled,true);
+    assert.equal(harness.finance().balance,87);
+    await press('Bill Shock notifications');
+    assert.equal(harness.finance().billShock.enabled,false);
+    await press('Back to the neighborhood');
+    const cue=renderer.root.findAllByType('Pressable').find(n=>n.props.testID==='map-rotation-cue');
+    assert.ok(cue);
+    await act(()=>cue.props.onPress());
+    const names=renderer.root.findByProps({testID:'full-map-place-names'});
+    assert.ok(textContent(names.props.children).includes('Wyatt & Tomas’s Lighthouse'));
+    assert.ok(textContent(names.props.children).includes('Em’s Pet Spa'));
+  } finally {if(renderer)await act(()=>renderer.unmount());}
 });
