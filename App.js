@@ -24,6 +24,7 @@ import AppSecurity, { useAppSecurity } from "./src/AppSecurity";
 import { lockAsync, OrientationLock } from "expo-screen-orientation";
 import SecuritySettings from "./src/SecuritySettings";
 import useBillReminders from "./src/useBillReminders";
+import Lighthouse from "./src/Lighthouse";
 import { deletedItems, deleteEntry, restoreEntry } from "./src/deleted-items.mjs";
 import Alert from "./src/alert";
 import CharacterArtwork from "./src/CharacterArtwork";
@@ -1275,8 +1276,11 @@ function PayPlaceApp() {
   }
   const quiet = quietSettings(finance.quietMode);
   const effectiveBillSettings = useMemo(() => ({...finance.billReminders,
+    billShock: { ...finance.billShock, ...(sampleFinance || clearingData ? {enabled:false} : {}) },
+    paydayPlan: { bills: finance.bills, nextPaycheckDate: finance.nextPaycheckDate,
+      payFrequency: finance.payFrequency, secondPaydayDay: finance.secondPaydayDay },
     ...(quiet.hour !== null ? {hour:quiet.hour,minute:quiet.minute} : {}),
-    ...(sampleFinance || clearingData ? {enabled:false} : {})}), [finance.billReminders,quiet.hour,quiet.minute,!!sampleFinance,clearingData]);
+    ...(sampleFinance || clearingData ? {enabled:false} : {})}), [finance.billReminders,finance.billShock,finance.bills,finance.nextPaycheckDate,finance.payFrequency,finance.secondPaydayDay,quiet.hour,quiet.minute,!!sampleFinance,clearingData]);
   const effectiveCareSettings = useMemo(() => ({...finance.annieCare,
     ...(quiet.hour !== null ? {hour:quiet.hour,minute:quiet.minute} : {}),
     ...(quiet.pauseCheckIns || sampleFinance || clearingData ? {weekly:false,checkIn:false} : {})}), [finance.annieCare,quiet.hour,quiet.minute,quiet.pauseCheckIns,!!sampleFinance,clearingData]);
@@ -1398,7 +1402,7 @@ function PayPlaceApp() {
   }, [canRotateMap]);
   const annieStatus = useAnnieCare(effectiveCareSettings, loaded && onboardingComplete && !storageError && !clearingData, now => setFinanceRaw(current => ({...current, annieCare:{...current.annieCare, lastOpened:now, returnedAfterWeek: !!current.annieCare?.lastOpened && now-current.annieCare.lastOpened >= 7*86400000}})), () => setTab("Home"));
   const reminderStatus = useBillReminders(finance.bills, effectiveBillSettings, loaded && !storageError && !clearingData,
-    () => setTab("Bills"));
+    () => setTab("Bills"), () => setTab("Lighthouse"));
   const subscriptions = useMemo(() => subscriptionCases(finance), [finance.subscriptions]);
   useSubscriptionReminders(subscriptions, effectiveSubscriptionSettings,
     loaded && onboardingComplete && !storageError && !clearingData, openSubscriptionDetective);
@@ -1822,7 +1826,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
 
   async function restorePlan(data) {
     if (sampleFinance) {Alert.alert("Return to your plan first", "Leave the sample neighborhood before restoring a personal backup.");return;}
-    const restoredFinance = { ...starterFinance, ...data.finance, billReminders: { ...data.finance.billReminders, enabled: false }, subscriptionReminders: { enabled: false } };
+    const restoredFinance = { ...starterFinance, ...data.finance, billReminders: { ...data.finance.billReminders, enabled: false }, billShock: { enabled: false }, subscriptionReminders: { enabled: false } };
     const recoveredProfile = restoredProfile(data.profile, ONBOARDING_STEPS.length);
     await ProtectedStorage.replaceAll({
       [STORAGE_KEY]: JSON.stringify(restoredFinance),
@@ -1943,6 +1947,9 @@ Confidence: ${bill.confidence || "Confirmed"}`,
           />
         )}
 
+        {tab === "Lighthouse" && <Lighthouse finance={finance} sample={!!sampleFinance} status={reminderStatus}
+          onChange={billShock => setFinance(current => ({...current, billShock}))}
+          onBack={() => setTab("Neighborhood")} onBudget={() => setTab("Budget")} onBills={() => setTab("Bills")} />}
         {tab === "Billiam" && <BilliamHome finance={finance} onAdd={addBill} onUpdate={updateBill}
           onTemplates={next => setFinance(current => ({...current,billiamRecurring:next}))}
           onHousehold={next => setFinance(current => ({...current,householdPlan:next}))} />}
