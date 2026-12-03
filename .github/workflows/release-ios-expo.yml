@@ -1,4 +1,4 @@
-name: Build PayPlace with Xcode 26 and submit through Expo
+name: Build PayPlace with Xcode 27 and submit through Expo
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
       validate_only:
         description: Check the native build without Apple signing or uploading
         type: boolean
-        default: false
+        default: true
       signing_only:
         description: Sign locally and submit using Expo saved Apple credentials
         type: boolean
@@ -14,7 +14,7 @@ on:
       build_number:
         description: Build number for a signing-only archive
         type: string
-        default: '37'
+        default: ''
 
 permissions:
   contents: read
@@ -25,10 +25,10 @@ concurrency:
 
 jobs:
   release:
-    runs-on: macos-15-intel
+    runs-on: xcode-27
     timeout-minutes: 90
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       CI: '1'
       FASTLANE_SKIP_UPDATE_CHECK: '1'
       FASTLANE_HIDE_CHANGELOG: '1'
@@ -46,8 +46,9 @@ jobs:
         run: |
           xcodebuild -version
           sdk_version=$(xcrun --sdk iphoneos --show-sdk-version)
-          if [ "${sdk_version%%.*}" -lt 26 ]; then
-            echo "::error::Apple requires the iOS 26 SDK or later"
+          echo "Selected iPhoneOS SDK: $sdk_version"
+          if ! [[ "$sdk_version" =~ ^[0-9]+([.][0-9]+)*$ ]] || [ "${sdk_version%%.*}" -lt 27 ]; then
+            echo "::error::The next PayPlace build must use iOS SDK 27 or newer."
             exit 1
           fi
       - name: Verify Apple signing and upload credentials
@@ -100,6 +101,7 @@ jobs:
             exit 1
           fi
           tail -n 20 "$RUNNER_TEMP/payplace-native-build.log"
+          bash scripts/verify-ios27-build.sh "$RUNNER_TEMP/PayPlace-validation/Build/Products/Release-iphoneos/PayPlace.app/Info.plist"
           echo 'Native Release build passed without signing. No build was uploaded to Apple.' >> "$GITHUB_STEP_SUMMARY"
       - name: Archive with Xcode and upload to TestFlight
         if: ${{ !inputs.validate_only }}
@@ -125,6 +127,7 @@ jobs:
               certificate = File.join(temporary, 'distribution.p12')
               profile_path = File.join(temporary, 'distribution.mobileprovision')
               keychain = File.join(temporary, 'release.keychain-db')
+              archive = File.join(ENV.fetch('RUNNER_TEMP'), 'PayPlace.xcarchive')
               installed_profile = nil
               begin
                 File.write(certificate, Base64.strict_decode64(ENV.fetch('APPLE_DISTRIBUTION_CERTIFICATE_BASE64').gsub(/\s/, '')), mode: 'wb', perm: 0600)
@@ -177,11 +180,12 @@ jobs:
                   workspace: File.join(root, 'ios/PayPlace.xcworkspace'), scheme: 'PayPlace',
                   configuration: 'Release', destination: 'generic/platform=iOS',
                   output_directory: ENV.fetch('RUNNER_TEMP'), output_name: 'PayPlace.ipa',
-                  archive_path: File.join(ENV.fetch('RUNNER_TEMP'), 'PayPlace.xcarchive'),
+                  archive_path: archive,
                   export_method: 'app-store', export_team_id: team_id,
                   xcargs: "OTHER_CODE_SIGN_FLAGS=#{Shellwords.escape("--keychain #{keychain}")}",
                   export_options: { signingStyle: 'manual', signingCertificate: 'Apple Distribution', provisioningProfiles: { bundle_id => uuid }, manageAppVersionAndBuildNumber: false }
                 )
+                sh('bash', File.join(root, 'scripts/verify-ios27-build.sh'), File.join(archive, 'Products', 'Applications', 'PayPlace.app', 'Info.plist'))
                 upload_to_testflight(api_key: api_key, app_identifier: bundle_id, apple_id: '6793296732', ipa: ipa, skip_waiting_for_build_processing: true) unless signing_only
                 File.open(ENV.fetch('GITHUB_STEP_SUMMARY'), 'a') do |summary|
                   if signing_only
@@ -220,4 +224,5 @@ jobs:
           path: ${{ runner.temp }}/payplace-native-build.log
           if-no-files-found: ignore
           retention-days: 7
+
 
