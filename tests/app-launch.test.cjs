@@ -114,6 +114,7 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
     vm.runInNewContext(code, { module, exports: module.exports, require: dependency, console, Date, Math,
       URL, URLSearchParams, AbortController, fetch: async (url, options) => {
         if (url.endsWith('/api/plus/status')) {
+          if (scanner.plusStatus) return {ok:true, json:scanner.plusStatus};
           const now=Date.now(), trialEnd=now+(scanner.expiredPlus?-1:7)*86400000;
           return { ok:true, json:async()=>({appAccountToken:'fixture',serverTime:now,trialEndsAt:trialEnd,paidUntil:0,status:scanner.expiredPlus?'basic':'trial'}) };
         }
@@ -121,10 +122,12 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
         throw new Error('Unexpected network request');
       },
       setInterval: () => 1, clearInterval() {}, setTimeout, clearTimeout,
+      ...(file.endsWith("/usePayPlacePlus.js") ? scanner.plusClock : {}),
     }, { filename: file });
     return module.exports;
   }
   return { App: load(path.join(root, 'App.js')).default,
+    usePlus: load(path.join(root, 'src/usePayPlacePlus.js')).default,
     Scanner: load(path.join(root, 'src/BillScanner.js')).default,
     Billiam: load(path.join(root, 'src/BilliamHome.js')).default,
     Household: load(path.join(root, 'src/HouseholdPlan.js')).default,
@@ -411,18 +414,7 @@ test('a returning neighbor unlocks, enters Home and opens every Premium panel wi
     assert.equal(button('Open Home'), undefined, 'the map opens without the tab bar');
     const skipWelcome = button('Skip welcome and explore Home');
     if (skipWelcome) await act(() => skipWelcome.props.onPress());
-    const rotationCue = () => renderer.root.findAllByType('Pressable')
-      .find(node => node.props.testID === 'map-rotation-cue');
-    assert.ok(rotationCue(), 'portrait has a dedicated full-map cue');
-    assert.ok(rotationCue().findAllByType('AnimatedView')
-      .some(node => node.props.testID === 'map-rotation-firefly' && node.props.style.at(-1).opacity === 0.95),
-      'the arrow is still visible with Reduce Motion');
-    await act(() => rotationCue().props.onPress());
-    assert.equal(map.props.fullMap, true);
-    assert.equal(rotationCue(), undefined);
-    await act(() => button('Explore the map by swiping').props.onPress());
-    assert.equal(map.props.fullMap, false);
-    assert.ok(rotationCue());
+    assert.ok(button('Visit Wyatt and Tomas’s Lighthouse'), 'the portrait map has a signed lighthouse');
     const shortcut = renderer.root.findAllByType('TouchableOpacity').find(node => node.props.accessibilityLabel?.startsWith('Safe to Spend,'));
     const artwork = shortcut.find(node => node.type === 'View' && node.props.testID === 'map-safe-to-spend-artwork');
     await act(() => artwork.props.onLayout({ nativeEvent: { layout: { width: 128, height: 128 / 1.5 } } }));
@@ -439,9 +431,8 @@ test('a returning neighbor unlocks, enters Home and opens every Premium panel wi
     assert.equal(financesArtwork().props.source, harness.artworkId('assets/characters/safe-to-spend-bill-day.jpg'));
     assert.equal(renderer.root.findAllByType('TouchableOpacity').filter(n=>n.props.accessibilityRole==='tab').length,4);
     assert.equal(finances.findAll(node => node.type?.name === 'SeasonalWelcome').length, 0);
-    await act(() => button('Welcome & beta feedback').props.onPress());
-    assert.equal(finances.findAll(node => node.type?.name === 'SeasonalWelcome').length, 1);
-    await act(() => button('Welcome & beta feedback').props.onPress());
+    assert.equal(button('Welcome & beta feedback'), undefined);
+    assert.equal(finances.findAll(node => node.type?.name === 'TesterFeedback').length, 0);
     const priorDemo=JSON.stringify(harness.finance());
     await act(()=>button('Open Bills & Banking').props.onPress());
     await act(()=>button('Banking & subscriptions').props.onPress());
@@ -721,7 +712,15 @@ test('launch features open, payment corrections persist, sample stays separate a
     await press('Correct amount for Power');await input('Corrected payment amount','15.05');await press('Save payment correction');
     assert.equal(harness.finance().bills[0].amount,'15.05');
     await press('Undo record change for Power');assert.equal(harness.finance().bills[0].amount,'20.05');assert.equal(harness.finance().balance,321.45);
-    await press('Back to neighborhood');await press('Open My Finances');await press('Payday details & getting started');await press('Open Your first win with Annie');await press('Explore the sample neighborhood');
+    await press('Back to neighborhood');
+    await press('Remove Power');
+    const notice = renderer.root.findByProps({testID:'deleted-entry-notice'});
+    assert.ok(notice.findAllByType('Text').some(n => n.props.children === 'Deleted bill: Power'));
+    assert.equal(notice.findAllByType('Image').length, 0);
+    await press('Restore deleted bill');
+    assert.equal(harness.finance().bills[0].id, 'p');
+    assert.equal(renderer.root.findAllByProps({testID:'deleted-entry-notice'}).length, 0);
+    await press('Open My Finances');await press('Payday details & getting started');await press('Open Your first win with Annie');await press('Explore the sample neighborhood');
     assert.equal(harness.finance().balance,321.45);assert.equal(harness.finance().bills[0].id,'p');
     await press('Open neighborhood menu');
     await press('Open Budget');
@@ -749,14 +748,14 @@ test('launch features open, payment corrections persist, sample stays separate a
   }finally{if(renderer)await act(()=>renderer.unmount());}
 });
 
-test('plan tabs keep primary navigation visible and open Plus tools during the account trial', async () => {
+test('the plan picker opens dedicated artwork-free details and Plus tools during the account trial', async () => {
   const harness = appHarness({ balance: 87, quietMode: { hideAmounts: true },
     savingsGoals: [{ id: 'trip', name: 'Weekend trip', savedCents: 2000, targetCents: 10000 }] }, undefined, {}, {
     width: 320, height: 568, fontScale: 1.6,
   });
   let renderer, pending;
   const nodes = (type, predicate) => renderer.root.findAllByType(type).filter(predicate);
-  const button = label => nodes('TouchableOpacity', node => node.props.accessibilityLabel === label)[0];
+  const button = label => renderer.root.findAll(n => ['Pressable', 'TouchableOpacity'].includes(n.type) && n.props.accessibilityLabel === label)[0];
   const press = async label => {
     assert.ok(button(label), label);
     await act(() => button(label).props.onPress());
@@ -782,14 +781,23 @@ test('plan tabs keep primary navigation visible and open Plus tools during the a
     const cabaretArt = cabaret.find(node => node.type?.name === 'FittedArtwork');
     assert.equal(cabaretArt.props.source, harness.artworkId('assets/characters/map-menu-cabaret.jpg'));
     assert.equal(cabaretArt.props.resizeMode, 'contain');
-    assert.ok(cabaret.props.style.flat(Infinity).some(style => style?.width === '100%' && style?.maxWidth === 480));
     const spa = button('Open Em’s Pet Spa');
     assert.ok(spa.props.style.flat(Infinity).some(style => style?.width >= 190));
-    const menuHome = button('Open Home');
-    assert.ok(menuHome.props.style.flat(Infinity).some(style => style?.flexBasis === '46%'));
+    const tiles = renderer.root.findByProps({testID:'neighborhood-menu-grid'}).findAllByType('TouchableOpacity');
+    assert.equal(tiles.length, 8);
+    const label = tile => tile.findByType('Text');
+    await act(() => label(cabaret).props.onLayout({nativeEvent:{layout:{height:83}}}));
+    for (const tile of tiles) {
+      assert.equal(Object.assign({}, ...tile.props.style).flexBasis, '100%', 'large type gets the full row');
+      assert.equal(tile.find(n => n.type?.name === 'FittedArtwork').props.aspectRatio, 1.15);
+      assert.equal(label(tile).props.numberOfLines, undefined);
+      assert.ok(tile.findAllByType('View').some(n => Array.isArray(n.props.style) &&
+        Object.assign({}, ...n.props.style).minHeight === 95), 'all captions reserve the tallest label height');
+    }
+    assert.equal(button('Close neighborhood menu').findAllByType('Image').length, 0);
     const artworkFiles = {
       'Open Home': 'home', 'Open My Finances': 'finances', 'Open Budget': 'budget',
-      'How Home works': 'help', 'Open PayPlace plans': 'plans', 'Open Security & backup': 'security', 'Close neighborhood menu': 'return',
+      'How Home works': 'help', 'Open PayPlace plans': 'plans', 'Open Security & backup': 'security',
     };
     for (const [label, file] of Object.entries(artworkFiles)) {
       const art = button(label).find(node => node.type?.name === 'FittedArtwork');
@@ -829,6 +837,10 @@ test('plan tabs keep primary navigation visible and open Plus tools during the a
       assert.equal(image.props.source, harness.artworkId(`assets/characters/${artwork}`));
       assert.ok(image.props.style.some(style => style.width === '100%'));
     }
+    assert.equal(button('Try free Banking Demo from Plans'), undefined);
+    await press('Basic');
+    assert.equal(button('Open Home'), undefined);
+    assert.equal(renderer.root.findByProps({testID:'plan-detail-basic'}).findAllByType('Image').length, 0);
     assert.match(texts(), /Start wherever you are. No shame./);
     assert.ok(button('Try free Banking Demo from Plans'));
     assert.match(texts(), /Free/);
@@ -836,11 +848,19 @@ test('plan tabs keep primary navigation visible and open Plus tools during the a
     assert.equal(calendar().props.canPrint, false);
     await pressCalendarButton('Close monthly calendar');
 
+    await press('Back to plans');
     await press('Plus');
-    assert.equal(button('Plus').props.accessibilityState.selected, true);
+    assert.ok(renderer.root.findByProps({testID:'plan-detail-plus'}));
+    assert.equal(button('Plus'), undefined);
     assert.match(texts(), /30 days included with your account/);
     assert.match(texts(), /Small bites\. Big wins\./);
     const saved = JSON.stringify(harness.finance());
+    await press('Open Micropayments tracker from Plans');
+    assert.ok(renderer.root.find(n => n.type?.name === 'Micropayments' && n.props.visible));
+    await press('Back to my plan');
+    await press('Open Extra Paycheck Calendar from Plans');
+    assert.ok(renderer.root.find(n => n.type?.name === 'ExtraPaycheckCalendar' && n.props.visible));
+    await press('Close extra paycheck calendar');
     await press('Open Money outlook from Plans');
     const outlook = renderer.root.find(node => node.type?.name === 'MoneyOutlook');
     const outlookText = () => outlook.findAllByType('Text').map(node => textContent(node.props.children)).join(' ');
@@ -867,6 +887,7 @@ test('plan tabs keep primary navigation visible and open Plus tools during the a
     await press('Open PayPlace plans');
     assert.equal(button('Plus').props.accessibilityState.selected, true, 'the previous plan tab is remembered');
     await press('Premium');
+    assert.ok(renderer.root.findByProps({testID:'plan-detail-premium'}));
     assert.match(texts(), /In development/);
     assert.match(texts(), /High maintenance, not high and mighty\./);
     assert.match(texts(), /Connected account insights/);
@@ -875,6 +896,7 @@ test('plan tabs keep primary navigation visible and open Plus tools during the a
     assert.equal(button('Try free Banking Demo from Plans'), undefined);
     assert.equal(button('Try Subscription Detective with sample data from Plans'), undefined);
     const personal = JSON.stringify(harness.finance());
+    await press('Back to plans');
     await press('Basic');
     await press('Try free Banking Demo from Plans');
     await press('Open Automatic Money Watch');
@@ -1229,7 +1251,7 @@ test('compact money pages keep entries visible and open forms and neighborhood e
     await press('Annie’s porch & today’s poster');
     await press('A little care from Annie');
     assert.ok(renderer.root.find(node => node.type?.name === 'NeighborCare'));
-    assert.equal(renderer.root.findAll(n=>n.type==='TouchableOpacity'&&n.props.accessibilityRole==='tab').length, 4);
+    assert.equal(renderer.root.findByProps({testID:'neighborhood-menu-grid'}).findAllByType('TouchableOpacity').length, 8);
   } finally { if (renderer) await act(() => renderer.unmount()); }
 });
 
@@ -1384,9 +1406,21 @@ test('At a Glance opens from Budget, shows details without disclosure taps and l
     await act(async()=>{harness.completeAuthentication({success:true});await pending;});
     await press('Open neighborhood menu');
     await press('Open Budget');
+    const checkArtwork = async scope => {
+      const frame = scope.findAllByType('View').find(node => node.props.testID === 'glance-workshop-artwork');
+      assert.ok(frame);
+      assert.equal(Object.assign({}, ...frame.props.style).width, '100%');
+      await act(() => frame.props.onLayout({ nativeEvent: { layout: { width: 330, height: 220 } } }));
+      const art = frame.findByType('Image');
+      assert.equal(art.props.resizeMode, 'contain');
+      assert.equal(art.props.style.width, 330);
+      assert.equal(art.props.style.height, 220);
+    };
+    await checkArtwork(button('Open At a Glance, your complete money overview'));
     await press('Open At a Glance, your complete money overview');
     const original = JSON.stringify(harness.finance());
     const overview=renderer.root.findByProps({testID:'at-a-glance-screen'});
+    await checkArtwork(overview);
     const copy=overview.findAllByType('Text').map(node=>textContent(node.props.children)).join(' ');
     for(const expected of ['Safe to Spend','$357.62','Internet','Nov 23','Phone','Nov 27','Credit card','Payment $30.00','Emergency fund','$150.00 / $500.00','30% saved','Purchase records do not reduce your balance.'])
       assert.ok(copy.includes(expected),expected);
@@ -1548,12 +1582,8 @@ test('lighthouse opens from the map, preserves the plan, saves its opt-in and re
     await press('Bill Shock notifications');
     assert.equal(harness.finance().billShock.enabled,false);
     await press('Back to the neighborhood');
-    const cue=renderer.root.findAllByType('Pressable').find(n=>n.props.testID==='map-rotation-cue');
-    assert.ok(cue);
-    await act(()=>cue.props.onPress());
-    const names=renderer.root.findByProps({testID:'full-map-place-names'});
-    assert.ok(textContent(names.props.children).includes('Wyatt & Tomas’s Lighthouse'));
-    assert.ok(textContent(names.props.children).includes('Em’s Pet Spa'));
+    assert.ok(button('Visit Wyatt and Tomas’s Lighthouse'));
+    assert.ok(button('Visit Em’s Pet Spa from the map'));
   } finally {if(renderer)await act(()=>renderer.unmount());}
 });
 
@@ -1561,7 +1591,7 @@ test('a keeper delivery stays unread until the unlocked lighthouse opens, and a 
   let callbacks, renderer, pending;
   const harness=appHarness({bills:[], debts:[]},undefined,{captureBillReminderCallbacks(args){callbacks=args;}});
   const button=label=>renderer.root.findAll(n=>['Pressable','TouchableOpacity'].includes(n.type)).find(n=>n.props.accessibilityLabel===label || textContent(n.props.children)===label);
-  const hasMessage=()=>renderer.root.findAllByType('Text').some(n=>n.props.children==='New message');
+  const hasMessage=()=>!!button('Visit Wyatt and Tomas’s Lighthouse')?.props.accessibilityHint;
   try{
     await act(async()=>{renderer=create(React.createElement(harness.App));});
     await act(()=>{pending=button('Unlock PayPlace').props.onPress();});
@@ -1591,10 +1621,90 @@ test('expired membership keeps the lighthouse and Basic calendar available and l
     assert.ok(renderer.root.findByProps({testID:'lighthouse-screen'}));
     assert.equal(button('Bill Shock notifications'),undefined);
     await press('View PayPlace Plus');
+    assert.equal(button('Open Micropayments tracker from Plans'), undefined);
+    assert.equal(button('Open Extra Paycheck Calendar from Plans'), undefined);
+    assert.ok(button('Open Wyatt and Tomas’s Lighthouse from Plans'));
+    assert.ok(renderer.root.findAllByType('Text').some(n => textContent(n.props.children).includes('Requires an active Plus trial or subscription.')));
     assert.ok(renderer.root.findAllByType('Text').some(n=>textContent(n.props.children).includes('Your complimentary month has ended')));
+    await press('Back to plans');
     await press('Basic');
     await press('Open Monthly calendar from Plans');
     assert.equal(renderer.root.find(n=>n.type?.name==='MonthlyPaymentCalendar').props.canPrint,false);
     assert.equal(harness.finance().balance,125);
   } finally { if(renderer)await act(()=>renderer.unmount()); }
+});
+
+
+test('One small step remains usable with Basic after the Plus trial', async () => {
+  const debts = [
+    {id:'large', name:'Car loan', balance:1500, minimum:40, apr:8},
+    {id:'small', name:'Small loan', balance:120, minimum:10, apr:5},
+  ];
+  const harness = appHarness({balance:900, bills:[], debts, payoffMode:'snowball'}, undefined, {expiredPlus:true});
+  let renderer, pending;
+  const button = label => renderer.root.findAll(n => ['Pressable','TouchableOpacity'].includes(n.type))
+    .find(n => n.props.accessibilityLabel === label || textContent(n.props.children) === label);
+  const press = async label => { assert.ok(button(label), label); await act(async () => button(label).props.onPress()); };
+  try {
+    await act(async () => { renderer = create(React.createElement(harness.App)); });
+    await act(() => { pending = button('Unlock PayPlace').props.onPress(); });
+    await act(async () => { harness.completeAuthentication({success:true}); await pending; });
+    await press('Open neighborhood menu');
+    await press('Open My Finances');
+    await press('Open One small step');
+    await press('Complete task: Check your current balance');
+    assert.ok(harness.finance().smallSteps.done.includes('balance'));
+    await press('Open task: Check your current balance');
+    await press('Open Bills & Banking');
+    await press('Bill tools, debt & payments');
+    await press('Open My debt plan');
+    const labels = renderer.root.findAllByType('Text').map(n => textContent(n.props.children));
+    assert.ok(labels.includes('Car loan') && labels.includes('Small loan'));
+    assert.ok(labels.indexOf('Car loan') < labels.indexOf('Small loan'));
+    assert.ok(!labels.some(label => label.startsWith('Priority #') || label.trim() === 'Target'));
+    await press('Payoff strategy & guidance');
+    assert.ok(button('See Plus payoff strategies'));
+  } finally { if (renderer) await act(() => renderer.unmount()); }
+});
+
+test('open Plus access expires at the account deadline and paid access continues beyond day 30', async () => {
+  const day = 86400000;
+  for (const paid of [false, true]) {
+    const start = Date.now();
+    let now = start, renderer, membership;
+    const timers = new Map();
+    const end = start + (paid ? 32 : 30) * day;
+    const harness = appHarness({}, undefined, {
+      plusStatus: () => ({serverTime:start, trialEndsAt:start + 30 * day,
+        paidUntil:paid ? end : 0, status:paid ? 'paid' : 'trial'}),
+      plusClock: {
+        Date: {now:() => now},
+        setTimeout(fn, delay) { timers.set(fn, now + delay); return fn; },
+        clearTimeout(fn) { timers.delete(fn); },
+      },
+    });
+    async function advance(target) {
+      while (timers.size) {
+        const [fn, due] = [...timers].sort((a,b) => a[1] - b[1])[0];
+        if (due > target) break;
+        now = due;
+        timers.delete(fn);
+        await act(async () => fn());
+      }
+      now = target;
+    }
+    function Screen() { membership = harness.usePlus('d@example.test', true); return null; }
+    try {
+      await act(async () => { renderer = create(React.createElement(Screen)); });
+      assert.equal(membership.access, true);
+      if (paid) {
+        await advance(start + 30 * day);
+        assert.equal(membership.access, true);
+      }
+      await advance(end - 1);
+      assert.equal(membership.access, true);
+      await advance(end);
+      assert.equal(membership.access, false);
+    } finally { if (renderer) await act(() => renderer.unmount()); }
+  }
 });

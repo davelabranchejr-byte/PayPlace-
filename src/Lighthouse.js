@@ -8,7 +8,7 @@ import useNeighborhoodClock from './useNeighborhoodClock';
 
 export default function Lighthouse({ finance, sample, status, plusAccess, onOpenPlus, onChange, onBack, onBudget, onBills }) {
   const now = useNeighborhoodClock();
-  const snapshot = billShockSnapshot(finance, now);
+  const snapshot = plusAccess ? billShockSnapshot(finance, now) : null;
   const { width, fontScale } = useWindowDimensions();
   const stacked = width < 400 || fontScale > 1.2;
   const [busy, setBusy] = useState(false);

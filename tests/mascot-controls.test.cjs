@@ -5,9 +5,9 @@ async function fixture({fontScale=1}={}){
   const Image=props=>React.createElement('Image',props);
   const flatten=s=>Array.isArray(s)?Object.assign({},...s.map(flatten)):s||{};
   const NativePressable=({children,...props})=>React.createElement('Pressable',props,typeof children==='function'?children({pressed:false}):children);
-  const ui={Image,Text:'Text',View:'View',TouchableOpacity:'TouchableOpacity',Pressable:NativePressable,useWindowDimensions:()=>({width:375,height:812,fontScale}),StyleSheet:{flatten,create:value=>value}};
-  function load(file){if(cache.has(file))return cache.get(file).exports;const module={exports:{}};cache.set(file,module);const code=babel.transformSync(fs.readFileSync(path.join(__dirname,'../src',file),'utf8'),{configFile:false,babelrc:false,plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']}).code;vm.runInNewContext(code,{module,exports:module.exports,require:name=>{if(name==='react')return React;if(name==='react-native')return ui;if(name==='./action-artwork.mjs')return actions;if(name==='./brand')return {...load('brand.js'),payplaceLogo:'approved-payplace-icon'};if(name==='./Privacy')return {Text:'Text'};if(name==='./MascotTouchable')return load('MascotTouchable.js');if(name==='./ActionArtwork')return load('ActionArtwork.js');if(name==='./artwork-ratio')return load('artwork-ratio.js');if(name==='./FittedArtwork')return load('FittedArtwork.js');if(name==='./PayPlaceBadge')return load('PayPlaceBadge.js');if(name==='./ArtworkBrandMark')return load('ArtworkBrandMark.js');if(name.startsWith('../assets/'))return name;throw new Error(name);}});return module.exports;}
-  return {...load('MascotTouchable.js'),FeatureLinks:load('FeatureLinks.js').default,Image,actions,flatten,art:load('ActionArtwork.js').ACTION_ARTWORK};
+  const ui={Image,Text:'Text',View:'View',TouchableOpacity:'TouchableOpacity',ScrollView:'ScrollView',Pressable:NativePressable,useWindowDimensions:()=>({width:375,height:812,fontScale}),StyleSheet:{flatten,create:value=>value}};
+  function load(file){if(cache.has(file))return cache.get(file).exports;const module={exports:{}};cache.set(file,module);const code=babel.transformSync(fs.readFileSync(path.join(__dirname,'../src',file),'utf8'),{configFile:false,babelrc:false,plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']}).code;vm.runInNewContext(code,{module,exports:module.exports,require:name=>{if(name==='react')return React;if(name==='react-native')return ui;if(name==='./action-artwork.mjs')return actions;if(name==='./brand')return {...load('brand.js'),payplaceLogo:'approved-payplace-icon'};if(name==='./Privacy')return {Text:'Text'};if(name==='./MascotTouchable')return load('MascotTouchable.js');if(name==='./ActionArtwork')return load('ActionArtwork.js');if(name==='./artwork-ratio')return load('artwork-ratio.js');if(name==='./CharacterArtwork')return {default:'CharacterArtwork',__esModule:true};if(name==='./FittedArtwork')return load('FittedArtwork.js');if(name==='./PayPlaceBadge')return load('PayPlaceBadge.js');if(name==='./ArtworkBrandMark')return load('ArtworkBrandMark.js');if(name.startsWith('../assets/'))return name;throw new Error(name);}});return module.exports;}
+  return {...load('MascotTouchable.js'),FeatureLinks:load('FeatureLinks.js').default,NavigationTiles:load('NavigationTiles.js').default,Image,actions,flatten,art:load('ActionArtwork.js').ACTION_ARTWORK};
 }
 async function measureFeature(button, width = 320) {
   const frame = button.find(node => node.type === 'View' && typeof node.props.onLayout === 'function');
@@ -202,4 +202,31 @@ test('feature banners fill the measured width and keep labels below the artwork'
     }
     await act(()=>button.props.onPress());assert.equal(taps,1);
   }finally{await act(()=>renderer.unmount());}
+});
+
+
+test('Budget shortcut labels use the measured grid width and grow to display every line', async () => {
+  const titles = ['Until next payday', 'Extra Paycheck Calendar', 'Savings Goals'];
+  for (const fontScale of [1, 1.6, 2]) {
+    const f = await fixture({fontScale});
+    const items = titles.map(title => ({title, onPress() {}}));
+    let renderer;
+    await act(() => { renderer = create(React.createElement(f.NavigationTiles, {items, testID: 'payday-grid'})); });
+    try {
+      for (const width of [260, 328, 380, 740]) {
+        const grid = renderer.root.findByProps({testID: 'payday-grid'}).findByType('View');
+        await act(() => grid.props.onLayout({nativeEvent: {layout: {width}}}));
+        for (const button of renderer.root.findAllByType('TouchableOpacity')) {
+          const text = button.findByType('Text');
+          assert.ok(titles.includes(text.props.children));
+          assert.equal(text.props.numberOfLines, undefined);
+          assert.equal(f.flatten(text.props.style).flexShrink, 0);
+          assert.equal(f.flatten(text.props.style).maxWidth, '100%');
+          const style = f.flatten(button.props.style);
+          assert.equal(style.height, undefined);
+          assert.equal(style.flexBasis, width < 2 * 178 * fontScale + 8 ? 'auto' : '48%');
+        }
+      }
+    } finally { await act(() => renderer.unmount()); }
+  }
 });

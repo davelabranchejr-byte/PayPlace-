@@ -9,19 +9,19 @@ import { neighborhoodResidents, neighborhoodWalkRoute, neighborhoodWeatherNames 
 import useNeighborhoodClock from './useNeighborhoodClock';
 
 const sprites = {
-  daddy: { source: require('../assets/characters/town-daddy.png'), walk: require('../assets/characters/town-daddy-walk.png'), scale: 1, stepMs: 84 },
-  billiam: { source: require('../assets/characters/town-billiam.png'), walk: require('../assets/characters/town-billiam-walk.png'), scale: 0.86, stepMs: 75 },
-  em: { source: require('../assets/characters/town-em.png'), walk: require('../assets/characters/town-em-walk.png'), scale: 1, stepMs: 86 },
-  westley: { source: require('../assets/characters/town-westley.png'), walk: require('../assets/characters/town-westley-walk.png'), scale: 0.70, stepMs: 70 },
-  tate: { source: require('../assets/characters/town-tate.png'), walk: require('../assets/characters/town-tate-walk.png'), scale: 0.61, stepMs: 63 },
-  bobbie: { source: require('../assets/characters/town-bobbie.png'), walk: require('../assets/characters/town-bobbie-walk.png'), scale: 0.88, stepMs: 94 },
-  chapo: { source: require('../assets/characters/town-chapo.png'), walk: require('../assets/characters/town-chapo-walk.png'), scale: 0.66, stepMs: 87 },
+  daddy: { grip: [0.67, 0.54], source: require('../assets/characters/town-daddy.png'), walk: require('../assets/characters/town-daddy-walk.png'), scale: 1, stepMs: 84 },
+  billiam: { grip: [0.72, 0.44], source: require('../assets/characters/town-billiam.png'), walk: require('../assets/characters/town-billiam-walk.png'), scale: 0.86, stepMs: 75 },
+  em: { grip: [0.63, 0.52], source: require('../assets/characters/town-em.png'), walk: require('../assets/characters/town-em-walk.png'), scale: 1, stepMs: 86 },
+  westley: { grip: [0.84, 0.36], source: require('../assets/characters/town-westley.png'), walk: require('../assets/characters/town-westley-walk.png'), scale: 0.70, stepMs: 70 },
+  tate: { grip: [0.77, 0.41], source: require('../assets/characters/town-tate.png'), walk: require('../assets/characters/town-tate-walk.png'), scale: 0.61, stepMs: 63 },
+  bobbie: { grip: [0.71, 0.41], source: require('../assets/characters/town-bobbie.png'), walk: require('../assets/characters/town-bobbie-walk.png'), scale: 0.88, stepMs: 94 },
+  chapo: { grip: [0.79, 0.42], source: require('../assets/characters/town-chapo.png'), walk: require('../assets/characters/town-chapo-walk.png'), scale: 0.66, stepMs: 87 },
 };
 
 const WALK_FRAMES = 8;
 const WALK_FRAME_HEIGHT = 137 / 150;
 
-function WalkArtwork({ sprite, size, facing }) {
+function WalkArtwork({ sprite, size, facing, raining }) {
   const [frame, setFrame] = useState(0);
   useEffect(() => {
     const timer = setInterval(() => setFrame(previous => (previous + 1) % WALK_FRAMES), sprite.stepMs);
@@ -30,10 +30,20 @@ function WalkArtwork({ sprite, size, facing }) {
 
   const frameWidth = size * 1.2;
   const frameHeight = frameWidth * WALK_FRAME_HEIGHT;
+  const umbrellaWidth = frameWidth * 0.98;
+  const umbrellaHeight = umbrellaWidth * 214 / 224;
+  const [gripX, gripY] = sprite.grip;
   return <View pointerEvents="none" style={{ position: 'absolute', width: frameWidth, height: frameHeight,
-    left: (size - frameWidth) / 2, bottom: -frameHeight * 0.075, overflow: 'hidden', transform: [{ scaleX: facing }] }}>
-    <Image source={sprite.walk} resizeMode="stretch" accessible={false}
-      style={{ position: 'absolute', top: 0, left: -frame * frameWidth, width: frameWidth * WALK_FRAMES, height: frameHeight }} />
+    left: (size - frameWidth) / 2, bottom: -frameHeight * 0.075, transform: [{ scaleX: facing }] }}>
+    {raining && <Image testID="walker-rain-umbrella" accessible={false} resizeMode="contain"
+      source={require('../assets/characters/weather/walking-umbrella.png')}
+      style={{ position: 'absolute', width: umbrellaWidth, height: umbrellaHeight,
+        left: frameWidth * gripX - umbrellaWidth * 0.57, transform: [{ scaleX: -1 }],
+        top: frameHeight * gripY - umbrellaHeight * 0.96 + (frame % 4 === 1 ? size * 0.022 : 0) }} />}
+    <View style={{ width: frameWidth, height: frameHeight, overflow: 'hidden' }}>
+      <Image source={sprite.walk} resizeMode="stretch" accessible={false}
+        style={{ position: 'absolute', top: 0, left: -frame * frameWidth, width: frameWidth * WALK_FRAMES, height: frameHeight }} />
+    </View>
   </View>;
 }
 
@@ -61,7 +71,7 @@ export function RoomVisitors({ destination }) {
   </View>;
 }
 
-function Walker({ resident, route, sprite, width, height, index, onMeet }) {
+function Walker({ resident, route, sprite, width, height, index, onMeet, raining }) {
   const progress = useRef(new Animated.Value(0)).current;
   const [walking, setWalking] = useState(false);
   const walkLength = route.reduce((length, [x, y], step) => {
@@ -99,7 +109,7 @@ function Walker({ resident, route, sprite, width, height, index, onMeet }) {
   }, [0]);
   const artwork = <View style={{ width: size, height: size }}>
     <View style={[s.walkerShadow, { left: size * 0.24, width: size * 0.52 }]} />
-    <WalkArtwork sprite={sprite} size={size} facing={facing} />
+    <WalkArtwork sprite={sprite} size={size} facing={facing} raining={raining} />
   </View>;
   return <Animated.View pointerEvents={onMeet ? "box-none" : "none"}
     testID={`town-walker-${resident.id}`} style={[s.walker, {
@@ -116,18 +126,17 @@ function Walker({ resident, route, sprite, width, height, index, onMeet }) {
   </Animated.View>;
 }
 
-export function NeighborhoodWalkers({ walkers, playing, width, height, onMeet }) {
+export function NeighborhoodWalkers({ walkers, playing, width, height, onMeet, raining }) {
   if (!playing || width <= 0 || height <= 0) return null;
   return walkers.map((resident, index) => {
     const sprite = sprites[resident.id];
     const route = neighborhoodWalkRoute(resident);
     return sprite && route && <Walker key={`${resident.id}-${resident.destination}-${resident.path}`}
-      {...{ resident, route, sprite, width, height, index, onMeet }} />;
+      {...{ resident, route, sprite, width, height, index, onMeet, raining }} />;
   });
 }
 
 const particles = {
-  rain: { count: 20, duration: 850, drift: 12 },
   snow: { count: 14, duration: 5300, drift: 16 },
   leaves: { count: 7, duration: 6900, drift: 28 },
 };
@@ -154,20 +163,51 @@ function FallingWeather({ kind, width, height }) {
         transform: [
           { translateY: fall.interpolate({ inputRange: [0, 1], outputRange: [-12, height + 5] }) },
           { translateX: fall.interpolate({ inputRange: [0, 0.4, 0.7, 1], outputRange: [0, effect.drift * 0.6, effect.drift * 0.35, effect.drift] }) },
-          { rotate: kind === 'rain' ? '-14deg' : fall.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) },
+          { rotate: fall.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) },
         ],
       }]} />;
     })}
   </View>;
 }
 
+// Each transparent texture repeats after this diagonal offset on a 1440 × 480 map.
+// Move the whole sheet on the native animation driver to keep the drops off the JS thread.
+const rainLayers = [
+  { image: require('../assets/characters/weather/rain-far.png'), wind: 25, fall: 220, duration: 950 },
+  { image: require('../assets/characters/weather/rain-near.png'), wind: 43, fall: 320, duration: 660 },
+];
+
+function RainLayer({ layer, width, height }) {
+  const progress = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    progress.setValue(0);
+    const cycle = Animated.loop(Animated.timing(progress, {
+      toValue: 1, duration: layer.duration, easing: Easing.linear, useNativeDriver: true, isInteraction: false,
+    }));
+    cycle.start();
+    return () => cycle.stop();
+  }, [layer, progress]);
+  const dx = width * layer.wind / 1440;
+  const dy = height * layer.fall / 480;
+  return <Animated.Image source={layer.image} accessible={false} resizeMode="stretch"
+    style={{ position: 'absolute', top: 0, left: 0, width: width + dx, height: height + dy,
+      transform: [
+        { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-dx, 0] }) },
+        { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-dy, 0] }) },
+      ] }} />;
+}
+
 export function NeighborhoodEffects({ weather, leaves, dark, playing, width, height }) {
-  const overcast = weather !== 'clear';
+  const overcast = weather === 'snow' || weather === 'cloudy';
   return <>
     {overcast && <View testID={`town-weather-tint-${weather}`} style={[StyleSheet.absoluteFillObject, {
-      backgroundColor: weather === 'snow' ? '#C3E5F750' : dark ? '#19233760' : weather === 'rain' ? '#22344F75' : '#31445A42',
+      backgroundColor: weather === 'snow' ? '#C3E5F750' : dark ? '#19233760' : '#31445A42',
     }]} />}
     {playing && width > 0 && height > 0 && <>
+      {weather === 'rain' && <View testID="town-weather-rain" pointerEvents="none" accessible={false}
+        style={[StyleSheet.absoluteFillObject, { overflow: 'hidden' }]}>
+        {rainLayers.map(layer => <RainLayer key={layer.fall} {...{ layer, width, height }} />)}
+      </View>}
       {particles[weather] && <FallingWeather key={weather} kind={weather} width={width} height={height} />}
       {leaves && weather !== 'snow' && <FallingWeather kind="leaves" width={width} height={height} />}
     </>}
@@ -218,7 +258,6 @@ const s = StyleSheet.create({
   visitors: { backgroundColor: '#FFF0BD', borderRadius: 18, padding: 12 },
   walkerTarget: { alignItems: 'center', justifyContent: 'center' },
   particle: { position: 'absolute', top: 0 },
-  rain: { width: 1.4, height: 12, backgroundColor: '#BCE1FF', borderRadius: 1 },
   snow: { width: 4, height: 4, backgroundColor: '#FFFDF4', borderRadius: 3 },
   leaves: { width: 6, height: 4, borderTopLeftRadius: 4, borderBottomRightRadius: 4, borderWidth: 0.5, borderColor: '#754626' },
   resident: { minHeight: 52, flexDirection: 'row', alignItems: 'center', padding: 6, gap: 9, borderBottomWidth: 1, borderBottomColor: '#E4D8F1' },

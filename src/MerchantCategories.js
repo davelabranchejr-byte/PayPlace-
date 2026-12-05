@@ -43,11 +43,13 @@ function Button({ title, onPress, selected, disabled, color = '#7842D2', label, 
   </TouchableOpacity>;
 }
 function CategoryTiles({ selected, onSelect, customCategories = [] }) {
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = width / (fontScale || 1) < 390;
   const [expanded, setExpanded] = useState(false);
   const choices = [...CATEGORY_CHOICES, ...customCategories.filter(c => !CATEGORY_CHOICES.includes(c))];
   const tile = category => { const index = choices.indexOf(category); return <TouchableOpacity artworkMode="integrated"
       key={category} accessibilityRole="button" accessibilityLabel={`Choose ${category}`} accessibilityState={{ selected: category === selected }}
-      onPress={() => onSelect(category)} style={[s.tile, { backgroundColor: colors[index % colors.length] }, selected === category && s.selected]}>
+      onPress={() => onSelect(category)} style={[s.tile, stacked && {flexBasis: '100%'}, { backgroundColor: colors[index % colors.length] }, selected === category && s.selected]}>
       {Object.hasOwn(art, category) && <FittedArtwork source={art[category]} aspectRatio={1} accessible={false} />}
       <Text style={[s.tileText, { color: index % 4 === 0 ? 'white' : ink }]}>{category === selected ? '✓ ' : ''}{category}</Text>
     </TouchableOpacity>; };
@@ -214,7 +216,7 @@ const s = StyleSheet.create({
   artworkTile: { flexBasis: '46%', flexGrow: 1, minHeight: 103 },
   stackedArtworkTile: { width: '100%', minHeight: 100 },
   input: { backgroundColor: 'white', color: ink, borderWidth: 1, borderColor: '#8797AB', minHeight: 50, padding: 12, borderRadius: 12, fontSize: 17 },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, tile: { flexBasis: '48%', flexGrow: 0, minWidth: 120, borderRadius: 24, borderWidth: 3, borderColor: 'rgba(255,255,255,.9)', overflow: 'hidden', justifyContent: 'flex-start', minHeight: 60 }, tileText: { fontSize: 18, lineHeight: 24, fontWeight: '900', textAlign: 'center', padding: 8, minHeight: 48 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, tile: { flexBasis: '48%', flexGrow: 0, minWidth: 120, borderRadius: 24, borderWidth: 3, borderColor: 'rgba(255,255,255,.9)', overflow: 'hidden', justifyContent: 'flex-start', minHeight: 60 }, tileText: { alignSelf: 'stretch', minWidth: 0, fontSize: 18, lineHeight: 24, fontWeight: '900', textAlign: 'center', padding: 8, minHeight: 48 },
   footer: { padding: 16, paddingBottom: 34, backgroundColor: 'white', borderTopWidth: 1, borderTopColor: '#DCE9F0' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, check: { minHeight: 48, paddingVertical: 10, justifyContent: 'center' }, error: { color: '#92273B', fontSize: 16, lineHeight: 24 }, notice: { padding: 16, borderRadius: 18, backgroundColor: '#DFFCF7', gap: 12 }, split: { gap: 8, borderBottomWidth: 1, borderBottomColor: '#DCE9F0', paddingBottom: 12 },
   entry: { backgroundColor: '#EEE7FF', borderRadius: 24, borderWidth: 2, borderColor: '#B799EC', overflow: 'hidden' },

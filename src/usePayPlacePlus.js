@@ -21,6 +21,7 @@ export default function usePayPlacePlus(profileEmail, enabled) {
   const identity = String(profileEmail || '').trim().toLowerCase();
   const generation = useRef(0), busy = useRef(false), owner = useRef(identity);
   const version = useRef(0);
+  const [clock, tick] = useState(0);
 
   if (owner.current !== identity) { owner.current=identity; generation.current++; }
   const refresh = useCallback(async (action='status', params={}) => {
@@ -32,10 +33,15 @@ export default function usePayPlacePlus(profileEmail, enabled) {
       const session=await readPlusSession();
       if (!session || session.email!==identity) { if(fresh())setState(null);return; }
       const environment=appleStore ? await appleStore.environment() : 'Production';
-      const api=(route,data={})=>plusApi(route,session.token,{environment,...data});
+      const api = async (route, params = {}) => {
+        const requestedAt = Date.now();
+        const data = await plusApi(route, session.token, {environment, ...params});
+        const remaining = Math.max(data.trialEndsAt, data.paidUntil) - data.serverTime;
+        return {...data, validUntil: requestedAt + Math.max(0, remaining)};
+      };
       let snapshot=await api('status');
       if(!fresh())return;
-      const apply=data=>{if(fresh())setState({...data,identity,validUntil:Date.now()+Math.max(0,Math.max(data.trialEndsAt,data.paidUntil)-data.serverTime)});};
+      const apply=data=>{if(fresh())setState({...data,identity});};
       apply(snapshot);
       const record=async tx=>{snapshot=await api('purchase',{signedTransaction:tx.signedTransaction});if(fresh())apply(snapshot);await appleStore.finish(tx.id,snapshot.appAccountToken);};
       if(action==='neighbor') { apply(await api('neighbor',params)); return; }
@@ -59,14 +65,20 @@ export default function usePayPlacePlus(profileEmail, enabled) {
     const current=generation.current;
     const load=()=>{if(!busy.current)refresh();if(appleStore)appleStore.price().then(v=>{if(generation.current===current)setPrice(v);}).catch(()=>{});};
     load();
-    const active=AppState.addEventListener('change',v=>{if(v==='active')load();});
+    const active=AppState.addEventListener('change',v=>{if(v==='active'){ tick(n => n + 1); load(); }});
     const changed=appleStore?.addListener('storeChanged',()=>{if(!busy.current)refresh();});
     const timer=setInterval(()=>{if(AppState.currentState==='active')load();},300000);
     return ()=>{generation.current++;active.remove();changed?.remove();clearInterval(timer);};
   },[refresh]);
   const data=state?.identity===identity && enabled ? state : null;
-  const [clock,tick]=useState(0);
-  useEffect(()=>{if(!data || data.validUntil<=Date.now())return;const t=setTimeout(()=>tick(v=>v+1),Math.min(2147483647,Math.max(1,data.validUntil-Date.now()+25)));return ()=>clearTimeout(t);},[data,clock]);
-  return {data,price,message,working,storeAvailable:!!appleStore,access:!!data && ['paid','trial'].includes(data.status) && data.validUntil>Date.now(),
+  const access = !!data && ['paid', 'trial'].includes(data.status) && data.validUntil > Date.now();
+  useEffect(() => {
+    if (!access) return;
+    // A full 30-day trial exceeds the maximum native timer delay. Re-arm until the deadline.
+    const remaining = data.validUntil - Date.now();
+    const timer = setTimeout(() => tick(n => n + 1), Math.max(0, Math.min(2147483647, remaining)));
+    return () => clearTimeout(timer);
+  }, [access, data, clock]);
+  return {data,price,message,working,storeAvailable:!!appleStore,access,
     refresh, identity};
 }

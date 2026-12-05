@@ -16,7 +16,7 @@ import { MascotTouchable as TouchableOpacity } from './src/MascotTouchable';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { AppState, Image, Modal, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { AppState, Image, Modal, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity as PlainButton, View, useWindowDimensions } from 'react-native';
 import { Text, TextInput } from "./src/Privacy";
 import { Ionicons } from "@expo/vector-icons";
 import ProtectedStorage from "./src/secure-storage";
@@ -28,7 +28,6 @@ import Lighthouse from "./src/Lighthouse";
 import { deletedItems, deleteEntry, restoreEntry } from "./src/deleted-items.mjs";
 import Alert from "./src/alert";
 import CharacterArtwork from "./src/CharacterArtwork";
-import MapRotationCue from "./src/MapRotationCue";
 import { EncouragementProvider } from "./src/Encouragement";
 import { portraits, annieArtwork } from "./src/characters";
 import BankConnections, { isBankOAuthReturn } from "./src/BankConnections";
@@ -50,10 +49,10 @@ import LivingNeighborhood, { NeighborhoodTownLife } from "./src/LivingNeighborho
 import useNeighborhoodWeather from "./src/useNeighborhoodWeather";
 import { RoomVisitors } from "./src/NeighborhoodWorld";
 import PetSpa from "./src/PetSpa";
-import NeighborhoodNav, { buildingArtwork, spaPorchArtwork } from "./src/NeighborhoodNav";
+import NeighborhoodNav, { NeighborhoodMenu, buildingArtwork, spaPorchArtwork } from "./src/NeighborhoodNav";
 import { NEIGHBOR_DESTINATIONS } from "./src/neighborhood-destinations.mjs";
 import BankWelcomeCard from "./src/BankWelcomeCard";
-import SeasonalWelcome, { NeighborhoodOpening } from "./src/SeasonalWelcome";
+import { NeighborhoodOpening } from "./src/SeasonalWelcome";
 import { neighborhoodWelcomeTheme } from "./src/neighborhood-time.mjs";
 import useNeighborhoodClock from "./src/useNeighborhoodClock";
 import FittedArtwork from "./src/FittedArtwork";
@@ -75,7 +74,7 @@ import ExtraPaycheckCalendar from "./src/ExtraPaycheckCalendar";
 import SubscriptionDetective from "./src/SubscriptionDetective";
 import PremiumResilienceHub from "./src/PremiumResilienceHub";
 import usePayPlacePlus from "./src/usePayPlacePlus";
-import PayPlacePlans, { plans as payPlacePlans } from "./src/PayPlacePlans";
+import PayPlacePlans, { canOpenPlanTool, plans as payPlacePlans } from "./src/PayPlacePlans";
 import BobbieBankDemoLogin from "./src/BobbieBankDemoLogin";
 import PrivacyLinks from './src/PrivacyLinks';
 import { clearDeviceRecords } from './src/device-deletion';
@@ -83,7 +82,6 @@ import { normalizePremiumState } from "./src/premium-resilience.mjs";
 import { normalizePremiumBeta } from "./src/premium-beta.mjs";
 import useSubscriptionReminders from "./src/useSubscriptionReminders";
 import { subscriptionCases, updateSubscription } from "./src/subscription-detective.mjs";
-import TesterFeedback from "./src/TesterFeedback";
 import BobbieCabaret from "./src/BobbieCabaret";
 import ScreenHelp from "./src/ScreenHelp";
 import SavingsGoals from "./src/SavingsGoals";
@@ -92,7 +90,7 @@ import PayPlaceBrand from "./src/PayPlaceBrand";
 import DebtMethodComparison from "./src/DebtMethodComparison";
 import MonthlyPaymentCalendar from "./src/MonthlyPaymentCalendar";
 import MoneyOutlook from "./src/MoneyOutlook";
-import AtAGlance from "./src/AtAGlance";
+import AtAGlance, { WorkshopArtwork } from "./src/AtAGlance";
 import Micropayments, { MicropaymentsButton } from "./src/Micropayments";
 import { recordMicropayment, undoMicropayment } from "./src/micropayments.mjs";
 import { STRATEGY_ORDER, normalizeStrategy, orderDebts, selectStrategy, initializeMixedTarget } from "./src/debt-strategies.mjs";
@@ -1292,8 +1290,13 @@ function PayPlaceApp() {
   const plus = usePayPlacePlus(onboardingAnswers.email, loaded && onboardingComplete && !sampleFinance && !storageError && !clearingData);
   const plusAccess = Boolean(sampleFinance) || plus.access;
   const plusThrough = plus.data?.validUntil || 0;
-  function openPlusPlans() { setSelectedPlan("plus"); setTab("Plans"); }
-  function usePlusTool(open) { if (plusAccess) open(); else openPlusPlans(); }
+  function openPlanDetails(id) { setSelectedPlan(id); setTab("PlanDetails"); }
+  function openPlusPlans() { openPlanDetails("plus"); }
+  // Native dialogs and callbacks can outlive the render that opened them.
+  const currentPlus = useRef(null);
+  currentPlus.current = { sample: !!sampleFinance, through: plus.access ? plusThrough : 0 };
+  function hasPlusNow() { return currentPlus.current.sample || currentPlus.current.through > Date.now(); }
+  function usePlusTool(open) { if (hasPlusNow()) open(); else openPlusPlans(); }
   async function verifyPlusProfile(profile) {
     await ProtectedStorage.setItem(ONBOARDING_KEY, JSON.stringify(profile));
     setOnboardingAnswers(profile);
@@ -1352,12 +1355,12 @@ function PayPlaceApp() {
   }
 
   function openDebt(showMethods, back = "Bills") {
-    if (showMethods && !plusAccess) { openPlusPlans(); return; }
+    if (showMethods && !hasPlusNow()) { openPlusPlans(); return; }
     setDebtEntry({ showMethods, back });
     setTab("Debt");
   }
   function openPlanTool(tool) {
-    if (["debt","printCalendar","micropayments","extraCalendar","outlook"].includes(tool) && !plusAccess) { openPlusPlans(); return; }
+    if (!canOpenPlanTool(tool, hasPlusNow())) { openPlusPlans(); return; }
     switch (tool) {
       case "lighthouse": setTab("Lighthouse"); break;
       case "budget": setTab("Budget"); break;
@@ -1377,10 +1380,14 @@ function PayPlaceApp() {
   function endSample() { setExtraCalendarVisible(false);setSampleFinance(null);setDetectiveVisible(false);setEssentialsPanel(null);setTab("Home"); }
   function saveFirstWin(entry) { const next=firstWinPlan(finance,entry);setFinance(next);setEssentialsPanel("payday"); }
   function saveMicropayment(entry, validateOnly = false) {
+    if (!hasPlusNow()) throw new Error("An active Plus trial or subscription is required.");
     const next = recordMicropayment(finance, entry);
     if (!validateOnly) setFinance(next);
   }
-  function undoExtraPayment(id) { setFinance(undoMicropayment(finance, id)); }
+  function undoExtraPayment(id) {
+    if (!hasPlusNow()) throw new Error("An active Plus trial or subscription is required.");
+    setFinance(undoMicropayment(finance, id));
+  }
   function undoRecordedPayment(id) { try {setFinance(undoPayment(finance,id));} catch(e) {Alert.alert("Review this record",e.message);} }
   function correctRecordedPayment(id,amount) { setFinance(current => ({...current,bills:current.bills.map(b=>b.id===id?{...b,amount:amount.toFixed(2)}:b)})); }
 
@@ -1404,24 +1411,21 @@ function PayPlaceApp() {
   const onTownMap = tab === "Home" || tab === "Neighborhood";
   const canRotateMap = onTownMap && (onboardingComplete || !!sampleFinance) &&
     !revisitingAnnie && !obscured && !storageError && !bankConnectionsVisible && !securityVisible && !tabHelpVisible && !essentialsPanel && !cabaretVisible;
-  const [rotationUnavailable, setRotationUnavailable] = useState(false);
   const orientationRequest = useRef(Promise.resolve());
   useEffect(() => {
     if (Platform.OS === "web") return;
-    let current = true;
     orientationRequest.current = orientationRequest.current
       .then(() => lockAsync(canRotateMap ? OrientationLock.DEFAULT : OrientationLock.PORTRAIT_UP))
-      .then(() => { if (current) setRotationUnavailable(false); }, () => { if (current) setRotationUnavailable(true); });
-    return () => { current = false; };
+      .catch(() => {});
   }, [canRotateMap]);
   const annieStatus = useAnnieCare(effectiveCareSettings, loaded && onboardingComplete && !storageError && !clearingData, now => setFinanceRaw(current => ({...current, annieCare:{...current.annieCare, lastOpened:now, returnedAfterWeek: !!current.annieCare?.lastOpened && now-current.annieCare.lastOpened >= 7*86400000}})), () => setTab("Home"));
   const reminderStatus = useBillReminders(finance.bills, effectiveBillSettings, loaded && !storageError && !clearingData,
     () => setTab("Bills"), () => setTab("Lighthouse"), deliveredAt => {
-      if (sampleFinance || dataDeletion.current || !loaded || storageError) return;
+      if (sampleFinance || !hasPlusNow() || dataDeletion.current || !loaded || storageError) return;
       setSavedFinance(current => (current.lighthouseInbox?.deliveredAt || 0) >= deliveredAt ? current :
         { ...current, lighthouseInbox: { ...current.lighthouseInbox, deliveredAt } });
     });
-  const unreadLighthouse = (finance.lighthouseInbox?.deliveredAt || 0) > (finance.lighthouseInbox?.readAt || 0);
+  const unreadLighthouse = plusAccess && (finance.lighthouseInbox?.deliveredAt || 0) > (finance.lighthouseInbox?.readAt || 0);
   useEffect(() => {
     if (tab !== "Lighthouse" || !loaded || !onboardingComplete || storageError || !unreadLighthouse || obscured || securityVisible || tabHelpVisible || clearingData || sampleFinance) return;
     const readAt = finance.lighthouseInbox.deliveredAt;
@@ -1436,6 +1440,23 @@ function PayPlaceApp() {
     catch (error) { Alert.alert("A little detective check", error.message); return false; }
   }
   const recentDeleted = deletedItems(finance);
+  function recoveryNotice(collection) {
+    const entry = recentDeleted.find(item => item.collection === collection);
+    if (!entry) return null;
+    const kind = collection === "bills" ? "bill" : "debt";
+    return <View style={styles.recoveryCard} testID="deleted-entry-notice">
+      <Text accessibilityLiveRegion="polite" style={styles.recoveryTitle}>{`Deleted ${kind}: ${entry.item.name}`}</Text>
+      <View style={styles.recoveryActions}>
+        <PlainButton accessibilityRole="button" accessibilityLabel={`Restore deleted ${kind}`} onPress={() => undoDeletion(entry.key)} style={styles.recoveryAction}>
+          <Text style={styles.recoveryLink}>Restore {kind}</Text>
+        </PlainButton>
+        <PlainButton accessibilityRole="button" accessibilityLabel="View recently deleted entries"
+          onPress={() => setSecurityVisible(true)} style={styles.recoveryAction}>
+          <Text style={styles.recoveryLink}>Recently deleted</Text>
+        </PlainButton>
+      </View>
+    </View>;
+  }
   function changeReminders(options) {
     setFinance(current => ({ ...current, billReminders: options }));
   }
@@ -1558,6 +1579,7 @@ function PayPlaceApp() {
   }
 
   function updateExtraPaycheck(action) {
+    if (!hasPlusNow()) return false;
     try {
       let next = finance;
       if (action.type === "bonus") next = addBonus(finance, action.entry);
@@ -1780,7 +1802,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
   }
 
   function setPayoffMode(mode) {
-    if (!plusAccess) { openPlusPlans(); return; }
+    if (!hasPlusNow()) { openPlusPlans(); return; }
     setFinance(current => selectStrategy(current, mode));
   }
 
@@ -1927,11 +1949,11 @@ Confidence: ${bill.confidence || "Confirmed"}`,
         <View style={styles.glowThree} />
 
         {sampleFinance && !onTownMap && tab !== "AtGlance" && <View style={{padding:12,backgroundColor:"#FFF1CC"}}><Text style={{fontWeight:"900",color:palette.ink}}>SAMPLE NEIGHBORHOOD · Fictional money</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Return to my personal plan" onPress={endSample} style={{padding:12}}><Text>Return to my personal plan</Text></TouchableOpacity></View>}
-        {!onTownMap && tab !== "AtGlance" && <Header tab={tab}
+        {!onTownMap && tab !== "AtGlance" && tab !== "PlanDetails" && <Header tab={tab}
           onHelp={tab === "Plans" ? undefined : () => setTabHelpVisible(true)}
           onPlans={tab === "Plans" ? undefined : () => setTab("Plans")}
           onSecurity={() => setSecurityVisible(true)} />}
-        {tab === "Plans" && <PayPlacePlans selectedId={selectedPlan || payPlacePlans.find(plan => plan.id === onboardingAnswers.planPreference)?.id || "basic"} onSelectPlan={setSelectedPlan} plus={plus} profile={onboardingAnswers} onVerify={verifyPlusProfile} sample={!!sampleFinance} onOpenTool={openPlanTool} onOpenDemo={startBankDemo} />}
+        {(tab === "Plans" || tab === "PlanDetails") && <PayPlacePlans plusAccess={plusAccess} detail={tab === "PlanDetails"} onBack={() => setTab("Plans")} selectedId={selectedPlan || payPlacePlans.find(plan => plan.id === onboardingAnswers.planPreference)?.id || "basic"} onSelectPlan={openPlanDetails} plus={plus} profile={onboardingAnswers} onVerify={verifyPlusProfile} sample={!!sampleFinance} onOpenTool={openPlanTool} onOpenDemo={startBankDemo} />}
         <ScreenHelp tab={tab} visible={tabHelpVisible} onClose={() => setTabHelpVisible(false)} />
         {["BankingDemo", "Billiam", "Debt"].includes(tab) && (
           <MoneyToolBack destination={tab === "Debt" ? debtEntry.back : tab === "Billiam" ? billiamBack : "Bills"} onBack={setTab} />
@@ -1939,6 +1961,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
 
         {tab === "Finances" && (
           <MyFinancesScreen
+            onGuidanceDebt={() => openDebt(hasPlusNow(), "Finances")}
             finance={finance}
             onEssentials={setEssentialsPanel}
             upcomingTotal={upcomingTotal}
@@ -1965,6 +1988,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
             updateBill={updateBill}
             toggleBillPaid={toggleBillPaid}
             reviewBill={reviewBill}
+            recovery={recoveryNotice("bills")}
             deleteBill={deleteBill}
             onBilliam={() => openBilliam("Bills")}
             onHistory={() => setEssentialsPanel("history")}
@@ -1973,7 +1997,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
         )}
 
         {tab === "Lighthouse" && <Lighthouse plusAccess={plusAccess} onOpenPlus={openPlusPlans} finance={finance} sample={!!sampleFinance} status={reminderStatus}
-          onChange={billShock => setFinance(current => ({...current, billShock}))}
+          onChange={billShock => { if (hasPlusNow()) setFinance(current => ({...current, billShock})); }}
           onBack={() => setTab("Neighborhood")} onBudget={() => setTab("Budget")} onBills={() => setTab("Bills")} />}
         {tab === "Billiam" && <BilliamHome finance={finance} onAdd={addBill} onUpdate={updateBill}
           onTemplates={next => setFinance(current => ({...current,billiamRecurring:next}))}
@@ -2008,6 +2032,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
             setPayoffMode={setPayoffMode}
             addDebt={addDebt}
             payDebt={payDebt}
+            recovery={recoveryNotice("debts")}
             deleteDebt={deleteDebt}
           />
         )}
@@ -2029,7 +2054,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
         />}
 
         {onTownMap && <NeighborhoodMapScreen lighthouseUnread={unreadLighthouse}
-          canRotate={Platform.OS !== "web" && !rotationUnavailable} reduceAnimation={quiet.reduceAnimation}
+          reduceAnimation={quiet.reduceAnimation}
           paused={obscured || securityVisible || tabHelpVisible || !!essentialsPanel || cabaretVisible}
           onOpen={next => {
             if (next === "Billiam") openBilliam(tab);
@@ -2083,14 +2108,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
           onPerViewChange={update => setFinanceRaw(current => ({ ...current, payPlacePerView: typeof update === 'function' ? update(current.payPlacePerView) : update }))}
           onStepsChange={next => setFinanceRaw(current => ({...current, smallSteps: next}))} />}
 
-        {!onTownMap && tab !== "AtGlance" && recentDeleted.length > 0 && <View accessibilityLiveRegion="polite" style={{ marginHorizontal: 18, padding: 12, borderRadius: 18, backgroundColor: palette.lavender, flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <Text style={{ flex: 1, color: palette.ink }}>Deleted {recentDeleted[0].collection === "bills" ? "bill" : "debt"}. You can bring it back.</Text>
-          <IllustratedButton artwork={require("./assets/characters/deletion-art-undo.jpg")} label="Undo" accessibilityLabel="Undo last deletion"
-            onPress={() => undoDeletion(recentDeleted[0].key)} style={styles.deletionShortcut} labelStyle={styles.compactArtLabel} />
-          <IllustratedButton artwork={require("./assets/characters/deletion-art-all.jpg")} label="All" accessibilityLabel="View recently deleted entries"
-            onPress={() => setSecurityVisible(true)} style={styles.deletionShortcut} labelStyle={styles.compactArtLabel} />
-        </View>}
-        {!onTownMap && <NeighborhoodNav compact={tab === "AtGlance"} current={tab === "Billiam" ? billiamBack : tab === "Calm" ? calmBack : tab} switchTab={next => next === "BankingDemo" ? openBankingDemo() : setTab(next)} />}
+        {!onTownMap && tab !== "PlanDetails" && <NeighborhoodNav compact={tab === "AtGlance"} current={tab === "Billiam" ? billiamBack : tab === "Calm" ? calmBack : tab} switchTab={next => next === "BankingDemo" ? openBankingDemo() : setTab(next)} />}
         {monthlyCalendarMode && <MonthlyPaymentCalendar sample={!!sampleFinance} finance={finance}
           canPrint={plusAccess && monthlyCalendarMode !== "view"} startGrooming={monthlyCalendarMode === "grooming"} onClose={() => setMonthlyCalendarMode(null)}
           onAppointmentsChange={groomingAppointments => setFinanceRaw(current => keepQuiltMilestones(current, { ...current, groomingAppointments }))} />}
@@ -2447,8 +2465,8 @@ function OnboardingFlow({ initialAnswers, onProgress, onComplete, onExit, onSamp
 }
 
 function Header({ onSecurity, onHelp, onPlans, tab }) {
-  const { width, height } = useWindowDimensions();
-  const actionWidth = Math.max(96, Math.min(144, (width - 48) / 3));
+  const { width, height, fontScale } = useWindowDimensions();
+  const actionWidth = Math.min(width - 32, Math.max(96 * (fontScale || 1), Math.min(144, (width - 48) / 3)));
   const helpArtwork = tab === "Finances" ? require("./assets/characters/feature-how-home-works-daddy.png")
     : tab === "Debt" ? require("./assets/characters/feature-how-debt-works.png")
       : require("./assets/characters/header-art-help.jpg");
@@ -2656,6 +2674,7 @@ function MoneyToolBack({ destination, onBack }) {
 }
 
 function MyFinancesScreen({
+  onGuidanceDebt,
   finance,
   onEssentials,
   upcomingTotal,
@@ -2685,7 +2704,7 @@ function MyFinancesScreen({
 
   function handleGuidanceAction() {
     setGuidanceVisible(false);
-    if (guidancePlan.targetTab === "Debt") onPayoffMethods();
+    if (guidancePlan.targetTab === "Debt") onGuidanceDebt();
     else switchTab(guidancePlan.targetTab);
   }
 
@@ -2716,7 +2735,7 @@ function MyFinancesScreen({
       >
         <View style={styles.overlayShell}>
           <ScrollView style={{maxHeight:"85%"}} contentContainerStyle={styles.guidanceModalCard}>
-            <SmallSteps finance={finance} onChange={onStepsChange} onOpen={target => {setGuidanceVisible(false); if(target === "Savings") onSavings(); else if(target === "Subscriptions") onDetective(); else if(target === "Debt") onPayoffMethods(); else switchTab(target);}} />
+            <SmallSteps finance={finance} onChange={onStepsChange} onOpen={target => {setGuidanceVisible(false); if(target === "Savings") onSavings(); else if(target === "Subscriptions") onDetective(); else if(target === "Debt") onGuidanceDebt(); else switchTab(target);}} />
             <View
               style={[
                 styles.guidanceIconWrap,
@@ -2767,58 +2786,41 @@ function MyFinancesScreen({
         {title:'Until next payday',body:'Groceries, gas and your plan.',onPress:()=>onEssentials('payday')},
         {title:'Your first win with Annie',body:'One payday, one bill, one next step.',onPress:()=>onEssentials('firstWin')},
       ]}/></ExpandableSection>
-      <ExpandableSection title="Welcome & beta feedback">
-        <SeasonalWelcome />
-        <TesterFeedback />
-      </ExpandableSection>
     </ScrollView>
   );
 }
 
 const neighborhoodTileFills = ['#FFB0A4', '#65EBEF', '#FFE455', '#DCABFF'];
 
-function NeighborhoodMapScreen({ lighthouseUnread, canRotate, reduceAnimation, paused, onOpen, weatherZip, onWeatherZip, onHelp, onSecurity, onLeaveSample, safeToSpendDaily, daysUntilPayday, showWelcome, onWelcomeSeen, children }) {
+function NeighborhoodMapScreen({ lighthouseUnread, reduceAnimation, paused, onOpen, weatherZip, onWeatherZip, onHelp, onSecurity, onLeaveSample, safeToSpendDaily, daysUntilPayday, showWelcome, onWelcomeSeen, children }) {
   const { width, height } = useWindowDimensions();
   const [menu, setMenu] = useState(false);
   const [resident, setResident] = useState(null);
   const weather = useNeighborhoodWeather(weatherZip);
   const season = neighborhoodWelcomeTheme(useNeighborhoodClock());
   const [openingTheme] = useState(() => showWelcome ? season : null);
-  const [fullMapRequested, setFullMapRequested] = useState(false);
   const landscape = width > height;
-  const fullMap = landscape || fullMapRequested;
   const choose = action => { onWelcomeSeen(); setMenu(false); setResident(null); action(); };
   return <View style={{ flex: 1, backgroundColor: "#173C50" }} testID="neighborhood-map-screen">
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10, backgroundColor: "#FFF8EA" }}>
-      {menu ? <IllustratedButton artwork={require("./assets/characters/map-menu-return.jpg")} label="‹ Back to map"
-        accessibilityLabel="Close neighborhood menu" accessibilityState={{ expanded: true }}
-        onPress={() => setMenu(false)} style={styles.mapReturnButton} /> : <TouchableOpacity artworkMode="integrated" accessibilityRole="button"
-        accessibilityLabel="Open neighborhood menu"
-        accessibilityState={{ expanded: false }} onPress={() => { onWelcomeSeen(); setResident(null); setMenu(true); }}
+      <TouchableOpacity artworkMode="integrated" accessibilityRole="button"
+        accessibilityLabel={menu ? "Close neighborhood menu" : "Open neighborhood menu"}
+        accessibilityState={{ expanded: menu }} onPress={() => { onWelcomeSeen(); setResident(null); setMenu(!menu); }}
         style={{ minHeight: 44, flexDirection: "row", alignItems: "center", paddingHorizontal: 8, gap: 5 }}>
-        <Ionicons name="menu-outline" size={25} color={palette.ink} />
-        <Text style={{ fontWeight: "800", color: palette.ink }}>Menu</Text>
-      </TouchableOpacity>}
-      {!landscape && fullMapRequested && !menu && !resident && <TouchableOpacity artworkMode="integrated" accessibilityRole="button"
-        accessibilityLabel="Explore the map by swiping"
-        onPress={() => setFullMapRequested(false)}
-        style={{ flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", paddingHorizontal: 8, gap: 5 }}>
-        <Text style={{ flex: 1, color: palette.ink }}>Swipe view</Text>
-      </TouchableOpacity>}
+        <Ionicons name={menu ? "chevron-back" : "menu-outline"} size={25} color={palette.ink} />
+        <Text style={{ fontWeight: "800", color: palette.ink }}>{menu ? "Back to map" : "Menu"}</Text>
+      </TouchableOpacity>
+      {!landscape && !menu && !resident && <Text style={{ marginLeft: 'auto', color: '#41535A', fontSize: 13 }}>Swipe to explore</Text>}
     </View>
     <ScrollView style={menu || resident ? { display: "none" } : styles.flexOne}
       contentContainerStyle={{ flexGrow: 1 }} nestedScrollEnabled directionalLockEnabled
       accessibilityElementsHidden={menu || !!resident} importantForAccessibility={menu || resident ? "no-hide-descendants" : "auto"}>
-    {!fullMap && !menu && !resident && !showWelcome && <View style={{ paddingHorizontal: 10, paddingTop: 10 }}>
-      <MapRotationCue canRotate={canRotate} reduceAnimation={reduceAnimation || paused}
-        onPress={() => setFullMapRequested(true)} />
-    </View>}
     <View>
-      <LivingNeighborhood lighthouseUnread={lighthouseUnread} showTreehouses mapOnly fullMap={fullMap} reduceAnimation={reduceAnimation} paused={paused || menu || !!resident || showWelcome}
+      <LivingNeighborhood lighthouseUnread={lighthouseUnread} showTreehouses mapOnly reduceAnimation={reduceAnimation} paused={paused || menu || !!resident || showWelcome}
         onOpen={next => choose(() => onOpen(next))} sharedWeather={weather} onMeet={setResident} openingTheme={openingTheme} />
       {showWelcome && !menu && !resident && <NeighborhoodOpening theme={season} reduceAnimation={reduceAnimation} onFinish={onWelcomeSeen} />}
     </View>
-    {!landscape && !fullMap && !menu && !resident && <TouchableOpacity artworkMode="integrated" accessibilityRole="button"
+    {!landscape && !menu && !resident && <TouchableOpacity artworkMode="integrated" accessibilityRole="button"
       accessibilityLabel={`Safe to Spend, ${money(safeToSpendDaily)}${daysUntilPayday === null ? " available now" : " per day"}. Open My Finances`} onPress={() => choose(() => onOpen("Finances"))}
       style={styles.safeMapShortcut}>
       <View style={styles.safeMapCopy}>
@@ -2844,21 +2846,15 @@ function NeighborhoodMapScreen({ lighthouseUnread, canRotate, reduceAnimation, p
     </ScrollView>}
     {menu && <View style={[styles.screen, { backgroundColor: "#FFF8EA" }]}>
       <ScrollView contentContainerStyle={[styles.content, styles.tabContent]}>
-        <NeighborhoodNav artworkFirst current="Home" switchTab={next => choose(() => { if (next !== "Home") onOpen(next); })} />
+        <NeighborhoodMenu current="Home" switchTab={next => choose(() => { if (next !== "Home") onOpen(next); })}
+          actions={[
+            { label: "Help", accessibilityLabel: "How Home works", onPress: () => choose(onHelp), artwork: require("./assets/characters/map-menu-help.jpg"), color: palette.purple },
+            { label: "Plans", accessibilityLabel: "Open PayPlace plans", onPress: () => choose(() => onOpen("Plans")), artwork: require("./assets/characters/map-menu-plans.jpg"), color: palette.gold },
+            { label: "Security & backup", accessibilityLabel: "Open Security & backup", onPress: () => choose(onSecurity), artwork: require("./assets/characters/map-menu-security.jpg"), color: palette.teal },
+            { label: "Bobbie’s Cabaret Show", accessibilityLabel: "Open Bobbie’s Cabaret Show", onPress: () => choose(() => onOpen("Cabaret")), artwork: require("./assets/characters/map-menu-cabaret.jpg"), color: palette.coral },
+          ]} />
         {onLeaveSample && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Return to my personal plan"
           onPress={() => choose(onLeaveSample)} style={{ minHeight: 44, padding: 8 }}><Text>Return to my personal plan</Text></TouchableOpacity>}
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 10 }}>
-          {[
-            ["Help", "How Home works", onHelp, require("./assets/characters/map-menu-help.jpg"), styles.mapUtilityButton],
-            ["Plans", "Open PayPlace plans", () => onOpen("Plans"), require("./assets/characters/map-menu-plans.jpg"), styles.mapPlanButton],
-            ["Security & backup", "Open Security & backup", onSecurity, require("./assets/characters/map-menu-security.jpg"), styles.mapSecurityButton],
-          ].map(([label, accessibilityLabel, action, artwork, style]) => <IllustratedButton key={label}
-            artwork={artwork} label={label} accessibilityLabel={accessibilityLabel} onPress={() => choose(action)}
-            style={style} />)}
-        </View>
-        <IllustratedButton artwork={require("./assets/characters/map-menu-cabaret.jpg")} label="Bobbie’s Cabaret Show"
-          accessibilityLabel="Open Bobbie’s Cabaret Show" onPress={() => choose(() => onOpen("Cabaret"))}
-          style={styles.mapCabaretButton} />
         <NeighborhoodLinks onOpen={next => choose(() => onOpen(next))} />
         <NeighborhoodTownLife weatherZip={weatherZip} weather={weather} onOpen={next => choose(() => onOpen(next))} onWeatherZip={onWeatherZip} />
         {children}
@@ -2879,7 +2875,9 @@ function NeighborhoodLinks({ onOpen }) {
   </>;
 }
 
-function BillsScreen({ bills, addBill, updateBill, toggleBillPaid, reviewBill, deleteBill, onHistory, onSubscriptions, onBilliam, onBankingDemo, onBankLinking, onDebt, onMicropayments, onMonthlyCalendar }) {
+function BillsScreen({ bills, recovery, addBill, updateBill, toggleBillPaid, reviewBill, deleteBill, onHistory, onSubscriptions, onBilliam, onBankingDemo, onBankLinking, onDebt, onMicropayments, onMonthlyCalendar }) {
+  const { width: billWidth, fontScale: billFontScale } = useWindowDimensions();
+  const stackActions = billWidth / (billFontScale || 1) < 360;
   const [addingBill, setAddingBill] = useState(false);
   const [newBill, setNewBill] = useState({
   name: "",
@@ -3253,6 +3251,7 @@ const importDemoBills = () => {
   </Modal>
 )}
 
+      {recovery}
       {bills.length === 0 ? (
         <EmptyCard text="No bills yet. Tap Add bill when you’re ready." />
       ) : (
@@ -3260,33 +3259,16 @@ const importDemoBills = () => {
           <View key={bill.id} style={styles.billCard}>
             <BillRow bill={bill} />
 
-            <View style={styles.actionRow}>
-              <TouchableOpacity
-                style={[
-                  styles.smallButton,
-                  { backgroundColor: bill.status === "Paid" ? palette.muted : palette.teal },
-                ]}
-                onPress={() => toggleBillPaid(bill.id)}
-              >
-                <Text style={styles.smallButtonText}>
-                  {bill.status === "Paid" || bill.paid ? "Undo record" : "Record payment"}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-  style={[styles.smallButton, { backgroundColor: palette.goldDark }]}
-  onPress={() => openReviewModal(bill)}
->
-  <Text style={styles.smallButtonText}>Review</Text>
-</TouchableOpacity>
-
-              <TouchableOpacity
-                accessibilityRole="button" accessibilityLabel={`Remove ${bill.name}`}
-                style={[styles.smallButton, { backgroundColor: palette.blush }]}
-                onPress={() => deleteBill(bill.id)}
-              >
-                <Text style={{color:palette.coralDark,fontWeight:'900'}}>Remove</Text>
-              </TouchableOpacity>
+            <View style={[styles.billRecordActions, stackActions && {flexDirection: "column"}]}>
+              {[
+                { label: bill.status === "Paid" || bill.paid ? "Undo record" : "Record payment", action: () => toggleBillPaid(bill.id) },
+                { label: "Review", action: () => openReviewModal(bill) },
+                { label: "Remove", action: () => deleteBill(bill.id), destructive: true },
+              ].map(({ label, action, destructive }) => <PlainButton key={label} accessibilityRole="button"
+                accessibilityLabel={`${label} ${bill.name}`} onPress={action}
+                style={[styles.billRecordButton, !stackActions && { flex: 1 }]}>
+                <Text style={[styles.billRecordLabel, destructive && {color: "#992D35"}]}>{label}</Text>
+              </PlainButton>)}
             </View>
           </View>
         ))
@@ -3496,11 +3478,15 @@ function BudgetScreen({
       <SectionTitle title="Budget" />
       {onAtAGlance && <TouchableOpacity artworkMode="integrated" testID="open-at-a-glance"
         accessibilityRole="button" accessibilityLabel="Open At a Glance, your complete money overview"
-        onPress={onAtAGlance} style={{flexDirection:"row",alignItems:"center",gap:10,backgroundColor:palette.lavender,borderWidth:2,borderColor:palette.purple,borderRadius:16,padding:10,marginBottom:12,minHeight:56}}>
-        <FittedArtwork source={require("./assets/characters/safe-to-spend-budget-workshop.jpg")} accessible={false} style={{width:66,height:44}} />
-        <View style={{flex:1}}><Text style={{fontSize:19,fontWeight:"900",color:palette.ink}}>At a Glance</Text>
-          <Text style={{fontSize:13,color:palette.ink}}>Your money details, together</Text></View>
-        <Ionicons name="arrow-forward" size={22} color={palette.purple} />
+        onPress={onAtAGlance} style={styles.glanceCard}>
+        <WorkshopArtwork />
+        <View style={styles.glanceCaption}>
+          <View style={{flex: 1}}>
+            <Text style={{fontSize: 19, fontWeight: "900", color: palette.ink}}>At a Glance</Text>
+            <Text style={{fontSize: 15, color: palette.ink}}>Your money details, together</Text>
+          </View>
+          <Ionicons name="arrow-forward" size={22} color={palette.purple} />
+        </View>
       </TouchableOpacity>}
       <View style={styles.safeSpendCard} testID="budget-safe-to-spend">
         <Text accessibilityRole="header" style={styles.cardLabelLight}>Safe to Spend</Text>
@@ -3624,7 +3610,7 @@ function BudgetScreen({
   );
 }
 
-function DebtScreen({ debts, plusAccess, onOpenPlus, showPayoffStrategy, onMicropayments, payoffMode, mixedQuickWinId, setPayoffMode, addDebt, payDebt, deleteDebt }) {
+function DebtScreen({ debts, recovery, plusAccess, onOpenPlus, showPayoffStrategy, onMicropayments, payoffMode, mixedQuickWinId, setPayoffMode, addDebt, payDebt, deleteDebt }) {
   const [addingDebt, setAddingDebt] = useState(false);
   const [newDebt, setNewDebt] = useState({
     name: "",
@@ -3634,7 +3620,7 @@ function DebtScreen({ debts, plusAccess, onOpenPlus, showPayoffStrategy, onMicro
   });
 
   const mode = normalizeStrategy(payoffMode);
-  const sortedDebts = orderDebts(debts, mode, mixedQuickWinId);
+  const sortedDebts = plusAccess ? orderDebts(debts, mode, mixedQuickWinId) : debts.filter(debt => Number(debt.balance) > 0);
   const targetDebt = sortedDebts[0];
   const mixedQuickWin = mode === "mixed" && targetDebt?.id === mixedQuickWinId;
   const modeColor = mode === "mixed" ? palette.purple : mode === "snowball" ? palette.snowballDark : palette.avalancheDark;
@@ -3714,12 +3700,13 @@ function DebtScreen({ debts, plusAccess, onOpenPlus, showPayoffStrategy, onMicro
         artwork={require("./assets/characters/header-debt-bobbie-tate.png")}
         artworkLabel="Bobbie and Tate plan their next step up the debt climb"
         subtitle={
-          mode === "mixed" ? "Mixed mode: one quick win, then highest interest first."
+          !plusAccess ? "Your debt balances and minimum payments." : mode === "mixed" ? "Mixed mode: one quick win, then highest interest first."
             : mode === "snowball" ? "Snowball mode: smallest balance first for quick wins."
             : "Avalanche mode: highest APR first to attack interest."
         }
       />
 
+      {recovery}
       {showPayoffStrategy && payoffTools}
 
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add a debt" style={styles.primaryButtonTight} onPress={() => setAddingDebt(true)}>
@@ -3727,19 +3714,17 @@ function DebtScreen({ debts, plusAccess, onOpenPlus, showPayoffStrategy, onMicro
       </TouchableOpacity>
 
       {sortedDebts.length === 0 ? (
-        <EmptyCard text="No debts entered yet. Tap Add debt when you’re ready; we’ll help choose your next target." />
+        <EmptyCard text="No debts entered yet. Tap Add debt when you’re ready." />
       ) : (
         sortedDebts.map((debt, index) => (
           <View key={debt.id} style={styles.debtCard}>
             <View style={styles.debtHeader}>
               <View style={styles.flexOne}>
-                <Text style={[styles.debtRank, { color: modeColor }]}>
-                  Priority #{index + 1}
-                </Text>
+                {plusAccess && <Text style={[styles.debtRank, { color: modeColor }]}>Priority #{index + 1}</Text>}
                 <Text style={styles.debtName}>{debt.name}</Text>
               </View>
 
-              {index === 0 ? (
+              {plusAccess && index === 0 ? (
                 <View style={[styles.targetBadge, { backgroundColor: modeSoft }]}>
                   <Text style={[styles.targetBadgeText, { color: modeColor }]}>
                     Target
@@ -4533,7 +4518,15 @@ const styles = StyleSheet.create({
   headerPlans: { width: 124, flexShrink: 0, minHeight: 65, borderColor: palette.gold },
   headerSecurity: { width: 124, flexShrink: 0, minHeight: 65, borderColor: palette.teal },
   compactArtLabel: { fontSize: 14, lineHeight: 18, paddingVertical: 3, paddingHorizontal: 5 },
-  deletionShortcut: { minWidth: 50, minHeight: 48, borderColor: palette.purple },
+  recoveryCard: { padding: 12, marginVertical: 8, borderRadius: 12, backgroundColor: "#F2EDF7" },
+  recoveryTitle: { color: palette.ink, fontSize: 16, fontWeight: "700" },
+  recoveryActions: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
+  recoveryAction: { minHeight: 44, justifyContent: "center" },
+  recoveryLink: { color: "#513381", fontWeight: "700", textDecorationLine: "underline" },
+  billRecordActions: { flexDirection: "row", gap: 8, marginTop: 10, alignItems: "stretch" },
+  billRecordButton: { minHeight: 44, paddingHorizontal: 5, paddingVertical: 8, alignItems: "center",
+    justifyContent: "center", borderRadius: 10, backgroundColor: "#F3F4F7" },
+  billRecordLabel: { fontSize: 15, fontWeight: "700", color: palette.ink, textAlign: "center" },
   headerTopRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -4582,11 +4575,6 @@ const styles = StyleSheet.create({
   safeMapAmount: { color: "#BDFBFF", fontSize: 29, fontWeight: "900" },
   safeMapCopy: { flex: 1, minWidth: 0, padding: 10, justifyContent: "center" },
   safeMapArtwork: { width: "45%", flexShrink: 0, alignSelf: "center" },
-  mapReturnButton: { width: 96, minHeight: 55, marginVertical: 4, borderColor: palette.purple },
-  mapUtilityButton: { flexBasis: "46%", flexGrow: 1, minHeight: 100, borderColor: palette.purple },
-  mapPlanButton: { flexBasis: "46%", flexGrow: 1, minHeight: 100, borderColor: palette.gold },
-  mapSecurityButton: { flexBasis: "100%", minHeight: 86, borderColor: palette.teal },
-  mapCabaretButton: { width: "100%", maxWidth: 480, aspectRatio: 1.12, alignSelf: "center", marginBottom: 14, borderColor: palette.coral },
   safeHeroGlowOne: {
     position: "absolute",
     width: 200,
@@ -5352,6 +5340,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  glanceCard: {
+    width: "100%", alignSelf: "center", maxWidth: 510, marginBottom: 12,
+    borderRadius: 16, borderWidth: 2, borderColor: palette.purple,
+    backgroundColor: palette.lavender, overflow: "hidden",
+  },
+  glanceCaption: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
   safeSpendCard: {
     backgroundColor: palette.teal,
     borderRadius: 28,

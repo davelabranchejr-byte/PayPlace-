@@ -111,18 +111,29 @@ test('the neighborhood can pan by swipe or by its left and right controls', asyn
   } finally { if (renderer) await act(() => renderer.unmount()); }
 });
 
-test('full-map mode fits the whole panorama inside the landscape viewport', async () => {
+test('building signs stay on the panorama and open the same destinations after rotation', async () => {
   const { Panorama } = harness();
+  const visits = [];
   let renderer;
-  await act(() => { renderer = create(React.createElement(Panorama, { fullMap: true, mapOnly: true })); });
+  await act(() => { renderer = create(React.createElement(Panorama, { mapOnly: true, showTreehouses: true, onOpen: id => visits.push(id) })); });
   try {
     const viewport = renderer.root.findByProps({ testID: 'neighborhood-panorama-viewport' });
     const frame = renderer.root.findAllByType('View').find(node => node.props.testID === 'neighborhood-panorama-artwork');
-    for (const [width, height, expected] of [[820, 340, 820], [930, 260, 780], [390, 785, 390]]) {
-      await act(() => viewport.props.onLayout({ nativeEvent: { layout: { width, height } } }));
-      assert.equal(flatten(frame.props.style).width, expected);
-      assert.equal(flatten(frame.props.style).aspectRatio, 3);
-      assert.equal(renderer.root.findByType('ScrollView').props.scrollEnabled, false);
+    for (const width of [390, 844, 320]) {
+      await act(() => viewport.props.onLayout({ nativeEvent: { layout: { width } } }));
+      const sceneWidth = flatten(frame.props.style).width;
+      assert.equal(sceneWidth, Math.max(810, width));
+      assert.equal(renderer.root.findByType('ScrollView').props.scrollEnabled, width < sceneWidth);
+      const signs = frame.findAllByType('Pressable').filter(node => node.props.testID?.startsWith('map-sign-'));
+      assert.equal(signs.length, 11);
+      for (const sign of signs) {
+        assert.ok(sign.findByType('Text').props.children);
+        const style = flatten(sign.props.style);
+        assert.equal(style.position, 'absolute');
+        assert.ok(style.minHeight >= 44);
+        sign.props.onPress();
+        assert.equal(visits.at(-1), sign.props.testID.slice(9));
+      }
     }
   } finally { await act(() => renderer.unmount()); }
 });
@@ -194,9 +205,42 @@ test('lake beacon is steady at night, pulses for an unread notice and respects r
       await act(async()=>{renderer=create(React.createElement(Panorama,{showTreehouses:true,mapOnly:true,lighthouseUnread:unread,onOpen:id=>visited.push(id)}));});
       const beacon=renderer.root.findAllByType('AnimatedView').find(n=>n.props.testID==='lighthouse-beacon');
       assert.equal(beacon ? (flatten(beacon.props.style).opacity === 1 ? 'steady' : 'pulse') : 'off',expected);
-      const label=renderer.root.findAllByType('Pressable').find(n=>n.props.accessibilityLabel==='Visit Wyatt & Tomas’s Lighthouse');
-      assert.equal(label.findAllByType('Text').some(n=>n.props.children==='New message'),unread);
+      if (beacon) {
+        assert.equal(beacon.findByType('Image').props.source, '../assets/characters/lighthouse-lantern-beam.png');
+        assert.equal(flatten(beacon.props.style).backgroundColor, undefined);
+      }
+      const label=renderer.root.findAllByType('Pressable').find(n=>n.props.accessibilityLabel==='Visit Wyatt and Tomas’s Lighthouse');
+      assert.equal(!!label.props.accessibilityHint,unread);
       label.props.onPress();assert.deepEqual(visited,['Lighthouse']);
     }finally{if(renderer)await act(()=>renderer.unmount());}
+  }
+});
+
+test('rain uses wet paths and shelters the walking residents, including after weather or motion changes', async () => {
+  for (const [hour, light] of [[8, 'day'], [18, 'night']]) {
+    const {Panorama} = harness(hour, true, new Date(2026, 6, 13, hour, 0));
+    const render = (kind, reduceAnimation = false) => React.createElement(Panorama, {
+      mapOnly: true, sharedWeather: {kind}, reduceAnimation, onMeet() {},
+    });
+    let renderer;
+    try {
+      await act(async () => { renderer = create(render('rain')); });
+      const ground = () => renderer.root.findByProps({testID: 'neighborhood-panorama-artwork-image'}).props.source;
+      const find = id => renderer.root.findAll(node => typeof node.type === 'string' && node.props.testID === id);
+      const frame = find('neighborhood-panorama-artwork')[0];
+      await act(() => frame.props.onLayout({nativeEvent: {layout: {width: 810, height: 270}}}));
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 35)); });
+      assert.equal(ground(), '../assets/characters/weather/rainy-' + light + '.jpg');
+      assert.equal(find('town-weather-rain').length, 1);
+      assert.equal(find('town-weather-rain')[0].findAllByType('Image').length, 2);
+      assert.ok(find('walker-rain-umbrella').length > 0);
+      await act(() => renderer.update(render('rain', true)));
+      assert.equal(ground(), '../assets/characters/weather/rainy-' + light + '.jpg');
+      assert.equal(find('town-weather-rain').length, 0);
+      await act(() => renderer.update(render('clear')));
+      assert.equal(ground(), '../assets/characters/neighborhood-panorama-' + light + '.png');
+      assert.equal(find('walker-rain-umbrella').length, 0);
+      assert.equal(find('town-weather-rain').length, 0);
+    } finally { if (renderer) await act(() => renderer.unmount()); }
   }
 });

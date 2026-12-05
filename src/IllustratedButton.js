@@ -22,7 +22,7 @@ const s = StyleSheet.create({
   compact: { width: 86, minHeight: 86, borderColor: payplaceColors.coral },
   artwork: { width: '100%', flexShrink: 0 },
   disabled: { opacity: 0.5 },
-  label: { color: '#FFFFFF', backgroundColor: payplaceColors.ink, textAlign: 'center', fontSize: 16,
+  label: { alignSelf: 'stretch', minWidth: 0, flexShrink: 0, color: '#FFFFFF', backgroundColor: payplaceColors.ink, textAlign: 'center', fontSize: 16,
     lineHeight: 21, fontWeight: '900', paddingVertical: 5, paddingHorizontal: 6 },
   compactLabel: { paddingHorizontal: 9 },
 });

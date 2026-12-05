@@ -6,7 +6,7 @@ Asset: `assets/characters/daddy-neighborhood-feedback.png`. Shown directly benea
 
 ## Current identity rule
 
-Daddy uses closely cropped salt-and-pepper hair and a short neat salt-and-pepper beard with his black rectangular glasses. Use `assets/characters/references/family-reference.png` for every new depiction. The current asset follows this reference; the older prompt below records its generation history and its curly-hair wording is superseded.
+Dave approved the Christmas lock-screen portrait in `assets/characters/lock-seasons/winter-holidays.jpg` as his likeness. Use it as the primary visual reference for Daddy in new scenes, alongside the family reference in `assets/characters/references/family-reference.png`. Match his complexion, facial proportions, close-cropped silver hair, short salt-and-pepper beard, rectangular glasses, and smile. Change the activity, clothing, and location with the season. Use the four-color PayPlace P from `assets/branding/payplace-icon.png` for clothing patches on Daddy and the mascots.
 
 ## Historical original prompt
 

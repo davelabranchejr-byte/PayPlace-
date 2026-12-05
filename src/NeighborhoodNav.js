@@ -1,6 +1,6 @@
 import { artworkDimensions } from './artwork-ratio';
-import React from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import IllustratedButton from './IllustratedButton';
 import { MascotTouchable } from './MascotTouchable';
 import FittedArtwork from './FittedArtwork';
@@ -46,18 +46,42 @@ const menuArtwork = {
   Bills: require('../assets/characters/billiam-canonical.png'),
 };
 const tabColors = { Home: payplaceColors.purple, Finances: payplaceColors.coral, Budget: payplaceColors.yellow, Bills: payplaceColors.turquoise };
-export default function NeighborhoodNav({ current, switchTab, artworkFirst = false, compact = false }) {
+export function NeighborhoodMenu({ current, switchTab, actions }) {
+  const { width, fontScale } = useWindowDimensions();
+  const available = width / (fontScale || 1);
+  const columns = available >= 720 ? 4 : available >= 300 ? 2 : 1;
+  const items = PRIMARY_DESTINATIONS.map(place => ({
+    label: place.label, accessibilityLabel: `Open ${place.label}`, artwork: menuArtwork[place.id],
+    color: tabColors[place.id], selected: place.id === primaryDestination(current), onPress: () => switchTab(place.id),
+  })).concat(actions);
+  return <MenuGrid key={`${width}-${fontScale}`} items={items} columns={columns} fontScale={fontScale || 1} />;
+}
+
+function MenuGrid({ items, columns, fontScale }) {
+  const [captionHeight, setCaptionHeight] = useState(Math.ceil(21 * fontScale));
+  const basis = columns === 4 ? '22%' : columns === 2 ? '46%' : '100%';
+  return <View testID="neighborhood-menu-grid" style={s.menu}>
+    {items.map(({ label, accessibilityLabel, artwork, color, onPress, selected }) =>
+      <TouchableOpacity key={accessibilityLabel} accessibilityRole="button" accessibilityLabel={accessibilityLabel}
+        accessibilityState={selected === undefined ? undefined : { selected }}
+        onPress={onPress} style={[s.menuTile, { flexBasis: basis, borderColor: color }]}>
+        <FittedArtwork source={artwork} aspectRatio={1.15} resizeMode="contain" accessible={false} />
+        <View style={[s.menuCaption, { minHeight: captionHeight + 12 }]}>
+          <Text style={s.menuLabel} onLayout={event => {
+            const measured = Math.ceil(event.nativeEvent.layout.height);
+            setCaptionHeight(previous => Math.max(previous, measured));
+          }}>{selected ? '✓ ' : ''}{label}</Text>
+        </View>
+      </TouchableOpacity>
+    )}
+  </View>;
+}
+
+export default function NeighborhoodNav({ current, switchTab, compact = false }) {
   const { width, height, fontScale } = useWindowDimensions();
   const scrollTabs = width / fontScale < 350;
   const compactTabs = compact || height < 660 || fontScale > 1.25;
   const tabWidth = scrollTabs ? { flex: 0, flexBasis: 'auto', width: Math.min(width * 0.85, 115 * fontScale) } : null;
-  if (artworkFirst) return <View accessibilityRole="tablist" style={s.menu}>
-    {PRIMARY_DESTINATIONS.map(place => <IllustratedButton key={place.id} artwork={menuArtwork[place.id]}
-      label={place.label} accessibilityRole="tab" accessibilityLabel={`Open ${place.label}`}
-      selected={place.id === primaryDestination(current)} onPress={() => switchTab(place.id)}
-      style={[s.menuTab, { borderColor: tabColors[place.id] }]} />)}
-  </View>;
-
   const tabs = <View accessibilityRole="tablist" style={s.strip}>
     {PRIMARY_DESTINATIONS.map(place => compactTabs ? <MascotTouchable key={place.id} artworkMode="integrated"
       accessibilityRole="tab" accessibilityLabel={`Open ${place.label}`}
@@ -80,7 +104,9 @@ const s=StyleSheet.create({
   tabLabel:{fontSize:14,lineHeight:19,paddingHorizontal:2,minHeight:48},
   compactTab:{flex:1,flexBasis:0,minWidth:0,minHeight:62,borderRadius:12,borderWidth:1,backgroundColor:payplaceColors.ink,alignItems:'center',justifyContent:'center',padding:3},
   compactArtwork:{width:32,height:32},
-  compactLabel:{fontSize:11,lineHeight:14,fontWeight:'800',color:'#FFFFFF',textAlign:'center'},
+  compactLabel:{alignSelf:'stretch',minWidth:0,flexShrink:0,fontSize:11,lineHeight:14,fontWeight:'800',color:'#FFFFFF',textAlign:'center'},
   menu:{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:8},
-  menuTab:{flexBasis:'46%',flexGrow:1,minHeight:136,alignSelf:'flex-start'},
+  menuTile:{ flexGrow:1, minWidth:0, borderWidth:2, borderRadius:18, overflow:'hidden', backgroundColor:payplaceColors.ink },
+  menuCaption:{ paddingHorizontal:6, paddingVertical:6, justifyContent:'center' },
+  menuLabel:{ textAlign:'center', color:'#FFFFFF', fontSize:16, lineHeight:21, fontWeight:'800' },
 });

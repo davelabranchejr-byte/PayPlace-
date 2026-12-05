@@ -19,7 +19,7 @@ function newAppointment(date) {
   return { pet: '', date: dateKey(date), time: '', draftId: `grooming-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
 }
 
-export default function MonthlyPaymentCalendar({ finance, onClose, sample, canPrint = true, onAppointmentsChange, startGrooming = false }) {
+export default function MonthlyPaymentCalendar({ finance, onClose, sample, canPrint = false, onAppointmentsChange, startGrooming = false }) {
   const [month, setMonth] = useState(() => {
     const today = new Date();
     return new Date(today.getFullYear(), today.getMonth(), 1, 12);
@@ -56,6 +56,7 @@ export default function MonthlyPaymentCalendar({ finance, onClose, sample, canPr
   }
 
   async function print() {
+    if (!canPrint || busy) return;
     setBusy(true);
     setError('');
     try {

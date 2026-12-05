@@ -1,6 +1,6 @@
 import React from 'react';
 import PlusMembership from './PlusMembership';
-import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 
 export const plans = [
@@ -37,8 +37,8 @@ export const plans = [
     includes: 'Explore these Plus tools during your complimentary month. The US subscription price is $4.99 per month.',
     features: [
       ['Snowball, Mixed and Avalanche', 'Choose which debt to focus on and compare payoff approaches.', 'debt'],
-      ['Micropayments tracker', 'Record small extra payments you make with your biller.', 'micropayments'],
-      ['Extra Paycheck Calendar', 'See projected paydays and plan how to use extra checks.', 'extraCalendar'],
+      ['Micropayments tracker', 'Record small extra payments you make with your biller. Find the tracker in Bills & Banking under Bill tools, debt & payments.', 'micropayments'],
+      ['Extra Paycheck Calendar', 'See projected paydays and plan how to use extra checks. Find the calendar in Budget under Paydays & savings.', 'extraCalendar'],
       ['Money outlook', 'See a month-end forecast, spending by category and how much to set aside per paycheck for your savings goals.', 'outlook'],
       ['Wyatt and Tomas’s Lighthouse', 'Get Bill Shock alerts up to four weeks before a bill falls just before payday.', 'lighthouse'],
       ['Printable monthly calendar', 'Print your month in portrait or landscape.', 'printCalendar'],
@@ -64,6 +64,11 @@ export const plans = [
   },
 ];
 
+const plusTools = new Set(['debt', 'printCalendar', 'micropayments', 'extraCalendar', 'outlook']);
+export function canOpenPlanTool(tool, plusAccess) {
+  return !plusTools.has(tool) || plusAccess;
+}
+
 const toolLabels = {
   lighthouse: 'Visit the Lighthouse',
   budget: 'Open Budget',
@@ -80,23 +85,28 @@ const toolLabels = {
   printCalendar: 'Open printable calendar',
 };
 
-export default function PayPlacePlans({ selectedId, onSelectPlan, onOpenTool, onOpenDemo, plus, profile, onVerify, sample }) {
+export default function PayPlacePlans({ detail, onBack, selectedId, onSelectPlan, onOpenTool, onOpenDemo, plusAccess, plus, profile, onVerify, sample }) {
   const { width, fontScale } = useWindowDimensions();
   const wrapTabs = width < 350 || fontScale > 1.3;
   const selected = plans.find(plan => plan.id === selectedId);
+  React.useEffect(() => {
+    if (!detail) return;
+    const subscription = BackHandler?.addEventListener('hardwareBackPress', () => { onBack(); return true; });
+    return () => subscription?.remove();
+  }, [detail, onBack]);
   const demoButton = (
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Try free Banking Demo from Plans"
+    <Pressable accessibilityRole="button" accessibilityLabel="Try free Banking Demo from Plans"
       onPress={onOpenDemo} style={[styles.action, styles.demo]}>
       <Text style={styles.actionLabel}>Try the free Banking Demo</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 
-  return (
-    <View style={styles.page}>
+  if (!detail) return (
+    <ScrollView contentContainerStyle={styles.picker}>
       <Text accessibilityRole="header" style={styles.title}>PayPlace plans</Text>
-      <View accessibilityRole="tablist" style={[styles.tabs, wrapTabs && styles.wrapTabs]}>
+      <View style={[styles.tabs, wrapTabs && styles.wrapTabs]}>
         {plans.map(plan => (
-          <TouchableOpacity key={plan.id} testID={`plan-${plan.id}`} accessibilityRole="tab" accessibilityLabel={plan.name}
+          <TouchableOpacity key={plan.id} testID={`plan-${plan.id}`} accessibilityRole="button" accessibilityLabel={plan.name}
             accessibilityState={{ selected: plan.id === selectedId }} onPress={() => onSelectPlan(plan.id)}
             artworkMode="integrated" style={[styles.tab, wrapTabs && styles.wideTab, { backgroundColor: plan.fill, borderColor: plan.color }]}>
             <Image source={plan.artwork} resizeMode="contain" accessible={false}
@@ -105,8 +115,17 @@ export default function PayPlacePlans({ selectedId, onSelectPlan, onOpenTool, on
           </TouchableOpacity>
         ))}
       </View>
-      <ScrollView key={selectedId} style={styles.details} contentContainerStyle={styles.content}>
-        <View style={[styles.summary, { backgroundColor: selected.fill, borderColor: selected.color }]}>
+    </ScrollView>
+  );
+
+  return (
+    <View style={styles.page} testID={`plan-detail-${selected.id}`}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back to plans" onPress={onBack} style={styles.back}>
+        <Text style={styles.backLabel}>‹  All plans</Text>
+      </Pressable>
+      <ScrollView key={selectedId} keyboardShouldPersistTaps="handled" style={styles.details} contentContainerStyle={styles.content}>
+        <View style={styles.summary}>
+          <Text accessibilityRole="header" style={styles.title}>{selected.name}</Text>
           <Text accessibilityRole="header" style={styles.heading}>{selected.heading}</Text>
           {selected.saying && <Text style={styles.saying}>{selected.saying}</Text>}
           <Text style={styles.availability}>{selected.availability}</Text>
@@ -121,10 +140,10 @@ export default function PayPlacePlans({ selectedId, onSelectPlan, onOpenTool, on
           <View key={title} style={styles.feature}>
             <Text accessibilityRole="header" style={styles.featureTitle}>{title}</Text>
             <Text style={styles.copy}>{detail}</Text>
-            {tool && <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Open ${title} from Plans`}
-              onPress={() => onOpenTool(tool)} style={[styles.action, { backgroundColor: selected.fill, borderColor: selected.color }]}>
+            {tool && (canOpenPlanTool(tool, plusAccess) ? <Pressable accessibilityRole="button" accessibilityLabel={`Open ${title} from Plans`}
+              onPress={() => onOpenTool(tool)} style={styles.action}>
               <Text style={styles.actionLabel}>{toolLabels[tool]}</Text>
-            </TouchableOpacity>}
+            </Pressable> : <Text style={styles.accessNote}>Requires an active Plus trial or subscription.</Text>)}
           </View>
         ))}
       </ScrollView>
@@ -133,25 +152,29 @@ export default function PayPlacePlans({ selectedId, onSelectPlan, onOpenTool, on
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, minHeight: 0, paddingHorizontal: 16, paddingTop: 8 },
+  picker: { paddingHorizontal: 16, paddingVertical: 8 },
+  page: { flex: 1, minHeight: 0, backgroundColor: '#FFFCF7', paddingHorizontal: 20 },
+  back: { minHeight: 48, alignSelf: 'flex-start', justifyContent: 'center' },
+  backLabel: { color: '#215854', fontSize: 17, fontWeight: '700' },
   title: { color: '#071A3A', fontSize: 24, fontWeight: '900', marginBottom: 8 },
   tabs: { flexDirection: 'row', gap: 6, marginBottom: 10 },
   wrapTabs: { flexWrap: 'wrap' },
   tab: { flex: 1, minHeight: 48, minWidth: 0, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: 16, borderWidth: 2 },
   wideTab: { flexBasis: '44%' },
   tabArtwork: { width: '100%', flexShrink: 0 },
-  tabLabel: { color: '#071A3A', fontSize: 15, fontWeight: '900', textAlign: 'center', paddingHorizontal: 4, paddingVertical: 6 },
+  tabLabel: { alignSelf: 'stretch', minWidth: 0, flexShrink: 0, color: '#071A3A', fontSize: 15, fontWeight: '900', textAlign: 'center', paddingHorizontal: 4, paddingVertical: 6 },
   details: { flex: 1 },
+  accessNote: { color: '#425563', fontSize: 14, lineHeight: 20 },
   content: { gap: 10, paddingBottom: 18 },
-  summary: { borderRadius: 20, borderWidth: 2, padding: 14, gap: 4 },
+  summary: { paddingVertical: 12, gap: 6 },
   heading: { color: '#071A3A', fontSize: 20, fontWeight: '900' },
   saying: { color: '#243952', fontSize: 17, fontWeight: '800' },
   availability: { color: '#071A3A', fontSize: 20, fontWeight: '900' },
-  feature: { padding: 12, gap: 6, borderRadius: 16, borderWidth: 1, borderColor: '#D7CBE8', backgroundColor: '#FFFCF7' },
+  feature: { paddingVertical: 12, gap: 6, borderTopWidth: 1, borderColor: '#DBDBD1' },
   featureTitle: { color: '#071A3A', fontSize: 17, fontWeight: '900' },
   copy: { color: '#243952', fontSize: 15, lineHeight: 21 },
   note: { color: '#243952', fontSize: 15, lineHeight: 21, padding: 10, borderRadius: 12, backgroundColor: '#FFF0B5' },
-  action: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 12, paddingVertical: 8, justifyContent: 'center', borderRadius: 14 },
+  action: { backgroundColor: '#E5F0EA', alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 12, paddingVertical: 8, justifyContent: 'center', borderRadius: 14 },
   actionLabel: { color: '#071A3A', fontSize: 15, fontWeight: '800' },
-  demo: { backgroundColor: '#FFB0A4', borderColor: '#B73D44', alignSelf: 'stretch', alignItems: 'center' },
+  demo: { backgroundColor: '#E5F0EA', alignSelf: 'stretch', alignItems: 'center' },
 });

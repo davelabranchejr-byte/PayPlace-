@@ -1,6 +1,6 @@
 import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 import React, { useState } from 'react';
-import { View, ScrollView, Modal, StyleSheet, Image } from 'react-native';
+import { View, ScrollView, Modal, StyleSheet, Image, useWindowDimensions } from 'react-native';
 import { Text, TextInput } from './Privacy';
 import { paydaySnapshot, moneyCents, canUndoPayment, quietSettings } from './launch-essentials.mjs';
 import PayPlaceBrand from './PayPlaceBrand';
@@ -27,7 +27,8 @@ export function FeatureArtwork({source,style,testID,resizeMode='contain'}) {
   </View>;
 }
 export function EssentialsButtons({onOpen,reduceAnimation=false}) {
-  return <View style={s.grid}>{Object.entries(captions).map(([key,[title,body]]) => <TouchableOpacity artworkMode="integrated" key={key} accessibilityRole="button" accessibilityLabel={`Open ${title}`} style={[s.tile,{backgroundColor:tileColors[key].backgroundColor,borderColor:tileColors[key].borderColor}]} onPress={() => onOpen(key)}>
+  const { fontScale } = useWindowDimensions();
+  return <View style={s.grid}>{Object.entries(captions).map(([key,[title,body]]) => <TouchableOpacity artworkMode="integrated" key={key} accessibilityRole="button" accessibilityLabel={`Open ${title}`} style={[s.tile,{minWidth: Math.ceil(145 * (fontScale || 1)), maxWidth: '100%'},{backgroundColor:tileColors[key].backgroundColor,borderColor:tileColors[key].borderColor}]} onPress={() => onOpen(key)}>
     <FeatureArtwork source={essentialsArtwork[key]} style={s.art} testID={`feature-card-${key}`} resizeMode="contain"/>
     <View style={s.tileCopy}><Text style={[s.tileTitle,{color:tileColors[key].color}]}>{title}</Text><Text style={[s.note,{color:tileColors[key].color}]}>{body}</Text></View>
   </TouchableOpacity>)}</View>;
@@ -127,4 +128,4 @@ export default function LaunchEssentials({panel,onClose,finance,onChange,onUndo,
     </ScrollView>}
   </Modal>;
 }
-const s=StyleSheet.create({page:{padding:20,paddingTop:55,paddingBottom:50,gap:16,backgroundColor:'#F6FBFF'},grid:{flexDirection:'row',flexWrap:'wrap',gap:12,marginVertical:12},tile:{width:'47%',flexGrow:1,flexShrink:1,minWidth:0,overflow:'hidden',backgroundColor:'white',borderRadius:20,borderWidth:1,borderColor:'#DDEAF4'},tileCopy:{padding:10,gap:7},art:{width:'100%',aspectRatio:3/2},hero:{width:'100%',aspectRatio:3/2,maxHeight:220,borderRadius:20},title:{fontSize:24,fontWeight:'900',color:'#0B1F40'},tileTitle:{fontSize:16,fontWeight:'800',color:'#0B1F40'},body:{fontSize:16,lineHeight:24,color:'#34465E'},note:{fontSize:13,lineHeight:20,color:'#43546B'},warning:{fontSize:15,lineHeight:22,color:'#884300',backgroundColor:'#FFF1CC',padding:12,borderRadius:12},section:{gap:14},calculation:{gap:8,padding:14,backgroundColor:'#EEE9FF',borderRadius:14},button:{backgroundColor:'#6754C5',padding:14,borderRadius:14,minHeight:48},buttonText:{color:'white',fontWeight:'800'},input:{borderWidth:1,borderColor:'#BACBD8',borderRadius:12,padding:12,fontSize:18,backgroundColor:'white'}});
+const s=StyleSheet.create({page:{padding:20,paddingTop:55,paddingBottom:50,gap:16,backgroundColor:'#F6FBFF'},grid:{flexDirection:'row',flexWrap:'wrap',gap:12,marginVertical:12},tile:{width:'47%',flexGrow:1,flexShrink:1,minWidth:0,overflow:'hidden',backgroundColor:'white',borderRadius:20,borderWidth:1,borderColor:'#DDEAF4'},tileCopy:{alignSelf:"stretch",minWidth:0,flexShrink:0,padding:10,gap:7},art:{width:'100%',aspectRatio:3/2},hero:{width:'100%',aspectRatio:3/2,maxHeight:220,borderRadius:20},title:{fontSize:24,fontWeight:'900',color:'#0B1F40'},tileTitle:{fontSize:16,fontWeight:'800',color:'#0B1F40'},body:{fontSize:16,lineHeight:24,color:'#34465E'},note:{fontSize:13,lineHeight:20,color:'#43546B'},warning:{fontSize:15,lineHeight:22,color:'#884300',backgroundColor:'#FFF1CC',padding:12,borderRadius:12},section:{gap:14},calculation:{gap:8,padding:14,backgroundColor:'#EEE9FF',borderRadius:14},button:{backgroundColor:'#6754C5',padding:14,borderRadius:14,minHeight:48},buttonText:{color:'white',fontWeight:'800'},input:{borderWidth:1,borderColor:'#BACBD8',borderRadius:12,padding:12,fontSize:18,backgroundColor:'white'}});

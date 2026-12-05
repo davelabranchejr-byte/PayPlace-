@@ -9,17 +9,22 @@ function hasIllustration(children) {
     return child.type === Image || /Artwork|Illustration|Scene|Portrait|Brand|Logo|BuildingMark|Glass|Quilt|FeatureArt/.test(name) || hasIllustration(child.props.children);
   });
 }
-function readable(children, compact = false, ink) {
+function readable(children, compact = false, ink, row = false) {
   return React.Children.map(children, child => {
     if (!React.isValidElement(child)) return child;
     const name = child.type?.displayName || child.type?.name || child.type;
     if (child.type === Text || name === 'Text') {
       const original = StyleSheet.flatten(child.props.style) || {};
       const fontSize = Math.max(original.fontSize || 14, compact ? 13 : 18);
-      return React.cloneElement(child, { style: [child.props.style, { fontSize, lineHeight: Math.max(original.lineHeight || 0, Math.ceil(fontSize * 1.3)), flexShrink: 1, ...(ink ? {color:ink} : {}) } ] });
+      const lineHeight = Math.max(original.lineHeight || 0, Math.ceil(fontSize * 1.3));
+      // Row labels yield width to adjacent controls. Column captions keep every wrapped line.
+      const fit = { minWidth: 0, maxWidth: '100%', flexShrink: row ? 1 : 0 };
+      return React.cloneElement(child, { style: [child.props.style, fit, { fontSize, lineHeight }, ink && { color: ink }] });
     }
     if (child.type === Image || /Artwork|Illustration|Scene|Portrait|Brand|Logo/.test(String(name))) return child;
-    return child.props.children ? React.cloneElement(child, {}, readable(child.props.children, compact, ink)) : child;
+    if (!child.props.children) return child;
+    const direction = StyleSheet.flatten(child.props.style)?.flexDirection;
+    return React.cloneElement(child, {}, readable(child.props.children, compact, ink, direction === 'row' || direction === 'row-reverse'));
   });
 }
 function content(children, action, size, row, compact, ink) {
@@ -82,13 +87,13 @@ export const MascotTouchable=forwardRef(function MascotTouchable({artworkMode,ar
   const [width,setWidth]=useState(0);
   const view=settings({artworkMode,artworkAction,artworkSize,children,style,width,...props});
   return <TouchableOpacity ref={ref} {...props} onLayout={event=>{const next=event.nativeEvent.layout.width;setWidth(old=>old===next?old:next);onLayout?.(event);}} style={decorate(style,view)}>
-    {view.integrated?(view.hotspot?children:readable(children,props.accessibilityRole==='tab',view.ink)):content(children,view.action,view.size,view.row,view.compact,view.ink)}
+    {view.integrated?(view.hotspot?children:readable(children,props.accessibilityRole==='tab',view.ink,view.flat.flexDirection?.startsWith('row'))):content(children,view.action,view.size,view.row,view.compact,view.ink)}
     {view.showRim&&<ButtonRim radius={view.radius}/>}
   </TouchableOpacity>;
 });
 export const MascotPressable=forwardRef(function MascotPressable({artworkMode,artworkAction,artworkSize,children,style,onLayout,...props},ref){
   const [width,setWidth]=useState(0);
   const config=(state,result)=>settings({artworkMode,artworkAction,artworkSize,children:result,style:typeof style==='function'?style(state):style,width,...props});
-  const render=(state,result)=>{const view=config(state,result);return <>{view.integrated?(view.hotspot?result:readable(result,false,view.ink)):content(result,view.action,view.size,view.row,view.compact,view.ink)}{view.showRim&&<ButtonRim radius={view.radius}/>}</>;};
+  const render=(state,result)=>{const view=config(state,result);return <>{view.integrated?(view.hotspot?result:readable(result,false,view.ink,view.flat.flexDirection?.startsWith('row'))):content(result,view.action,view.size,view.row,view.compact,view.ink)}{view.showRim&&<ButtonRim radius={view.radius}/>}</>;};
   return <Pressable ref={ref} {...props} onLayout={event=>{const next=event.nativeEvent.layout.width;setWidth(old=>old===next?old:next);onLayout?.(event);}} style={state=>decorate(typeof style==='function'?style(state):style,config(state,typeof children==='function'?children(state):children))}>{typeof children==='function'?state=>render(state,children(state)):render({},children)}</Pressable>;
 });

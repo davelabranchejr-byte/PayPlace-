@@ -3,7 +3,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Easing, Image, Pressable, ScrollView, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import FittedArtwork from './FittedArtwork';
-import { RoomDestinations } from './InteractiveRoom';
 import { Text } from './Privacy';
 import { isNeighborhoodNight, neighborhoodSeasonalCameos, neighborhoodWelcomeTheme, neighborhoodWelcomeLocations } from './neighborhood-time.mjs';
 import useNeighborhoodClock from './useNeighborhoodClock';
@@ -12,6 +11,8 @@ import { NeighborhoodEffects, NeighborhoodWalkers, TownLife } from './Neighborho
 import { isNeighborhoodLeafSeason, neighborhoodResidents, neighborhoodWalkers, neighborhoodWeatherNames, seasonalNeighborhoodWeather } from './neighborhood-world.mjs';
 const day=require('../assets/characters/neighborhood-panorama-day.png');
 const night=require('../assets/characters/neighborhood-panorama-night.png');
+const rainyDay = require('../assets/characters/weather/rainy-day.jpg');
+const rainyNight = require('../assets/characters/weather/rainy-night.jpg');
 const butterfly=require('../assets/characters/monarch-butterfly.png');
 const decorations = {
   spring: require('../assets/characters/seasonal/decor-spring.png'),
@@ -170,24 +171,24 @@ function ScenePass({ kind, width }) {
 }
 
 const landmarks = [
-  { id: 'Lighthouse', label: 'Visit Wyatt and Tomas’s Lighthouse and Bill Shock', caption: 'Wyatt & Tomas’s Lighthouse' },
-  { id: 'Billiam', label: 'Tap the mailbox to visit Billiam', caption: 'Billiam’s Mailbox', x: 27, y: 74 },
-  { id: 'Calm', label: 'Tap the bridge to visit Calm Garden', caption: 'Calm Garden', x: 54, y: 78 },
+  { id: 'Lighthouse', label: 'Visit Wyatt and Tomas’s Lighthouse', caption: 'Wyatt & Tomas’s Lighthouse', x: 50, y: 69 },
+  { id: 'Billiam', label: 'Tap the mailbox to visit Billiam', caption: 'Billiam’s Mailbox', x: 26, y: 84 },
+  { id: 'Calm', label: 'Tap the bridge to visit Calm Garden', caption: 'Calm Garden', x: 54, y: 91 },
 ];
 
 const treehouses = [
-  { id: 'Westley', caption: 'Westley’s Den', x: 11, y: 65 },
-  { id: 'Tate', caption: 'Tate’s Hangout', x: 22, y: 40 },
-  { id: 'Chapo', caption: 'Chapo’s Kitchen', x: 72, y: 61 },
-  { id: 'Annie', caption: 'Annie’s House', x: 83, y: 43 },
-  { id: 'Bobbie', caption: 'Bobbie’s Boutique', x: 93, y: 78 },
-  { id: 'Cabaret', caption: 'Bobbie’s Cabaret', x: 80.5, y: 77 },
-  { id: 'Daddy', caption: 'Daddy’s House', x: 39, y: 73 },
-  { id: 'Spa', caption: 'Em’s Pet Spa', x: 65, y: 79 },
+  { id: 'Westley', caption: 'Westley’s Den', x: 8, y: 64 },
+  { id: 'Tate', caption: 'Tate’s Hangout', x: 22, y: 39 },
+  { id: 'Chapo', caption: 'Chapo’s Kitchen', x: 71, y: 58 },
+  { id: 'Annie', caption: 'Annie’s House', x: 84, y: 40 },
+  { id: 'Bobbie', caption: 'Bobbie’s Boutique', x: 93, y: 73 },
+  { id: 'Cabaret', caption: 'Bobbie’s Cabaret', x: 80.5, y: 86 },
+  { id: 'Daddy', caption: 'Daddy’s House', x: 39, y: 81 },
+  { id: 'Spa', caption: 'Em’s Pet Spa', x: 65, y: 84 },
 ];
 
 // Anchor the base to the distant lake, behind the bridge in both panoramas.
-function LakeLighthouse({ night, unread, animate, onOpen }) {
+function LakeLighthouse({ night, unread, animate }) {
   const pulse = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (!unread || !animate) return;
@@ -199,16 +200,14 @@ function LakeLighthouse({ night, unread, animate, onOpen }) {
     return () => { cycle.stop(); pulse.setValue(1); };
   }, [unread, animate, pulse]);
 
-  return <>
-    <View pointerEvents="none" accessible={false} style={s.islet}>
-      <Image source={require('../assets/characters/lighthouse-islet.png')} style={[s.tower, night && { opacity: 0.82 }]} resizeMode="contain" accessible={false} />
+  return <View pointerEvents="none" accessible={false} style={s.islet}>
       {(night || unread) && <Animated.View testID="lighthouse-beacon"
-        style={[s.beacon, { opacity: unread && animate ? pulse : 1 }]} />}
-    </View>
-    {onOpen && <Pressable accessibilityRole="button" accessibilityLabel="Visit Wyatt and Tomas’s Lighthouse"
-      accessibilityHint={unread ? 'New message from the lighthouse keepers' : undefined}
-      style={s.lighthouseTarget} onPress={() => onOpen('Lighthouse')} />}
-  </>;
+        style={[s.beam, { opacity: unread && animate ? pulse : 1 }]}>
+        <Image source={require('../assets/characters/lighthouse-lantern-beam.png')}
+          resizeMode="stretch" accessible={false} style={s.tower} />
+      </Animated.View>}
+      <Image source={require('../assets/characters/lighthouse-islet.png')} style={s.tower} resizeMode="contain" accessible={false} />
+    </View>;
 }
 
 export function NeighborhoodTownLife({ weatherZip, weather, onWeatherZip, onOpen }) {
@@ -218,8 +217,8 @@ export function NeighborhoodTownLife({ weatherZip, weather, onWeatherZip, onOpen
     onOpen={onOpen} onWeatherZip={onWeatherZip} />;
 }
 
-export default function LivingNeighborhood({ reduceAnimation = false, paused = false, onOpen, weatherZip, sharedWeather, showTreehouses = false, fullMap = false, mapOnly = false, lighthouseUnread = false, onMeet, openingTheme }) {
-  const { width: windowWidth, height: windowHeight, fontScale } = useWindowDimensions();
+export default function LivingNeighborhood({ reduceAnimation = false, paused = false, onOpen, weatherZip, sharedWeather, showTreehouses = false, mapOnly = false, lighthouseUnread = false, onMeet, openingTheme }) {
+  const { width: windowWidth, fontScale } = useWindowDimensions();
   const now = useNeighborhoodClock();
   const localWeather = useNeighborhoodWeather(mapOnly ? undefined : weatherZip);
   const weather = mapOnly ? sharedWeather : localWeather;
@@ -230,7 +229,6 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   const [active,setActive]=useState(AppState.currentState==='active');
   const scroll = useRef(null);
   const [viewportWidth, setViewportWidth] = useState(0);
-  const [viewportHeight, setViewportHeight] = useState(0);
   const [offset, setOffset] = useState(0);
   const [{ width, height }, setBounds] = useState({ width: 0, height: 0 });
   useEffect(()=>{
@@ -241,78 +239,81 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     return ()=>{mounted=false;motion.remove();app.remove();};
   },[]);
   const dark=isNeighborhoodNight(now);
+  const raining = weatherKind === 'rain';
+  const panorama = raining ? (dark ? rainyNight : rainyDay) : (dark ? night : day);
   const theme = neighborhoodWelcomeTheme(now);
   const hour = now.getHours();
   const lateNight = dark && (hour >= 23 || hour < 5);
   const seasonalCameos = neighborhoodSeasonalCameos(now, dark);
   const walkers = neighborhoodWalkers(residents, now);
   const playing=active&&!reduce&&!reduceAnimation&&!paused;
-  const fittedWidth = viewportHeight > 0 ? Math.min(viewportWidth, viewportHeight * 3) : viewportWidth;
-  const panWidth = Math.min(viewportWidth * (mapOnly ? 2.65 : 1.85), mapOnly ? 1150 : 960);
-  const swipeWidth = Math.max(viewportWidth, panWidth);
-  const sceneWidth = fullMap ? fittedWidth : mapOnly && viewportHeight > 0 ? Math.min(swipeWidth, viewportHeight * 3) : swipeWidth;
+  // Keep the signs legible at larger system text sizes. Narrow phones can pan
+  // across the same illustrated map that fits across a wider screen.
+  const signScale = Math.max(1, fontScale || 1);
+  const sceneWidth = mapOnly
+    ? Math.max(viewportWidth || windowWidth, 810 * signScale)
+    : Math.max(viewportWidth, Math.min(viewportWidth * 1.85, 960));
   const scrollEnd = Math.max(0, sceneWidth - viewportWidth);
   useEffect(() => {
-    if (fullMap) { setOffset(0); scroll.current?.scrollTo({ x: 0, animated: false }); }
-  }, [fullMap]);
-  useEffect(() => {
-    if (!mapOnly || !scrollEnd || fullMap) return undefined;
+    if (!mapOnly) return;
     const focus = lighthouseUnread || !openingTheme ? 0.5 : neighborhoodWelcomeLocations[openingTheme] ?? 0.5;
     const x = Math.max(0, Math.min(scrollEnd, sceneWidth * focus - viewportWidth / 2));
     const frame = setTimeout(() => scroll.current?.scrollTo({ x, animated: false }), 0);
     return () => clearTimeout(frame);
-  }, [mapOnly, openingTheme, lighthouseUnread, scrollEnd, sceneWidth, viewportWidth, fullMap]);
+  }, [mapOnly, openingTheme, lighthouseUnread, scrollEnd, sceneWidth, viewportWidth]);
   const shownOffset = Math.min(offset, scrollEnd);
   const move = direction => scroll.current?.scrollTo({
     x: Math.max(0, Math.min(scrollEnd, shownOffset + direction * viewportWidth * 0.55)),
     animated: !reduce && !reduceAnimation,
   });
-  const timeDescription = dark ? 'PayPlace at night with lanterns and fireflies.' : 'PayPlace by day with butterflies.';
+  const timeDescription = raining ? (dark ? 'Rain on the lantern-lit neighborhood.' : 'Rain on the neighborhood stone paths.') : dark ? 'PayPlace at night with lanterns and fireflies.' : 'PayPlace by day with butterflies.';
   const description = `${timeDescription} ${neighborhoodWeatherNames[weatherKind]}${weather?.label ? ` in ${weather.label}` : ''}.`;
   const destinations = showTreehouses ? [...landmarks, ...treehouses] : landmarks;
   return <>
-  <View style={[s.viewport, mapOnly && [s.mapViewport, { height: Math.round(windowHeight * (windowWidth > windowHeight ? 0.5 : 0.4)) }]]} onLayout={({ nativeEvent: { layout } }) => {
-    setViewportWidth(layout.width);
-    setViewportHeight(layout.height);
-  }} testID="neighborhood-panorama-viewport">
+  <View style={[s.viewport, mapOnly && { borderRadius: 0, height: sceneWidth / 3 }]}
+    onLayout={({ nativeEvent: { layout } }) => setViewportWidth(layout.width)} testID="neighborhood-panorama-viewport">
   <ScrollView ref={scroll} horizontal nestedScrollEnabled directionalLockEnabled showsHorizontalScrollIndicator={false}
-    scrollEnabled={!fullMap} contentContainerStyle={mapOnly ? s.mapCenter : undefined}
+    scrollEnabled={scrollEnd > 0} contentContainerStyle={mapOnly ? s.mapCenter : undefined}
     accessibilityLabel={description} scrollEventThrottle={32} onScroll={event => setOffset(Math.max(0, event.nativeEvent.contentOffset.x))}
     testID="neighborhood-panorama-scroll">
-  <FittedArtwork accessible={false} source={dark?night:day} style={[s.scene, sceneWidth > 0 && { width: sceneWidth }]} aspectRatio={3} testID="neighborhood-panorama-artwork" onLayout={({ nativeEvent: { layout } }) => setBounds(previous => previous.width === layout.width && previous.height === layout.height
+  <FittedArtwork accessible={false} source={panorama} style={[s.scene, sceneWidth > 0 && { width: sceneWidth }]} aspectRatio={3} testID="neighborhood-panorama-artwork" onLayout={({ nativeEvent: { layout } }) => setBounds(previous => previous.width === layout.width && previous.height === layout.height
       ? previous : { width: layout.width, height: layout.height })}
     accessibilityLabel={description}>
     {mapOnly && <MapDecorations theme={theme} dark={dark} />}
     <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
       <Waterfall playing={playing} />
       {playing && width > 0 && <>
-        <ScenePass key={dark ? 'night' : 'day'} kind={dark ? 'shooting-star' : 'airplane'} width={width} />
+        {!raining && <ScenePass key={dark ? 'night' : 'day'} kind={dark ? 'shooting-star' : 'airplane'} width={width} />}
         {lateNight && <ScenePass kind="saucer" width={width} />}
         {seasonalCameos.map(kind => <ScenePass key={kind} kind={kind} width={width} />)}
       </>}
       {dark?<>
         {lamps.map(([x,y],index)=><Glow key={`lamp-${index}`} x={x} y={y} index={index} playing={playing}/>)}
-        {flies.map(([x,y],index)=><Glow key={`fly-${index}`} x={x} y={y} index={index} playing={playing} firefly/>)}
-      </>:[0,1].map(index=><Butterfly key={index} index={index} width={width} playing={playing}/>)}
+        {!raining && flies.map(([x,y],index)=><Glow key={`fly-${index}`} x={x} y={y} index={index} playing={playing} firefly/>)}
+      </>:!raining && [0,1].map(index=><Butterfly key={index} index={index} width={width} playing={playing}/>)}
       <NeighborhoodEffects weather={weatherKind} {...{leaves, dark, playing, width, height}} />
     </View>
-    <LakeLighthouse night={dark} unread={lighthouseUnread} animate={playing} onOpen={onOpen} />
-    {onOpen && <RoomDestinations destinations={destinations.filter(place => place.id !== 'Lighthouse').map(({ id, label, caption, x, y }) => ({
-      label: label || `Visit ${caption} from the map`, open: () => onOpen(id),
-      area: { ...s.quietLandmark, left: `${x}%`, top: `${y}%` },
-    }))} />}
+    <LakeLighthouse night={dark} unread={lighthouseUnread} animate={playing} />
     <EncouragementSpot place="town" style={{ left: '73%' }} />
-    <NeighborhoodWalkers {...{ walkers, playing, width, height, onMeet }} />
+    <NeighborhoodWalkers {...{ walkers, playing, width, height, onMeet, raining }} />
+    {onOpen && destinations.map(({ id, caption, label, x, y }) => {
+      const keeper = id === 'Lighthouse';
+      const signWidth = (keeper ? 116 : 78) * signScale;
+      const targetHeight = 44 * signScale;
+      return <Pressable key={id} testID={`map-sign-${id}`} accessibilityRole="button"
+        accessibilityLabel={label || `Visit ${caption} from the map`}
+        accessibilityHint={keeper && lighthouseUnread ? 'New message from Wyatt and Tomas' : undefined}
+        onPress={() => onOpen(id)}
+        style={[s.signTarget, { left: `${x}%`, top: `${y}%`, width: signWidth, minHeight: targetHeight,
+          marginLeft: -signWidth / 2, marginTop: -targetHeight / 2 }]}>
+        <View style={s.plaque}><Text style={s.lettering}>{caption}</Text>
+          {keeper && lighthouseUnread && <View accessible={false} style={s.unreadDot} />}
+        </View>
+      </Pressable>;
+    })}
   </FittedArtwork>
   </ScrollView>
   </View>
-  {onOpen && <View style={s.placeNames} testID="full-map-place-names">
-    {destinations.map(({ id, caption }) => <Pressable key={id} accessibilityRole="button"
-      accessibilityLabel={`Visit ${caption}`} onPress={() => onOpen(id)} style={[s.placeName, { minWidth: Math.min(viewportWidth || 320, 94 * fontScale) }]}>
-      <Text style={s.placeNameText}>{caption}</Text>
-      {id === 'Lighthouse' && lighthouseUnread && <Text style={s.unreadText}>New message</Text>}
-    </Pressable>)}
-  </View>}
   {!mapOnly && <View style={s.mapControls}>
     <Text style={s.hint}>{neighborhoodWeatherNames[weatherKind]}{scrollEnd > 1 ? ' · Swipe to explore' : ''}</Text>
     {scrollEnd > 1 && <View style={s.arrows}>
@@ -332,16 +333,19 @@ function PanButton({ direction, disabled, onPress }) {
 
 const s=StyleSheet.create({
   viewport: { borderRadius: 18, overflow: 'hidden', backgroundColor: '#173C50' },
-  mapViewport: { borderRadius: 0 },
   islet: { position: 'absolute', left: '47.6%', top: '54.9%', width: '5%', aspectRatio: 219 / 240 },
   tower: { width: '100%', height: '100%' },
-  beacon: { position: 'absolute', left: '32%', top: '15%', width: '20%', aspectRatio: 1, borderRadius: 100,
-    backgroundColor: '#FFF9C4', shadowColor: '#FFD35B', shadowOpacity: 1, shadowRadius: 5, shadowOffset: { width: 0, height: 0 } },
-  lighthouseTarget: { position: 'absolute', left: '50%', top: '63%', width: 44, height: 44, transform: [{translateX: -22}, {translateY: -22}] },
-  unreadText: { color: '#612B00', fontWeight: '700', textAlign: 'center' },
-  placeNames: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', backgroundColor: '#173C50', padding: 4, gap: 4 },
-  placeName: { minHeight: 44, flexBasis: '21%', flexGrow: 1, maxWidth: '100%', padding: 6, justifyContent: 'center', backgroundColor: '#FFF0BD', borderRadius: 9 },
-  placeNameText: { color: '#24123C', fontSize: 12, fontWeight: '800', textAlign: 'center' },
+  // Align the beam texture's origin (515, 44) with the glass at (92, 57)
+  // in the 219 × 240 islet artwork. The painted lantern sits in front of it.
+  beam: { position: 'absolute', left: '-193.15%', top: '5.417%', width: '314.16%', height: '50%' },
+  signTarget: { position: 'absolute', justifyContent: 'center', alignItems: 'center' },
+  plaque: { maxWidth: '100%', backgroundColor: '#49321F', borderWidth: 1, borderColor: '#D8B377',
+    borderRadius: 3, paddingHorizontal: 4, paddingVertical: 2, shadowColor: '#211405',
+    shadowOpacity: 0.65, shadowRadius: 1.5, shadowOffset: { width: 0, height: 1 } },
+  lettering: { fontFamily: 'Georgia', color: '#FFF4D4', fontSize: 12, lineHeight: 15,
+    fontWeight: 'bold', textAlign: 'center' },
+  unreadDot: { position: 'absolute', right: -3, top: -3, width: 9, height: 9, borderRadius: 5,
+    borderWidth: 1, borderColor: '#49321F', backgroundColor: '#FFE083' },
   mapCenter: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
   scene: { backgroundColor: '#173C50' },
   decor: { position: 'absolute', width: '9%', height: '24%' },
@@ -350,7 +354,6 @@ const s=StyleSheet.create({
   arrow: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 14,
     backgroundColor: '#E9D4FF', borderWidth: 1, borderColor: '#9E75C1' },
   arrowDisabled: { opacity: 0.42 },
-  quietLandmark: { width: 48, height: 48, transform: [{ translateX: -24 }, { translateY: -24 }] },
   water: { position: 'absolute', left: '49.5%', top: '72%', width: '9%', height: '3.5%', borderRadius: 6, backgroundColor: '#C9F4FF' },
   hint: { flex: 1, fontSize: 13, color: '#34465E' },
   skyPass: { position: 'absolute' },

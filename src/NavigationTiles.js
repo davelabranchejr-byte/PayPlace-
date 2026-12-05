@@ -1,6 +1,6 @@
 import { artworkDimensions } from './artwork-ratio';
-import React from 'react';
-import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { MascotTouchable, actionColors } from './MascotTouchable';
 import { ACTION_ARTWORK } from './ActionArtwork';
 import CharacterArtwork from './CharacterArtwork';
@@ -10,9 +10,13 @@ import { featureArtworkForTitle } from './action-artwork.mjs';
 
 export default function NavigationTiles({ items, testID, horizontal = false, largeArtwork = false, stackedArtworkRatio, columns }) {
   const { width, fontScale } = useWindowDimensions();
-  const singleColumn = !horizontal && (stackedArtworkRatio || width < 340 || fontScale > 1.2 || (columns !== 2 && width < 400));
+  const [gridWidth, setGridWidth] = useState(0);
+  const scale = Math.max(1, fontScale || 1);
+  const available = gridWidth || width;
+  const minTileWidth = (columns === 2 ? 146 : 178) * scale;
   const featured = largeArtwork && !horizontal;
-  const tileWidth = largeArtwork && horizontal ? Math.min(250, width * 0.61) : fontScale > 1.2 ? Math.min(230, width * 0.72) : Math.min(172, Math.max(132, width * 0.4));
+  const singleColumn = !horizontal && (featured || !!stackedArtworkRatio || available < 2 * minTileWidth + 8);
+  const tileWidth = Math.min(width * 0.85, (largeArtwork ? 225 : 175) * scale);
   const tiles = items.map(({ title, body, source, artworkAction, colors, accessibilityLabel, onPress }) => {
       const action = artworkAction || featureArtworkForTitle(title);
       const { fill, border } = colors || actionColors(action);
@@ -38,7 +42,7 @@ export default function NavigationTiles({ items, testID, horizontal = false, lar
   });
   if (horizontal) return <ScrollView testID={testID} horizontal nestedScrollEnabled directionalLockEnabled
     contentContainerStyle={s.rail}>{tiles}</ScrollView>;
-  return <View testID={testID} style={[s.grid, singleColumn && s.singleColumn, featured && s.featuredGrid]}>{tiles}</View>;
+  return <View testID={testID} onLayout={({ nativeEvent: { layout } }) => setGridWidth(layout.width)} style={[s.grid, singleColumn && s.singleColumn, featured && s.featuredGrid]}>{tiles}</View>;
 }
 
 const s = StyleSheet.create({
@@ -55,8 +59,8 @@ const s = StyleSheet.create({
   rail: { gap: 8, paddingBottom: 10 },
   railTile: { flexBasis: 'auto', flexGrow: 0, maxWidth: '100%', alignSelf: 'stretch', justifyContent: 'flex-start' },
   atlas: { width: '100%', flexShrink: 0 },
-  copy: { alignSelf: 'stretch', justifyContent: 'center' },
-  wideCopy: { flex: 1, minWidth: 0 },
+  copy: { minWidth: 0, width: '100%', flexShrink: 0, alignSelf: 'stretch', justifyContent: 'center' },
+  wideCopy: { flex: 1, width: 'auto' },
   title: { color: '#071A3A', fontSize: 18, fontWeight: '900', textAlign: 'center' },
   body: { color: '#173C50', fontSize: 14, lineHeight: 18, textAlign: 'center' },
   left: { textAlign: 'left' },

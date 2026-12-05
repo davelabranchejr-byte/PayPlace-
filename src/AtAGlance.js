@@ -30,6 +30,11 @@ function Row({ label, detail, value }) {
     <Text style={s.rowValue}>{value}</Text>
   </View>;
 }
+export function WorkshopArtwork() {
+  return <FittedArtwork testID="glance-workshop-artwork" source={require('../assets/characters/safe-to-spend-budget-workshop.jpg')}
+    resizeMode="contain" style={s.workshop} accessible={false} />;
+}
+
 export default function AtAGlance({ finance, sample = false, onBack }) {
   const { width, fontScale } = useWindowDimensions();
   const [now, setNow] = useState(() => new Date());
@@ -54,9 +59,8 @@ export default function AtAGlance({ finance, sample = false, onBack }) {
           <Ionicons name="chevron-back" size={18} color="#08796E" /><Text style={s.backText}>Budget</Text>
         </MascotTouchable>
         <Text accessibilityRole="header" style={s.title}>At a Glance</Text>
-        <FittedArtwork source={require('../assets/characters/safe-to-spend-budget-workshop.jpg')}
-          style={s.mascots} accessible={false} />
       </View>
+      <WorkshopArtwork />
       <View style={s.hero} testID="glance-safe-to-spend">
         <View style={[s.heroNumbers, narrow && s.stacked]}>
           <View style={s.heroColumn}><Text style={s.heroLabel}>Safe to Spend</Text>
@@ -115,7 +119,7 @@ const s = StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingRight: 5 },
   backText: { color: '#08796E', fontSize: 13, fontWeight: '800' },
   title: { color: colors.ink, fontSize: 21, fontWeight: '900', flex: 1 },
-  mascots: { width: 57, height: 38 },
+  workshop: { width: '100%', maxWidth: 510, alignSelf: 'center' },
   hero: { backgroundColor: '#087F75', borderRadius: 15, padding: 10, gap: 7 },
   heroNumbers: { flexDirection: 'row', gap: 10 }, stacked: { flexDirection: 'column' }, heroColumn: { flex: 1, minWidth: 0 },
   heroLabel: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },

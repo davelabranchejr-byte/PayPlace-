@@ -22,48 +22,57 @@ function load(file, dependencies) {
   return sandbox.module.exports.default;
 }
 
-test('approved artwork and real button stay aligned and reachable on different screen sizes', async () => {
-  const layout = await import('../src/lock-screen-layout.mjs');
-  const component = load('SecurityLockScreen.js', {
-    'react-native': { Image: 'Image', SafeAreaView: 'SafeAreaView', Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View',
-      StyleSheet: { create: v => v, absoluteFillObject: { position: 'absolute' } } },
-    'expo-status-bar': { StatusBar: 'StatusBar' }, './lock-screen-layout.mjs': layout,
-    '../assets/characters/security-screen-approved.png': 'approved-artwork',
-  });
-  let taps = 0, renderer;
+test('lock scenes follow the calendar and preserve a reachable native unlock control', async () => {
+  const calendar = await import('../src/neighborhood-time.mjs');
+  let date, viewport, renderer, taps = 0;
+  const cases = [
+    ['spring', 4, 14], ['summer', 5, 20], ['autumn', 8, 20], ['winter', 1, 10],
+    ['halloween', 9, 31], ['easter', 3, 5], ['independence-day', 6, 4],
+    ['thanksgiving', 10, 26], ['winter-holidays', 11, 24], ['new-year', 0, 1],
+  ];
+  const dependencies = {
+    'react-native': { Image: 'Image', SafeAreaView: 'SafeAreaView', ScrollView: 'ScrollView',
+      Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View',
+      useWindowDimensions: () => viewport, StyleSheet: { create: v => v } },
+    'expo-status-bar': { StatusBar: 'StatusBar' }, './PayPlaceBrand': 'PayPlaceBrand',
+    './neighborhood-time.mjs': calendar, './useNeighborhoodClock': () => date,
+  };
+  for (const [theme] of cases) {
+    const asset = '../assets/characters/lock-seasons/' + theme + '.jpg';
+    assert.ok(fs.existsSync(path.join(__dirname, asset)), asset);
+    dependencies[asset] = theme;
+  }
+  const component = load('SecurityLockScreen.js', dependencies);
   const props = { hidden: false, ready: true, busy: false, error: '', onUnlock: () => taps++ };
-  await act(() => { renderer = create(React.createElement(component, props)); });
   try {
-    for (const [width, height] of [[320, 480], [393, 759], [430, 838], [768, 1024]]) {
-      const stage = renderer.root.findAllByType('View').find(v => v.props.onLayout);
-      await act(() => stage.props.onLayout({ nativeEvent: { layout: { width, height } } }));
-      const frame = layout.fitLockArtwork(width, height);
-      // An absolute-positioned React Native Image still inherits its asset's
-      // intrinsic dimensions unless width/height are explicitly overridden.
-      // The original regression enlarged the 941 x 1672 asset on a phone.
-      const artwork = renderer.root.findAllByType('Image').find(v => v.props.resizeMode === 'contain');
-      const imageStyle = Object.assign({}, ...artwork.props.style);
-      assert.ok(Math.abs(imageStyle.width - frame.width) < 1e-10, 'image width must match its fitted frame');
-      assert.ok(Math.abs(imageStyle.height - frame.height) < 1e-10, 'image height must match its fitted frame');
-      const background = renderer.root.findAllByType('Image').find(v => v.props.resizeMode === 'cover');
-      const backgroundStyle = Object.assign({}, ...background.props.style);
-      assert.equal(backgroundStyle.width, '100%', 'background cannot use its intrinsic width');
-      assert.equal(backgroundStyle.height, '100%', 'background cannot use its intrinsic height');
-      const button = renderer.root.findByType('TouchableOpacity');
-      const bounds = button.props.style[1];
-      assert.ok(frame.width <= width + 0.01 && frame.height <= height + 0.01);
-      assert.ok(bounds.height >= 35, 'button remains touchable on compact screens');
-      assert.ok(bounds.top + bounds.height <= frame.height);
-      assert.ok(Math.abs(bounds.left / frame.width - layout.UNLOCK_BOUNDS.left) < 1e-10);
-      assert.equal(button.props.accessibilityLabel, 'Unlock PayPlace');
-      await act(() => button.props.onPress());
+    for (const [theme, month, day] of cases) {
+      date = new Date(2026, month, day, 12);
+      for (const [width, height] of [[320, 480], [844, 390]]) {
+        viewport = { width, height };
+        await act(() => {
+          const el = React.createElement(component, props);
+          if (renderer) renderer.update(el);
+          else renderer = create(el);
+        });
+        const art = renderer.root.findByType('Image');
+        assert.equal(art.props.source, theme);
+        assert.equal(art.props.resizeMode, 'contain');
+        const frame = art.props.style[1];
+        assert.ok(frame.width <= width && frame.height <= height && frame.width === frame.height);
+        const button = renderer.root.findByType('TouchableOpacity');
+        assert.equal(button.props.accessibilityLabel, 'Unlock PayPlace');
+        assert.ok(button.props.style[0].minHeight >= 44);
+        await act(() => button.props.onPress());
+      }
     }
-    assert.equal(taps, 4);
-    await act(() => renderer.update(React.createElement(component, { ...props, busy: true })));
-    assert.equal(renderer.root.findByType('TouchableOpacity').props.disabled, true);
+    assert.equal(taps, cases.length * 2);
+    for (const state of [{ busy: true }, { ready: false }]) {
+      await act(() => renderer.update(React.createElement(component, { ...props, ...state })));
+      assert.equal(renderer.root.findByType('TouchableOpacity').props.disabled, true);
+    }
     await act(() => renderer.update(React.createElement(component, { ...props, hidden: true })));
     assert.equal(renderer.root.findAllByType('TouchableOpacity').length, 0);
-  } finally { await act(() => renderer.unmount()); }
+  } finally { if (renderer) await act(() => renderer.unmount()); }
 });
 
 test('button opens device authentication; pending, cancelled and failed attempts never reveal finances', async () => {

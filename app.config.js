@@ -88,7 +88,7 @@ class PayPlaceSceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 module.exports = ({ config }) => ({
   ...config,
-  ios: { ...config.ios, buildNumber: "83" },
+  ios: { ...config.ios, buildNumber: "84" },
   // Entitlement mods run in reverse registration order: register this first
   // so it removes the APNs entitlement after all package mods have finished.
   plugins: [withLocalNotificationsOnly, withPayPlaceWindowScene, ...(config.plugins || [])],

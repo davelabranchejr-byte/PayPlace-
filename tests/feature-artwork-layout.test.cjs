@@ -12,7 +12,7 @@ function loadComponents(model){
   // React Native's Image defaults to the bundled source's intrinsic dimensions.
   // Keep that behavior in the adapter so a missing height reproduces the bug.
   const Image=props=>React.createElement('Image',{...props,nativeBounds:flatten([{width:1536,height:1024},props.style])});
-  const ui={Image,View:'View',ScrollView:'ScrollView',TouchableOpacity:'TouchableOpacity',Modal:'Modal',StyleSheet:{create:v=>v}};
+  const ui={Image,useWindowDimensions:()=>({width:390,fontScale:1}),View:'View',ScrollView:'ScrollView',TouchableOpacity:'TouchableOpacity',Modal:'Modal',StyleSheet:{create:v=>v}};
   const source=fs.readFileSync(path.join(__dirname,'../src/LaunchEssentials.js'),'utf8');
   const code=babel.transformSync(source,{configFile:false,babelrc:false,plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']}).code;
   const module={exports:{}};
