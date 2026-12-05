@@ -83,7 +83,8 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
       } };
       if (name === 'expo-crypto') return { getRandomBytes: count => new Uint8Array(count) };
       if (name === 'expo-screen-orientation') return { lockAsync: async () => {}, OrientationLock: { DEFAULT: 0, PORTRAIT_UP: 3 } };
-      if (name === 'expo-secure-store') return { getItemAsync: async () => 'enabled', setItemAsync: async () => {} };
+      if (name === 'expo-modules-core') return { requireOptionalNativeModule: () => null };
+      if (name === 'expo-secure-store') return { getItemAsync: async key => key === 'payplace.plus.session.v1' ? (profile.email ? JSON.stringify({email:profile.email,token:'test-plus-session'}) : null) : 'enabled', setItemAsync: async () => {} };
       if (name === 'expo-local-authentication') return { SecurityLevel: { SECRET: 1 }, getEnrolledLevelAsync: async () => 2,
         authenticateAsync: () => { authCalls++; return new Promise(resolve => { resolveAuth = resolve; }); } };
       if (/\.(png|jpg|jpeg|mp4)$/.test(name)) {
@@ -99,7 +100,7 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
         replaceAll: async values => { records.clear(); Object.entries(values).forEach(([key, value]) => records.set(key, value)); },
       };
       if (name.endsWith('/useBillReminders')) return { __esModule: true,
-        default: () => ({ supported: true, count: 0 }), requestBillReminderPermission: async () => true };
+        default: (...args) => { scanner.captureBillReminderCallbacks?.(args); return { supported:true, count:0 }; }, requestBillReminderPermission: async () => true };
       if (name.endsWith('/useAnnieCare')) return { __esModule: true, default: () => ({supported:true,error:false}) };
       if (name.endsWith('/useSubscriptionReminders')) return { __esModule: true, default: () => ({ supported: true, count: 0 }) };
       if (name.endsWith('/backup-files')) return { pickBackupFile: async () => {}, saveBackupFile: async () => {} };
@@ -111,7 +112,14 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
       throw new Error(`Unmocked device dependency: ${name}`);
     }
     vm.runInNewContext(code, { module, exports: module.exports, require: dependency, console, Date, Math,
-      URL, URLSearchParams, AbortController, fetch: scanner.weatherRequest || (() => { throw new Error('Unexpected network request'); }),
+      URL, URLSearchParams, AbortController, fetch: async (url, options) => {
+        if (url.endsWith('/api/plus/status')) {
+          const now=Date.now(), trialEnd=now+(scanner.expiredPlus?-1:7)*86400000;
+          return { ok:true, json:async()=>({appAccountToken:'fixture',serverTime:now,trialEndsAt:trialEnd,paidUntil:0,status:scanner.expiredPlus?'basic':'trial'}) };
+        }
+        if (scanner.weatherRequest) return scanner.weatherRequest(url, options);
+        throw new Error('Unexpected network request');
+      },
       setInterval: () => 1, clearInterval() {}, setTimeout, clearTimeout,
     }, { filename: file });
     return module.exports;
@@ -741,7 +749,7 @@ test('launch features open, payment corrections persist, sample stays separate a
   }finally{if(renderer)await act(()=>renderer.unmount());}
 });
 
-test('plan tabs keep primary navigation visible and open working tools without paid access in beta', async () => {
+test('plan tabs keep primary navigation visible and open Plus tools during the account trial', async () => {
   const harness = appHarness({ balance: 87, quietMode: { hideAmounts: true },
     savingsGoals: [{ id: 'trip', name: 'Weekend trip', savedCents: 2000, targetCents: 10000 }] }, undefined, {}, {
     width: 320, height: 568, fontScale: 1.6,
@@ -830,7 +838,7 @@ test('plan tabs keep primary navigation visible and open working tools without p
 
     await press('Plus');
     assert.equal(button('Plus').props.accessibilityState.selected, true);
-    assert.match(texts(), /Included free in this release/);
+    assert.match(texts(), /30 days included with your account/);
     assert.match(texts(), /Small bites\. Big wins\./);
     const saved = JSON.stringify(harness.finance());
     await press('Open Money outlook from Plans');
@@ -1547,4 +1555,46 @@ test('lighthouse opens from the map, preserves the plan, saves its opt-in and re
     assert.ok(textContent(names.props.children).includes('Wyatt & Tomas’s Lighthouse'));
     assert.ok(textContent(names.props.children).includes('Em’s Pet Spa'));
   } finally {if(renderer)await act(()=>renderer.unmount());}
+});
+
+test('a keeper delivery stays unread until the unlocked lighthouse opens, and a later message relights it',async()=>{
+  let callbacks, renderer, pending;
+  const harness=appHarness({bills:[], debts:[]},undefined,{captureBillReminderCallbacks(args){callbacks=args;}});
+  const button=label=>renderer.root.findAll(n=>['Pressable','TouchableOpacity'].includes(n.type)).find(n=>n.props.accessibilityLabel===label || textContent(n.props.children)===label);
+  const hasMessage=()=>renderer.root.findAllByType('Text').some(n=>n.props.children==='New message');
+  try{
+    await act(async()=>{renderer=create(React.createElement(harness.App));});
+    await act(()=>{pending=button('Unlock PayPlace').props.onPress();});
+    await act(async()=>{harness.completeAuthentication({success:true});await pending;});
+    await act(()=>callbacks[5](1000));
+    assert.ok(hasMessage());
+    await act(()=>button('Visit Wyatt and Tomas’s Lighthouse').props.onPress());
+    assert.equal(harness.finance().lighthouseInbox.readAt,1000);
+    await act(()=>button('Back to the neighborhood').props.onPress());
+    await act(()=>callbacks[5](1000));
+    assert.equal(hasMessage(),false);
+    await act(()=>callbacks[5](2000));
+    assert.ok(hasMessage());
+  } finally {if(renderer)await act(()=>renderer.unmount());}
+});
+
+test('expired membership keeps the lighthouse and Basic calendar available and locks its personal bill alerts', async () => {
+  const harness=appHarness({balance:125,bills:[],debts:[]},undefined,{expiredPlus:true});
+  let renderer,pending;
+  const button=label=>renderer.root.findAll(n=>['Pressable','TouchableOpacity'].includes(n.type)).find(n=>n.props.accessibilityLabel===label || textContent(n.props.children)===label);
+  const press=async label=>{assert.ok(button(label),label);await act(async()=>button(label).props.onPress());};
+  try {
+    await act(async()=>{renderer=create(React.createElement(harness.App));});
+    await act(()=>{pending=button('Unlock PayPlace').props.onPress();});
+    await act(async()=>{harness.completeAuthentication({success:true});await pending;});
+    await press('Visit Wyatt and Tomas’s Lighthouse');
+    assert.ok(renderer.root.findByProps({testID:'lighthouse-screen'}));
+    assert.equal(button('Bill Shock notifications'),undefined);
+    await press('View PayPlace Plus');
+    assert.ok(renderer.root.findAllByType('Text').some(n=>textContent(n.props.children).includes('Your complimentary month has ended')));
+    await press('Basic');
+    await press('Open Monthly calendar from Plans');
+    assert.equal(renderer.root.find(n=>n.type?.name==='MonthlyPaymentCalendar').props.canPrint,false);
+    assert.equal(harness.finance().balance,125);
+  } finally { if(renderer)await act(()=>renderer.unmount()); }
 });

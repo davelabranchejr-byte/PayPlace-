@@ -13,7 +13,7 @@ function harness(hour=12, motionEnabled=false, date = new Date(2026,9,15,hour), 
   // Simulate the actual failure: natural source dimensions survive unless the
   // rendered Image explicitly overrides both width AND height.
   const Image=props=>React.createElement('Image',{...props,nativeBounds:flatten([{width:2048,height:1254},props.style])});
-  const ui={Image,View:'View',TouchableOpacity:'TouchableOpacity',Pressable:'Pressable',ScrollView:'ScrollView',Text:'Text',StyleSheet:{create:s=>s,absoluteFillObject:{position:'absolute'}},
+  const ui={Image,useWindowDimensions:()=>({width:390,height:844,fontScale:1}),View:'View',TouchableOpacity:'TouchableOpacity',Pressable:'Pressable',ScrollView:'ScrollView',Text:'Text',StyleSheet:{create:s=>s,absoluteFillObject:{position:'absolute'}},
     AppState:{currentState:'active',addEventListener:()=>({remove(){}})},
     AccessibilityInfo:{isReduceMotionEnabled:async()=>!motionEnabled,addEventListener:()=>({remove(){}})},
     Easing:{linear:'linear',sin:'sin',inOut:fn=>fn},
@@ -183,5 +183,20 @@ test('each seasonal cameo uses its own fitted sprite and stops in Quiet Mode', a
       await act(() => renderer.update(React.createElement(Panorama, {reduceAnimation:true})));
       for (const kind of expected) assert.equal(findCameo(kind), undefined);
     } finally { await act(() => renderer.unmount()); }
+  }
+});
+
+test('lake beacon is steady at night, pulses for an unread notice and respects reduced motion',async()=>{
+  for(const [hour,motion,unread,expected] of [[12,true,false,'off'],[23,true,false,'steady'],[12,true,true,'pulse'],[23,false,true,'steady']]){
+    const {Panorama}=harness(hour,motion);
+    let renderer; const visited=[];
+    try{
+      await act(async()=>{renderer=create(React.createElement(Panorama,{showTreehouses:true,mapOnly:true,lighthouseUnread:unread,onOpen:id=>visited.push(id)}));});
+      const beacon=renderer.root.findAllByType('AnimatedView').find(n=>n.props.testID==='lighthouse-beacon');
+      assert.equal(beacon ? (flatten(beacon.props.style).opacity === 1 ? 'steady' : 'pulse') : 'off',expected);
+      const label=renderer.root.findAllByType('Pressable').find(n=>n.props.accessibilityLabel==='Visit Wyatt & Tomas’s Lighthouse');
+      assert.equal(label.findAllByType('Text').some(n=>n.props.children==='New message'),unread);
+      label.props.onPress();assert.deepEqual(visited,['Lighthouse']);
+    }finally{if(renderer)await act(()=>renderer.unmount());}
   }
 });

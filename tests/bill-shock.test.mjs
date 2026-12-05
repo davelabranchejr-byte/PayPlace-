@@ -42,3 +42,20 @@ test('notifications are opt-in, discreet, deduplicated, limited and skip past ti
   assert.equal(planBillShock(plan,{enabled:true},new Date(2026,11,24,10)).length,0);
   assert.ok(notes.every(n=>n.date>now));
 });
+
+test('schedules an early private notice four weeks before a flagged due date', () => {
+  const notes = planBillShock(plan, {enabled:true, hour:9}, new Date(2026,10,1));
+  const due = new Date(2026,11,10,9);
+  const early = new Date(due);
+  early.setDate(early.getDate() - 28);
+  assert.ok(notes.some(note => note.date.getTime() === early.getTime()));
+  assert.equal(notes.length, new Set(notes.map(note => note.identifier)).size);
+});
+
+test('only delivered lighthouse notifications identify an unread keeper message', async () => {
+  const { lighthouseDeliveryTime } = await import('../src/bill-shock.mjs');
+  const [note] = planBillShock(plan, {enabled:true}, new Date(2026,11,2));
+  assert.equal(lighthouseDeliveryTime({request:note}), note.date.getTime());
+  assert.equal(lighthouseDeliveryTime({request:{...note,content:{data:{kind:'payplace-bill-reminder'}}}}), 0);
+  assert.equal(lighthouseDeliveryTime({request:{...note,identifier:'unknown'}}),0);
+});

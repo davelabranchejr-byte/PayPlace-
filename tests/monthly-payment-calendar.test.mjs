@@ -62,3 +62,11 @@ test('Daddy marks bonus checks, Annie marks enabled reminders, and Em marks save
   assert.throws(() => saveGroomingAppointment([], { pet: 'Westley', date: '2026-02-30', time: '' }, 'spa'));
   assert.throws(() => validateGroomingAppointments([...updated, ...updated]));
 });
+
+test('monthly bill chart counts current dated bill status without double-counting payment history', async () => {
+  const {monthlyBillChart} = await import('../src/monthly-payment-calendar.mjs');
+  const result = monthlyBillChart([{due:'2026-12-07',amount:'16.31',status:'Paid'},
+    {dueDate:'2026-12-21',amount:'12.05',paid:true},{due:'2026-12-09',amount:'20.04'},
+    {due:'2027-01-01',amount:90},{due:'2026-12-34',amount:10}], new Date(2026,11,2));
+  assert.deepEqual(result,{paid:{count:2,cents:2836},open:{count:1,cents:2004}});
+});
