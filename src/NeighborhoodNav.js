@@ -1,6 +1,6 @@
 import { artworkDimensions } from './artwork-ratio';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import IllustratedButton from './IllustratedButton';
 import { MascotTouchable } from './MascotTouchable';
 import FittedArtwork from './FittedArtwork';
@@ -47,6 +47,10 @@ const menuArtwork = {
 };
 const tabColors = { Home: payplaceColors.purple, Finances: payplaceColors.coral, Budget: payplaceColors.yellow, Bills: payplaceColors.turquoise };
 export default function NeighborhoodNav({ current, switchTab, artworkFirst = false, compact = false }) {
+  const { width, height, fontScale } = useWindowDimensions();
+  const scrollTabs = width / fontScale < 350;
+  const compactTabs = compact || height < 660 || fontScale > 1.25;
+  const tabWidth = scrollTabs ? { flex: 0, flexBasis: 'auto', width: Math.min(width * 0.85, 115 * fontScale) } : null;
   if (artworkFirst) return <View accessibilityRole="tablist" style={s.menu}>
     {PRIMARY_DESTINATIONS.map(place => <IllustratedButton key={place.id} artwork={menuArtwork[place.id]}
       label={place.label} accessibilityRole="tab" accessibilityLabel={`Open ${place.label}`}
@@ -54,22 +58,22 @@ export default function NeighborhoodNav({ current, switchTab, artworkFirst = fal
       style={[s.menuTab, { borderColor: tabColors[place.id] }]} />)}
   </View>;
 
-  return <View style={s.wrap}><View accessibilityRole="tablist" style={s.strip}>
-    {PRIMARY_DESTINATIONS.map(place => compact ? <MascotTouchable key={place.id} artworkMode="integrated"
+  const tabs = <View accessibilityRole="tablist" style={s.strip}>
+    {PRIMARY_DESTINATIONS.map(place => compactTabs ? <MascotTouchable key={place.id} artworkMode="integrated"
       accessibilityRole="tab" accessibilityLabel={`Open ${place.label}`}
       accessibilityState={{selected:place.id === primaryDestination(current)}} onPress={() => switchTab(place.id)}
-      style={[s.compactTab,{borderColor:tabColors[place.id]}]}>
-      <FittedArtwork source={tabArtwork[place.id]} style={s.compactArtwork} accessible={false} />
+      style={[s.compactTab,tabWidth,{borderColor:tabColors[place.id]}]}>
+      <FittedArtwork source={tabArtwork[place.id]} resizeMode="contain" style={s.compactArtwork} accessible={false} />
       <Text style={s.compactLabel}>{place.id === primaryDestination(current) ? '✓ ' : ''}{place.label}</Text>
     </MascotTouchable> : <IllustratedButton key={place.id} artwork={tabArtwork[place.id]}
       label={place.label} accessibilityRole="tab" accessibilityLabel={`Open ${place.label}`}
       selected={place.id === primaryDestination(current)} onPress={() => switchTab(place.id)}
-      labelStyle={s.tabLabel} style={[s.tab, { borderColor: tabColors[place.id] }]} />)}
-  </View></View>;
+      labelStyle={s.tabLabel} style={[s.tab, tabWidth, { borderColor: tabColors[place.id] }]} />)}
+  </View>;
+  return <View style={s.wrap}>{scrollTabs ? <ScrollView horizontal showsHorizontalScrollIndicator>{tabs}</ScrollView> : tabs}</View>;
 }
 const s=StyleSheet.create({
-  // Reserve footer space in normal flow; every destination shares the available
-  // width instead of overflowing a horizontal rail or covering the page content.
+  // Keep the footer in normal flow, with a scrollable row when labels need more width.
   wrap:{alignSelf:'stretch',flexGrow:0,flexShrink:0,backgroundColor:'#FFFDF8',borderTopWidth:1,borderColor:'#E6DEEA',paddingBottom:4},
   strip:{flexDirection:'row',alignItems:'stretch',paddingHorizontal:6,paddingTop:4,gap:5},
   tab:{flex:1,flexBasis:0,minWidth:0,minHeight:0,borderRadius:16},

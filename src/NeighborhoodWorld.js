@@ -41,7 +41,7 @@ function ResidentArt({ id, size }) {
   const style = { width: size, height: size };
   if (sprites[id]) return <Image source={sprites[id].source} resizeMode="contain" accessible={false} style={style} />;
   return <View style={[s.portraitFrame, style]} accessible={false} importantForAccessibility="no-hide-descendants">
-    <CharacterArtwork source={portraits[id]} style={style} resizeMode="cover" />
+    <CharacterArtwork source={portraits[id]} style={style} resizeMode="contain" />
   </View>;
 }
 

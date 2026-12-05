@@ -1,4 +1,5 @@
 import React from 'react';
+import PlusMembership from './PlusMembership';
 import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 
@@ -26,19 +27,20 @@ export const plans = [
   {
     id: 'plus',
     name: 'Plus',
-    availability: 'Included free in this release',
+    availability: '30 days included with your account',
     onboardingSummary: 'Debt payoff tools, micropayments and printable calendar',
     color: '#8C5900',
     fill: '#FFE455',
     heading: 'Build momentum with Taters',
     saying: 'Small bites. Big wins.',
     artwork: require('../assets/characters/plan-plus-tate.png'),
-    includes: 'These manual planning tools are also available in PayPlace.',
+    includes: 'Explore these Plus tools during your complimentary month. The US subscription price is $4.99 per month.',
     features: [
       ['Snowball, Mixed and Avalanche', 'Choose which debt to focus on and compare payoff approaches.', 'debt'],
       ['Micropayments tracker', 'Record small extra payments you make with your biller.', 'micropayments'],
       ['Extra Paycheck Calendar', 'See projected paydays and plan how to use extra checks.', 'extraCalendar'],
       ['Money outlook', 'See a month-end forecast, spending by category and how much to set aside per paycheck for your savings goals.', 'outlook'],
+      ['Wyatt and Tomas’s Lighthouse', 'Get Bill Shock alerts up to four weeks before a bill falls just before payday.', 'lighthouse'],
       ['Printable monthly calendar', 'Print your month in portrait or landscape.', 'printCalendar'],
     ],
   },
@@ -63,6 +65,7 @@ export const plans = [
 ];
 
 const toolLabels = {
+  lighthouse: 'Visit the Lighthouse',
   budget: 'Open Budget',
   bills: 'Open Bills & Banking',
   monthlyCalendar: 'View calendar',
@@ -77,7 +80,7 @@ const toolLabels = {
   printCalendar: 'Open printable calendar',
 };
 
-export default function PayPlacePlans({ selectedId, onSelectPlan, onOpenTool, onOpenDemo }) {
+export default function PayPlacePlans({ selectedId, onSelectPlan, onOpenTool, onOpenDemo, plus, profile, onVerify, sample }) {
   const { width, fontScale } = useWindowDimensions();
   const wrapTabs = width < 350 || fontScale > 1.3;
   const selected = plans.find(plan => plan.id === selectedId);
@@ -112,6 +115,7 @@ export default function PayPlacePlans({ selectedId, onSelectPlan, onOpenTool, on
         {selected.id === 'premium' && (
           <Text style={styles.note}>Live bank sync and automatic subscription finding are planned.</Text>
         )}
+        {selected.id === 'plus' && <PlusMembership plus={plus} profile={profile} onVerify={onVerify} sample={sample}/>}
         {selected.id === 'basic' && demoButton}
         {selected.features.map(([title, detail, tool]) => (
           <View key={title} style={styles.feature}>

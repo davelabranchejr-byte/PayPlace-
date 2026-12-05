@@ -1,5 +1,5 @@
 import { buildCalendar, dateKey, readDate } from './paycheck-calendar.mjs';
-import { planBillReminders } from './bill-reminders.mjs';
+import { billDate, planBillReminders } from './bill-reminders.mjs';
 
 export const calendarKinds = {
   due: { label: 'Bill due', mascot: 'Billiam', color: '#D8FAF3' },
@@ -103,6 +103,20 @@ export function illustratedCalendarWeeks(month, events) {
     }));
     return { day, items, illustrations };
   }));
+}
+
+export function monthlyBillChart(bills, month) {
+  const groups = { paid: { count: 0, cents: 0 }, open: { count: 0, cents: 0 } };
+  const monthKey = dateKey(month).slice(0, 7);
+  for (const bill of bills || []) {
+    const due = billDate(bill.dueDate || bill.due);
+    if (!due || !dateKey(due).startsWith(monthKey)) continue;
+    const group = bill.paid === true || String(bill.status).toLowerCase() === 'paid' ? groups.paid : groups.open;
+    group.count++;
+    const amount = Number(bill.amount);
+    if (Number.isFinite(amount) && amount >= 0) group.cents += Math.round(amount * 100);
+  }
+  return groups;
 }
 
 export const calendarTitle = month => month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });

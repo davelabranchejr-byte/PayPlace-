@@ -25,7 +25,7 @@ export function AnnieRoomPortraits() {
   return <View testID="annie-room-portraits" pointerEvents="none" accessibilityElementsHidden
     importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
     {Object.entries(roomFrames).map(([id, frame]) =>
-      <CharacterArtwork key={id} source={storyPortraits[id]} style={[s.roomPortrait, frame]} resizeMode="cover" />
+      <CharacterArtwork key={id} source={storyPortraits[id]} style={[s.roomPortrait, frame]} resizeMode="contain" />
     )}
   </View>;
 }

@@ -4,12 +4,13 @@ import { Platform, View } from 'react-native';
 import { Text, TextInput } from "./Privacy";
 import { createContactApi } from './email-api.mjs';
 import { normalizeContact, verifiedAnswers } from './contact-verification.mjs';
+import { savePlusSession } from './plus-device';
 import PrivacyLinks from './PrivacyLinks';
 const api = createContactApi(Platform.OS);
 const button = { backgroundColor: '#147D78', borderRadius: 14, padding: 16, marginTop: 16, alignItems: 'center' };
 const inputStyle = { fontSize: 18, borderWidth: 1, borderColor: '#147D78', borderRadius: 12, padding: 16, marginTop: 10 };
 
-export default function EmailVerification({ answers, onDraftChange = () => {}, onVerified }) {
+export default function EmailVerification({ answers, membership = false, onDraftChange = () => {}, onVerified }) {
   const [availability, setAvailability] = useState(null);
   const channel = 'email';
   const [contact, setContact] = useState(answers.email || (answers.contactChannel === 'email' ? answers.contact : '') || '');
@@ -46,13 +47,16 @@ export default function EmailVerification({ answers, onDraftChange = () => {}, o
     try {
       // If local saving failed after the one-use code succeeded, retry saving
       // the verified result rather than spending the code a second time.
-      let profile = verifiedProfile;
-      if (!profile) {
-        const result = await api('verify', { challengeId: challenge.challengeId, code });
-        profile = verifiedAnswers(answers, result, challenge.channel, challenge.contact, challenge.letters);
-        setVerifiedProfile(profile);
+      let confirmed = verifiedProfile;
+      if (!confirmed) {
+        const result = await api('verify', { challengeId: challenge.challengeId, code, plusSession: Platform.OS !== 'web', preserveProfile: membership });
+        const profile = verifiedAnswers(answers, result, challenge.channel, challenge.contact, challenge.letters);
+        confirmed = { profile, token: result.sessionToken };
+        setVerifiedProfile(confirmed);
       }
-      await onVerified(profile);
+      if (Platform.OS !== 'web' && confirmed.token) await savePlusSession(confirmed.profile.email, confirmed.token);
+      if (membership && !confirmed.token) throw new Error('Plus sign-in is temporarily unavailable. Request a new code to try again.');
+      await onVerified(confirmed.profile);
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   }
@@ -64,9 +68,9 @@ export default function EmailVerification({ answers, onDraftChange = () => {}, o
       <TextInput accessibilityLabel="Email address" value={contact} onChangeText={text => {
         setContact(text); setVerifiedProfile(null);
         onDraftChange({ email: text, contactVerified: false, emailVerified: false, phoneVerified: false });
-      }} editable={!busy} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder="you@example.com" style={inputStyle} />
+      }} editable={!busy && !(membership && answers.emailVerified)} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder="you@example.com" style={inputStyle} />
       <Text style={{ fontSize: 15, lineHeight: 22, marginTop: 12 }}>{availability === null ? 'Checking Annie’s post office…' : available ? 'Your eight-character code expires after 10 minutes.' : 'Email delivery is temporarily unavailable. Please try again shortly.'}</Text>
-      <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: letters }} disabled={busy} onPress={() => { setLetters(!letters); onDraftChange({ annieLetters: !letters }); }} style={{ minHeight: 48, paddingVertical: 16 }}><Text style={{ fontSize: 16, lineHeight: 24, color: '#173C43' }}>{letters ? '☑' : '☐'} Send me Annie’s future letters by email.</Text></TouchableOpacity>
+      {!membership && <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: letters }} disabled={busy} onPress={() => { setLetters(!letters); onDraftChange({ annieLetters: !letters }); }} style={{ minHeight: 48, paddingVertical: 16 }}><Text style={{ fontSize: 16, lineHeight: 24, color: '#173C43' }}>{letters ? '☑' : '☐'} Send me Annie’s future letters by email.</Text></TouchableOpacity>}
       <TouchableOpacity accessibilityRole="button" disabled={busy || !destination || !available || waiting > 0} style={[button, (busy || !destination || !available || waiting > 0) && { opacity: 0.5 }]} onPress={send}><Text style={{ color: 'white', fontSize: 17, fontWeight: '700' }}>{busy ? 'Sending…' : waiting ? `Send a new code in ${waiting}s` : 'Send my security code'}</Text></TouchableOpacity>
     </>}
     {challenge && <>

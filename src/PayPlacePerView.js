@@ -123,7 +123,7 @@ export default function PayPlacePerView({ value, onChange, onClose, onQuiltMiles
   return <View testID="payplace-per-view" style={s.screen}>
     <View style={s.header}>
       <Pressable accessibilityRole="button" accessibilityLabel="Close PayPlacePerView and return to Daddy’s house" onPress={onClose} style={s.back}><Text style={s.backText}>‹ Daddy’s house</Text></Pressable>
-      <View style={s.wordmark}><Image source={payplaceLogo} style={s.logo} accessibilityLabel={payplaceLogoLabel} /><Text accessibilityRole="header" style={s.brand}>PayPlace<Text style={s.coral}>PerView</Text></Text></View>
+      <View style={s.wordmark}><Image source={payplaceLogo} resizeMode="contain" style={s.logo} accessibilityLabel={payplaceLogoLabel} /><Text accessibilityRole="header" style={s.brand}>PayPlace<Text style={s.coral}>PerView</Text></Text></View>
     </View>
     {!!shareStatus && <Text accessibilityLiveRegion="polite" style={s.playerNote}>{shareStatus}</Text>}
     <ScrollView key="per-view-library" style={s.scroll} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">

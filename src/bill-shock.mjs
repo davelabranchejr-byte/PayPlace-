@@ -31,16 +31,29 @@ export function planBillShock(finance, settings, now = new Date()) {
   const time = reminderSettings(settings);
   const dates = new Map();
   for (const bill of billShockSnapshot(finance, now).bills) {
-    const date = readDate(bill.dueDate);
-    date.setDate(date.getDate() - 1);
-    date.setHours(time.hour, time.minute, 0, 0);
-    if (date <= now) continue;
-    const timestamp = date.getTime();
-    dates.set(timestamp, { identifier: `${REMINDER_PREFIX}lighthouse-${timestamp}`, date,
-      content: { title: 'A quiet light from Wyatt & Tomas',
-        body: 'There’s something to plan before payday. Visit your lighthouse when you have a moment.',
-        data: { kind: 'payplace-bill-shock' }, sound: false } });
+    // An early lookout and a final heads-up share one private notice per day.
+    for (const leadDays of [28, 1]) {
+      const date = readDate(bill.dueDate);
+      date.setDate(date.getDate() - leadDays);
+      date.setHours(time.hour, time.minute, 0, 0);
+      if (date <= now) continue;
+      const timestamp = date.getTime();
+      dates.set(timestamp, { identifier: `${REMINDER_PREFIX}lighthouse-${timestamp}`, date,
+        content: { title: 'A quiet light from Wyatt & Tomas',
+          body: 'There’s something to plan before payday. Visit your lighthouse when you have a moment.',
+          data: { kind: 'payplace-bill-shock' }, sound: false } });
+    }
   }
   // Annie uses up to 48 slots; leave room under iOS's 64 pending-notification limit.
   return [...dates.values()].sort((a, b) => a.date - b.date).slice(0, 12);
+}
+
+export function lighthouseDeliveryTime(notification) {
+  const request = notification?.request;
+  if (request?.content?.data?.kind !== 'payplace-bill-shock') return 0;
+  // Our local notification identifier contains its scheduled Unix time in milliseconds.
+  const prefix = REMINDER_PREFIX + 'lighthouse-';
+  if (!request.identifier?.startsWith(prefix)) return 0;
+  const timestamp = Number(request.identifier.slice(prefix.length));
+  return Number.isSafeInteger(timestamp) && timestamp > 0 ? timestamp : 0;
 }

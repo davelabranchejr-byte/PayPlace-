@@ -1,7 +1,7 @@
 import React, { useContext, useMemo, useRef, useState } from 'react';
 import { Image, Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, View } from 'react-native';
 import { PrivacyContext, Text, TextInput } from './Privacy';
-import { calendarHtml, calendarKinds, calendarTitle, calendarWeekdays, eventText, illustratedCalendarWeeks, paymentCalendar } from './monthly-payment-calendar.mjs';
+import { calendarHtml, calendarKinds, calendarTitle, calendarWeekdays, eventText, illustratedCalendarWeeks, monthlyBillChart, paymentCalendar } from './monthly-payment-calendar.mjs';
 import { printCalendar } from './monthly-calendar-print';
 import art from './calendar-artwork';
 import { dateKey, readDate } from './paycheck-calendar.mjs';
@@ -33,6 +33,8 @@ export default function MonthlyPaymentCalendar({ finance, onClose, sample, canPr
   const { hideAmounts } = useContext(PrivacyContext);
   const events = useMemo(() => paymentCalendar(finance, month), [finance, month]);
   const weeks = useMemo(() => illustratedCalendarWeeks(month, events), [month, events]);
+  const billChart = monthlyBillChart(finance.bills, month);
+  const billCount = billChart.paid.count + billChart.open.count;
   const appointments = finance.groomingAppointments || [];
   const change = delta => setMonth(current => new Date(current.getFullYear(), current.getMonth() + delta, 1, 12));
 
@@ -102,6 +104,17 @@ export default function MonthlyPaymentCalendar({ finance, onClose, sample, canPr
           </View>
         </View>}
         <Text accessibilityRole="header" style={s.title}>{calendarTitle(month)}</Text>
+        <View style={s.chart}>
+          <Text accessibilityRole="header" style={s.chartTitle}>Monthly bill payment chart</Text>
+          {billCount ? <>
+            <View style={s.bar} accessible={false}>
+              {billChart.paid.count > 0 && <View style={{ flex: billChart.paid.count, backgroundColor: '#186957' }} />}
+              {billChart.open.count > 0 && <View style={{ flex: billChart.open.count, backgroundColor: '#C78A32' }} />}
+            </View>
+            {[[billChart.paid, 'Marked paid'], [billChart.open, 'Still open']].map(([group, label]) =>
+              <Text key={label} style={s.label}>{label} · {group.count} {group.count === 1 ? 'bill' : 'bills'}{!hideAmounts && ' · ' + (group.cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</Text>)}
+          </> : <Text style={s.hint}>No bills with a due date this month.</Text>}
+        </View>
         <View style={s.controls}>{Object.entries(calendarKinds).map(([id, kind]) =>
           <View key={id} style={[s.legend, { backgroundColor: kind.color }]}>
             <Text style={s.label}>{kind.label}</Text>
@@ -140,6 +153,9 @@ const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#FAF5FF' },
   content: { padding: 10, paddingBottom: 48, gap: 9 },
   title: { fontSize: 24, fontWeight: '900', color: '#172649' },
+  chart: { padding: 12, gap: 7, backgroundColor: '#FFFDF8', borderRadius: 12 },
+  chartTitle: { color: '#172649', fontSize: 18, fontWeight: '800' },
+  bar: { flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden' },
   controls: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   row: { flexDirection: 'row' },
   weekday: { flex: 1, paddingVertical: 4, textAlign: 'center', color: '#172649', fontWeight: '800' },

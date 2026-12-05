@@ -74,11 +74,11 @@ export default function ExtraPaycheckCalendar({ visible, onClose, finance, onAct
   return <Modal visible={visible} animationType="slide" onRequestClose={() => celebration ? finishCelebration(false) : onClose()}>
     <SafeAreaView style={s.safe}>
       <KeyboardAvoidingView style={s.safe} accessibilityElementsHidden={!!celebration} importantForAccessibility={celebration ? "no-hide-descendants" : "auto"} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <View style={s.header}><View style={{ flex: 1 }}><Text style={s.eyebrow}>PAYPLACE PAID FEATURES · BETA PREVIEW</Text><Text style={s.title}>Extra Paycheck Calendar</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close extra paycheck calendar" style={s.close} onPress={onClose}><Ionicons name="close" size={26} color="#17213C" /></TouchableOpacity></View>
+      <View style={s.header}><View style={{ flex: 1 }}><Text style={s.eyebrow}>PAYPLACE PAID FEATURES · PAYPLACE PLUS</Text><Text style={s.title}>Extra Paycheck Calendar</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="Close extra paycheck calendar" style={s.close} onPress={onClose}><Ionicons name="close" size={26} color="#17213C" /></TouchableOpacity></View>
       <ScrollView ref={scrollRef} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         <Text style={s.body}>See your paydays, spot an extra check, and give it a plan before Chapo fills his BellyBox cart.</Text>
         <View style={s.scene}><ExtraPaycheckChapoScene /></View>
-        <Text style={s.note}>Included for beta testing. This preview does not start a subscription or charge you.</Text>
+        <Text style={s.note}>Included with PayPlace Plus and the complimentary month.</Text>
         {!configured && <View style={s.card}><Text style={s.subtitle}>Set your pay rhythm</Text><Text style={s.body}>Add a valid next payday date in Budget to fill your calendar. You can add a bonus check below at any time.</Text><Button label="Set up in Budget" onPress={onBudget} /></View>}
         <View style={s.card}>
           <View style={s.row}><Button label="Previous month" secondary onPress={() => changeMonth(-1)} /><Button label="Next month" secondary onPress={() => changeMonth(1)} /></View>

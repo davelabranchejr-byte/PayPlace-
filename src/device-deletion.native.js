@@ -1,3 +1,4 @@
+import { clearPlusSession } from './plus-device';
 import * as Notifications from 'expo-notifications';
 import { bankSessionStore } from './bank-session.native';
 import { drainBillReminders } from './useBillReminders.native';
@@ -8,7 +9,7 @@ export async function clearDeviceRecords(storage) {
   await Notifications.cancelAllScheduledNotificationsAsync();
   await Notifications.dismissAllNotificationsAsync();
   await Notifications.clearLastNotificationResponseAsync();
-  await bankSessionStore.clear();
+  await Promise.all([clearPlusSession(), bankSessionStore.clear()]);
   // One authenticated vault write removes finances, profile, undo history and preferences.
   // This also handles an unreadable vault after explicit confirmation in recovery mode.
   await storage.replaceAll({});
