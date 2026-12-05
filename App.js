@@ -74,6 +74,7 @@ import ExtraPaycheckChapoScene from "./src/ExtraPaycheckChapoScene";
 import ExtraPaycheckCalendar from "./src/ExtraPaycheckCalendar";
 import SubscriptionDetective from "./src/SubscriptionDetective";
 import PremiumResilienceHub from "./src/PremiumResilienceHub";
+import usePayPlacePlus from "./src/usePayPlacePlus";
 import PayPlacePlans, { plans as payPlacePlans } from "./src/PayPlacePlans";
 import BobbieBankDemoLogin from "./src/BobbieBankDemoLogin";
 import PrivacyLinks from './src/PrivacyLinks';
@@ -1274,13 +1275,37 @@ function PayPlaceApp() {
       [{ text: "Close", style: "cancel" }, { text: "Open my bills", onPress: () => setTab("Bills") }]
     );
   }
+  const [loaded, setLoaded] = useState(false);
+  const [onboardingLoaded, setOnboardingLoaded] = useState(false);
+  const [onboardingComplete, setOnboardingComplete] = useState(false);
+  const [onboardingAnswers, setOnboardingAnswers] = useState({
+    name: "",
+    email: "",
+    goal: "",
+    moneyFeeling: "",
+    challenge: "",
+    payFrequency: "",
+    connectBank: "Later",
+    notes: "",
+    arrivalReason: "",
+  });
+  const plus = usePayPlacePlus(onboardingAnswers.email, loaded && onboardingComplete && !sampleFinance && !storageError && !clearingData);
+  const plusAccess = Boolean(sampleFinance) || plus.access;
+  const plusThrough = plus.data?.validUntil || 0;
+  function openPlusPlans() { setSelectedPlan("plus"); setTab("Plans"); }
+  function usePlusTool(open) { if (plusAccess) open(); else openPlusPlans(); }
+  async function verifyPlusProfile(profile) {
+    await ProtectedStorage.setItem(ONBOARDING_KEY, JSON.stringify(profile));
+    setOnboardingAnswers(profile);
+    await plus.refresh();
+  }
   const quiet = quietSettings(finance.quietMode);
   const effectiveBillSettings = useMemo(() => ({...finance.billReminders,
-    billShock: { ...finance.billShock, ...(sampleFinance || clearingData ? {enabled:false} : {}) },
+    billShock: { ...finance.billShock, plusThrough, ...(!plusAccess || sampleFinance || clearingData ? {enabled:false} : {}) },
     paydayPlan: { bills: finance.bills, nextPaycheckDate: finance.nextPaycheckDate,
       payFrequency: finance.payFrequency, secondPaydayDay: finance.secondPaydayDay },
     ...(quiet.hour !== null ? {hour:quiet.hour,minute:quiet.minute} : {}),
-    ...(sampleFinance || clearingData ? {enabled:false} : {})}), [finance.billReminders,finance.billShock,finance.bills,finance.nextPaycheckDate,finance.payFrequency,finance.secondPaydayDay,quiet.hour,quiet.minute,!!sampleFinance,clearingData]);
+    ...(sampleFinance || clearingData ? {enabled:false} : {})}), [plusAccess,plusThrough,finance.billReminders,finance.billShock,finance.bills,finance.nextPaycheckDate,finance.payFrequency,finance.secondPaydayDay,quiet.hour,quiet.minute,!!sampleFinance,clearingData]);
   const effectiveCareSettings = useMemo(() => ({...finance.annieCare,
     ...(quiet.hour !== null ? {hour:quiet.hour,minute:quiet.minute} : {}),
     ...(quiet.pauseCheckIns || sampleFinance || clearingData ? {weekly:false,checkIn:false} : {})}), [finance.annieCare,quiet.hour,quiet.minute,quiet.pauseCheckIns,!!sampleFinance,clearingData]);
@@ -1327,11 +1352,14 @@ function PayPlaceApp() {
   }
 
   function openDebt(showMethods, back = "Bills") {
+    if (showMethods && !plusAccess) { openPlusPlans(); return; }
     setDebtEntry({ showMethods, back });
     setTab("Debt");
   }
   function openPlanTool(tool) {
+    if (["debt","printCalendar","micropayments","extraCalendar","outlook"].includes(tool) && !plusAccess) { openPlusPlans(); return; }
     switch (tool) {
+      case "lighthouse": setTab("Lighthouse"); break;
       case "budget": setTab("Budget"); break;
       case "bills": setTab("Bills"); break;
       case "neighborhood": setTab("Neighborhood"); break;
@@ -1358,9 +1386,6 @@ function PayPlaceApp() {
 
   const [calmIndex, setCalmIndex] = useState(0);
   const [pearlCategory, setPearlCategory] = useState("westley");
-  const [loaded, setLoaded] = useState(false);
-  const [onboardingLoaded, setOnboardingLoaded] = useState(false);
-  const [onboardingComplete, setOnboardingComplete] = useState(false);
   useEffect(() => {
     if (!loaded || storageError || clearingData) return;
     const rotate = () => setFinanceRaw(current => {
@@ -1376,17 +1401,6 @@ function PayPlaceApp() {
   const [revisitingAnnie, setRevisitingAnnie] = useState(false);
   const onboardingFinalizing = useRef(false);
   const onboardingSaveWarning = useRef(false);
-  const [onboardingAnswers, setOnboardingAnswers] = useState({
-    name: "",
-    email: "",
-    goal: "",
-    moneyFeeling: "",
-    challenge: "",
-    payFrequency: "",
-    connectBank: "Later",
-    notes: "",
-    arrivalReason: "",
-  });
   const onTownMap = tab === "Home" || tab === "Neighborhood";
   const canRotateMap = onTownMap && (onboardingComplete || !!sampleFinance) &&
     !revisitingAnnie && !obscured && !storageError && !bankConnectionsVisible && !securityVisible && !tabHelpVisible && !essentialsPanel && !cabaretVisible;
@@ -1402,7 +1416,17 @@ function PayPlaceApp() {
   }, [canRotateMap]);
   const annieStatus = useAnnieCare(effectiveCareSettings, loaded && onboardingComplete && !storageError && !clearingData, now => setFinanceRaw(current => ({...current, annieCare:{...current.annieCare, lastOpened:now, returnedAfterWeek: !!current.annieCare?.lastOpened && now-current.annieCare.lastOpened >= 7*86400000}})), () => setTab("Home"));
   const reminderStatus = useBillReminders(finance.bills, effectiveBillSettings, loaded && !storageError && !clearingData,
-    () => setTab("Bills"), () => setTab("Lighthouse"));
+    () => setTab("Bills"), () => setTab("Lighthouse"), deliveredAt => {
+      if (sampleFinance || dataDeletion.current || !loaded || storageError) return;
+      setSavedFinance(current => (current.lighthouseInbox?.deliveredAt || 0) >= deliveredAt ? current :
+        { ...current, lighthouseInbox: { ...current.lighthouseInbox, deliveredAt } });
+    });
+  const unreadLighthouse = (finance.lighthouseInbox?.deliveredAt || 0) > (finance.lighthouseInbox?.readAt || 0);
+  useEffect(() => {
+    if (tab !== "Lighthouse" || !loaded || !onboardingComplete || storageError || !unreadLighthouse || obscured || securityVisible || tabHelpVisible || clearingData || sampleFinance) return;
+    const readAt = finance.lighthouseInbox.deliveredAt;
+    setSavedFinance(current => ({ ...current, lighthouseInbox: { ...current.lighthouseInbox, readAt } }));
+  }, [tab, loaded, onboardingComplete, storageError, unreadLighthouse, obscured, securityVisible, tabHelpVisible, clearingData, sampleFinance, finance.lighthouseInbox?.deliveredAt]);
   const subscriptions = useMemo(() => subscriptionCases(finance), [finance.subscriptions]);
   useSubscriptionReminders(subscriptions, effectiveSubscriptionSettings,
     loaded && onboardingComplete && !storageError && !clearingData, openSubscriptionDetective);
@@ -1756,6 +1780,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
   }
 
   function setPayoffMode(mode) {
+    if (!plusAccess) { openPlusPlans(); return; }
     setFinance(current => selectStrategy(current, mode));
   }
 
@@ -1906,7 +1931,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
           onHelp={tab === "Plans" ? undefined : () => setTabHelpVisible(true)}
           onPlans={tab === "Plans" ? undefined : () => setTab("Plans")}
           onSecurity={() => setSecurityVisible(true)} />}
-        {tab === "Plans" && <PayPlacePlans selectedId={selectedPlan || payPlacePlans.find(plan => plan.id === onboardingAnswers.planPreference)?.id || "basic"} onSelectPlan={setSelectedPlan} onOpenTool={openPlanTool} onOpenDemo={startBankDemo} />}
+        {tab === "Plans" && <PayPlacePlans selectedId={selectedPlan || payPlacePlans.find(plan => plan.id === onboardingAnswers.planPreference)?.id || "basic"} onSelectPlan={setSelectedPlan} plus={plus} profile={onboardingAnswers} onVerify={verifyPlusProfile} sample={!!sampleFinance} onOpenTool={openPlanTool} onOpenDemo={startBankDemo} />}
         <ScreenHelp tab={tab} visible={tabHelpVisible} onClose={() => setTabHelpVisible(false)} />
         {["BankingDemo", "Billiam", "Debt"].includes(tab) && (
           <MoneyToolBack destination={tab === "Debt" ? debtEntry.back : tab === "Billiam" ? billiamBack : "Bills"} onBack={setTab} />
@@ -1935,7 +1960,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
             onBankLinking={sampleFinance ? undefined : showPlaidPlan}
             onDebt={() => openDebt(false)}
             onMonthlyCalendar={() => setMonthlyCalendarMode("print")}
-            onMicropayments={() => setMicropaymentsVisible(true)}
+            onMicropayments={() => usePlusTool(() => setMicropaymentsVisible(true))}
             addBill={addBill}
             updateBill={updateBill}
             toggleBillPaid={toggleBillPaid}
@@ -1947,7 +1972,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
           />
         )}
 
-        {tab === "Lighthouse" && <Lighthouse finance={finance} sample={!!sampleFinance} status={reminderStatus}
+        {tab === "Lighthouse" && <Lighthouse plusAccess={plusAccess} onOpenPlus={openPlusPlans} finance={finance} sample={!!sampleFinance} status={reminderStatus}
           onChange={billShock => setFinance(current => ({...current, billShock}))}
           onBack={() => setTab("Neighborhood")} onBudget={() => setTab("Budget")} onBills={() => setTab("Bills")} />}
         {tab === "Billiam" && <BilliamHome finance={finance} onAdd={addBill} onUpdate={updateBill}
@@ -1963,10 +1988,10 @@ Confidence: ${bill.confidence || "Confirmed"}`,
             updateText={updateText}
             resetDemoData={resetDemoData}
             onPayday={() => setEssentialsPanel("payday")}
-            onCalendar={() => setExtraCalendarVisible(true)}
+            onCalendar={() => usePlusTool(() => setExtraCalendarVisible(true))}
             onSavings={() => setSavingsVisible(true)}
             onCategories={() => setCategoriesVisible(true)}
-            onOutlook={() => setOutlookVisible(true)}
+            onOutlook={() => usePlusTool(() => setOutlookVisible(true))}
             onAtAGlance={() => setTab("AtGlance")}
           />
         )}
@@ -1976,8 +2001,8 @@ Confidence: ${bill.confidence || "Confirmed"}`,
         {tab === "Debt" && (
           <DebtScreen
             debts={finance.debts}
-            showPayoffStrategy={debtEntry.showMethods}
-            onMicropayments={() => setMicropaymentsVisible(true)}
+            plusAccess={plusAccess} onOpenPlus={openPlusPlans} showPayoffStrategy={debtEntry.showMethods}
+            onMicropayments={() => usePlusTool(() => setMicropaymentsVisible(true))}
             payoffMode={finance.payoffMode}
             mixedQuickWinId={finance.mixedQuickWinId}
             setPayoffMode={setPayoffMode}
@@ -2003,7 +2028,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
           onCreditChange={text => updateNumber("creditScore", text)}
         />}
 
-        {onTownMap && <NeighborhoodMapScreen
+        {onTownMap && <NeighborhoodMapScreen lighthouseUnread={unreadLighthouse}
           canRotate={Platform.OS !== "web" && !rotationUnavailable} reduceAnimation={quiet.reduceAnimation}
           paused={obscured || securityVisible || tabHelpVisible || !!essentialsPanel || cabaretVisible}
           onOpen={next => {
@@ -2052,7 +2077,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
         {["Annie", "Bobbie", "Westley", "Tate", "Chapo", "Daddy"].includes(tab) && <NeighborRoom key={tab} destination={tab}
           initialPanel={tab === "Annie" && openAnnieWall ? "family" : null}
           finance={finance} onHome={() => setTab("Neighborhood")}
-          onNavigate={next => { if (next === "Calendar") setExtraCalendarVisible(true); else if (next === "Savings") setSavingsVisible(true); else if (next === "Subscriptions") openSubscriptionDetective(); else if (next === "BankingDemo") openBankingDemo(); else if (next === "Billiam") openBilliam("Neighborhood"); else setTab(next); }}
+          onNavigate={next => { if (next === "Calendar") usePlusTool(() => setExtraCalendarVisible(true)); else if (next === "Savings") setSavingsVisible(true); else if (next === "Subscriptions") openSubscriptionDetective(); else if (next === "BankingDemo") openBankingDemo(); else if (next === "Billiam") openBilliam("Neighborhood"); else setTab(next); }}
           onMirrorAction={updateMirror}
           onLibraryChange={changeLibrary} onQuiltMilestone={addQuiltSquare}
           onPerViewChange={update => setFinanceRaw(current => ({ ...current, payPlacePerView: typeof update === 'function' ? update(current.payPlacePerView) : update }))}
@@ -2067,11 +2092,11 @@ Confidence: ${bill.confidence || "Confirmed"}`,
         </View>}
         {!onTownMap && <NeighborhoodNav compact={tab === "AtGlance"} current={tab === "Billiam" ? billiamBack : tab === "Calm" ? calmBack : tab} switchTab={next => next === "BankingDemo" ? openBankingDemo() : setTab(next)} />}
         {monthlyCalendarMode && <MonthlyPaymentCalendar sample={!!sampleFinance} finance={finance}
-          canPrint={monthlyCalendarMode !== "view"} startGrooming={monthlyCalendarMode === "grooming"} onClose={() => setMonthlyCalendarMode(null)}
+          canPrint={plusAccess && monthlyCalendarMode !== "view"} startGrooming={monthlyCalendarMode === "grooming"} onClose={() => setMonthlyCalendarMode(null)}
           onAppointmentsChange={groomingAppointments => setFinanceRaw(current => keepQuiltMilestones(current, { ...current, groomingAppointments }))} />}
-        {outlookVisible && <MoneyOutlook finance={finance} sample={!!sampleFinance} onClose={() => setOutlookVisible(false)} />}
-        <ExtraPaycheckCalendar visible={extraCalendarVisible} onClose={()=>setExtraCalendarVisible(false)} finance={finance} upcomingTotal={upcomingTotal} onAction={updateExtraPaycheck} onBudget={()=>{setExtraCalendarVisible(false);setTab('Budget');}} />
-        <Micropayments key={`micro-${sampleFinance ? 'sample' : 'personal'}-${deletionGeneration}`} visible={micropaymentsVisible}
+        {outlookVisible && plusAccess && <MoneyOutlook finance={finance} sample={!!sampleFinance} onClose={() => setOutlookVisible(false)} />}
+        <ExtraPaycheckCalendar visible={extraCalendarVisible && plusAccess} onClose={()=>setExtraCalendarVisible(false)} finance={finance} upcomingTotal={upcomingTotal} onAction={updateExtraPaycheck} onBudget={()=>{setExtraCalendarVisible(false);setTab('Budget');}} />
+        <Micropayments key={`micro-${sampleFinance ? 'sample' : 'personal'}-${deletionGeneration}`} visible={micropaymentsVisible && plusAccess}
           onClose={() => setMicropaymentsVisible(false)} finance={finance} onRecord={saveMicropayment} onUndo={undoExtraPayment} />
         <LaunchEssentials panel={essentialsPanel} onClose={() => setEssentialsPanel(null)} finance={finance} onChange={setFinance}
           onUndo={undoRecordedPayment} onCorrect={correctRecordedPayment} onFirstWin={saveFirstWin} onSample={startSample} onPersonal={endSample}/>
@@ -2422,13 +2447,13 @@ function OnboardingFlow({ initialAnswers, onProgress, onComplete, onExit, onSamp
 }
 
 function Header({ onSecurity, onHelp, onPlans, tab }) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const actionWidth = Math.max(96, Math.min(144, (width - 48) / 3));
   const helpArtwork = tab === "Finances" ? require("./assets/characters/feature-how-home-works-daddy.png")
     : tab === "Debt" ? require("./assets/characters/feature-how-debt-works.png")
       : require("./assets/characters/header-art-help.jpg");
   return (
-    <View style={styles.header}>
+    <ScrollView nestedScrollEnabled style={{ flexGrow: 0, maxHeight: height * 0.32 }} contentContainerStyle={styles.header}>
       <View style={styles.headerTopRow}>
         <PayPlaceBrand compact style={styles.headerBrand} />
 
@@ -2449,7 +2474,7 @@ function Header({ onSecurity, onHelp, onPlans, tab }) {
           accessibilityLabel="Open security and backup settings" onPress={onSecurity}
           style={[styles.headerSecurity, {width: actionWidth}]} labelStyle={styles.compactArtLabel} />}
       </ScrollView>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -2752,7 +2777,7 @@ function MyFinancesScreen({
 
 const neighborhoodTileFills = ['#FFB0A4', '#65EBEF', '#FFE455', '#DCABFF'];
 
-function NeighborhoodMapScreen({ canRotate, reduceAnimation, paused, onOpen, weatherZip, onWeatherZip, onHelp, onSecurity, onLeaveSample, safeToSpendDaily, daysUntilPayday, showWelcome, onWelcomeSeen, children }) {
+function NeighborhoodMapScreen({ lighthouseUnread, canRotate, reduceAnimation, paused, onOpen, weatherZip, onWeatherZip, onHelp, onSecurity, onLeaveSample, safeToSpendDaily, daysUntilPayday, showWelcome, onWelcomeSeen, children }) {
   const { width, height } = useWindowDimensions();
   const [menu, setMenu] = useState(false);
   const [resident, setResident] = useState(null);
@@ -2781,13 +2806,15 @@ function NeighborhoodMapScreen({ canRotate, reduceAnimation, paused, onOpen, wea
         <Text style={{ flex: 1, color: palette.ink }}>Swipe view</Text>
       </TouchableOpacity>}
     </View>
+    <ScrollView style={menu || resident ? { display: "none" } : styles.flexOne}
+      contentContainerStyle={{ flexGrow: 1 }} nestedScrollEnabled directionalLockEnabled
+      accessibilityElementsHidden={menu || !!resident} importantForAccessibility={menu || resident ? "no-hide-descendants" : "auto"}>
     {!fullMap && !menu && !resident && !showWelcome && <View style={{ paddingHorizontal: 10, paddingTop: 10 }}>
       <MapRotationCue canRotate={canRotate} reduceAnimation={reduceAnimation || paused}
         onPress={() => setFullMapRequested(true)} />
     </View>}
-    <View style={menu || resident ? { display: "none" } : styles.flexOne}
-      accessibilityElementsHidden={menu || !!resident} importantForAccessibility={menu || resident ? "no-hide-descendants" : "auto"}>
-      <LivingNeighborhood showTreehouses mapOnly fullMap={fullMap} reduceAnimation={reduceAnimation} paused={paused || menu || !!resident || showWelcome}
+    <View>
+      <LivingNeighborhood lighthouseUnread={lighthouseUnread} showTreehouses mapOnly fullMap={fullMap} reduceAnimation={reduceAnimation} paused={paused || menu || !!resident || showWelcome}
         onOpen={next => choose(() => onOpen(next))} sharedWeather={weather} onMeet={setResident} openingTheme={openingTheme} />
       {showWelcome && !menu && !resident && <NeighborhoodOpening theme={season} reduceAnimation={reduceAnimation} onFinish={onWelcomeSeen} />}
     </View>
@@ -2801,6 +2828,7 @@ function NeighborhoodMapScreen({ canRotate, reduceAnimation, paused, onOpen, wea
       </View>
       <SafeToSpendArtwork placement="map" style={styles.safeMapArtwork} testID="map-safe-to-spend-artwork" />
     </TouchableOpacity>}
+    </ScrollView>
     {resident && <ScrollView style={{ backgroundColor: "#FFF8EA" }} contentContainerStyle={{ padding: 14 }}>
       <Text accessibilityRole="header" style={{ color: palette.ink, fontSize: 20, fontWeight: "800" }}>{resident.name} · {resident.job}</Text>
       <Text style={{ color: palette.ink, marginVertical: 8 }}>{resident.activity} · {resident.place}</Text>
@@ -3596,7 +3624,7 @@ function BudgetScreen({
   );
 }
 
-function DebtScreen({ debts, showPayoffStrategy, onMicropayments, payoffMode, mixedQuickWinId, setPayoffMode, addDebt, payDebt, deleteDebt }) {
+function DebtScreen({ debts, plusAccess, onOpenPlus, showPayoffStrategy, onMicropayments, payoffMode, mixedQuickWinId, setPayoffMode, addDebt, payDebt, deleteDebt }) {
   const [addingDebt, setAddingDebt] = useState(false);
   const [newDebt, setNewDebt] = useState({
     name: "",
@@ -3617,7 +3645,7 @@ function DebtScreen({ debts, showPayoffStrategy, onMicropayments, payoffMode, mi
     setNewDebt({ name: "", balance: "", apr: "", minimum: "" });
   }
 
-  const payoffTools = (
+  const payoffTools = !plusAccess ? <TouchableOpacity accessibilityRole="button" onPress={onOpenPlus} style={{padding:16}}><Text>See Plus payoff strategies</Text></TouchableOpacity> : (
     <>
       <MicropaymentsButton onPress={onMicropayments} />
       <View style={styles.payoffToggleCard}>
