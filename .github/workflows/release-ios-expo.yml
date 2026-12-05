@@ -93,6 +93,24 @@ jobs:
           npx expo prebuild --platform ios --no-install
           cd ios
           pod install
+          # Match the deployment floor declared in app.json for older Pod targets.
+          ruby -rxcodeproj -rrubygems -rjson - <<'RUBY'
+          plugins = JSON.parse(File.read('../app.json')).fetch('expo').fetch('plugins')
+          properties = plugins.find { |entry| entry.is_a?(Array) && entry.first == 'expo-build-properties' }
+          minimum = Gem::Version.new(properties.last.fetch('ios').fetch('deploymentTarget'))
+          project = Xcodeproj::Project.open('Pods/Pods.xcodeproj')
+          ([project] + project.targets).each do |owner|
+            owner.build_configurations.each do |configuration|
+              settings = configuration.build_settings
+              settings.keys.grep(/\AIPHONEOS_DEPLOYMENT_TARGET(?:\[|\z)/).each do |key|
+                target = settings[key].to_s
+                next unless target.match?(/\A\d+(?:\.\d+)*\z/) && Gem::Version.new(target) < minimum
+                settings[key] = minimum.to_s
+              end
+            end
+          end
+          project.save
+          RUBY
       - name: Compile the native release without signing
         if: ${{ inputs.validate_only }}
         run: |
