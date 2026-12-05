@@ -6,7 +6,7 @@ on:
       validate_only:
         description: Check the native build without Apple signing or uploading
         type: boolean
-        default: true
+        default: false
       signing_only:
         description: Sign locally and submit using Expo saved Apple credentials
         type: boolean
