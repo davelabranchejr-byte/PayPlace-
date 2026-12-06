@@ -180,7 +180,7 @@ const treehouses = [
   { id: 'Westley', caption: 'Westley’s Den', x: 8, y: 64 },
   { id: 'Tate', caption: 'Tate’s Hangout', x: 22, y: 39 },
   { id: 'Chapo', caption: 'Chapo’s Kitchen', x: 71, y: 58 },
-  { id: 'Annie', caption: 'Annie’s House', x: 84, y: 40 },
+  { id: 'Annie', caption: 'Annie’s House' },
   { id: 'Bobbie', caption: 'Bobbie’s Boutique', x: 93, y: 73 },
   { id: 'Cabaret', caption: 'Bobbie’s Cabaret', x: 80.5, y: 86 },
   { id: 'Daddy', caption: 'Daddy’s House', x: 39, y: 81 },
@@ -254,7 +254,8 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   const scrollEnd = Math.max(0, sceneWidth - viewportWidth);
   useEffect(() => {
     if (!mapOnly) return;
-    const focus = lighthouseUnread || !openingTheme ? 0.5 : neighborhoodWelcomeLocations[openingTheme] ?? 0.5;
+    // On a narrow phone, start where Annie and Billiam can both be seen.
+    const focus = lighthouseUnread ? 0.5 : (openingTheme && neighborhoodWelcomeLocations[openingTheme]) || 0.36;
     const x = Math.max(0, Math.min(scrollEnd, sceneWidth * focus - viewportWidth / 2));
     const frame = setTimeout(() => scroll.current?.scrollTo({ x, animated: false }), 0);
     return () => clearTimeout(frame);
@@ -297,6 +298,14 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     <NeighborhoodWalkers {...{ walkers, playing, width, height, onMeet, raining }} />
     {onOpen && destinations.map(({ id, caption, label, x, y }, index) => {
       const unread = id === 'Lighthouse' && lighthouseUnread;
+      if (id === 'Annie') return <Pressable key={id} testID="map-pin-Annie"
+        accessibilityRole="button" accessibilityLabel="Enter Annie’s house through the red door in her trunk"
+        onPress={() => onOpen(id)} style={s.annieTarget}>
+        <Image testID="map-annie-oak" accessible={false} resizeMode="contain"
+          source={require('../assets/characters/town-annie-oak.png')}
+          style={[s.annieOak, dark && s.annieNight]} />
+        <View pointerEvents="none" style={s.annieMarker}><LocationNumber id={id} index={index} /></View>
+      </Pressable>;
       return <Pressable key={id} testID={`map-pin-${id}`} accessibilityRole="button"
         accessibilityLabel={label || `Visit ${caption} from the map`}
         accessibilityHint={unread ? 'New message from Wyatt and Tomas' : undefined}
@@ -356,6 +365,13 @@ const s=StyleSheet.create({
   // Align the beam texture's origin (515, 44) with the glass at (92, 57)
   // in the 219 × 240 islet artwork. The painted lantern sits in front of it.
   beam: { position: 'absolute', left: '-193.15%', top: '5.417%', width: '314.16%', height: '50%' },
+  // The house is the red door in Annie’s trunk. Keep her rooted in the
+  // clearing immediately left of the mailbox in all four panoramas.
+  annieTarget: { position: 'absolute', left: '14.4%', bottom: '6%', width: '8.6%', height: '39%',
+    minWidth: 44, minHeight: 44 },
+  annieOak: { width: '100%', height: '100%' },
+  annieNight: { opacity: 0.94 },
+  annieMarker: { position: 'absolute', right: 0, bottom: 0 },
   pinTarget: { position: 'absolute', width: 44, minHeight: 44, marginLeft: -22, marginTop: -22,
     justifyContent: 'center', alignItems: 'center' },
   pin: { width: 22, height: 22, borderRadius: 11, borderWidth: 1, borderColor: '#FFE4A1',

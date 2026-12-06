@@ -138,12 +138,25 @@ test('numbered map pins and the separate location key work in both orientations'
         const style = flatten(pin.props.style);
         assert.equal(style.position, 'absolute');
         assert.equal(style.minHeight, 44);
-        assert.equal(style.width, 44);
-        const x = sceneWidth * parseFloat(style.left) / 100;
-        const y = sceneWidth / 3 * parseFloat(style.top) / 100;
-        assert.ok(x >= 22 && y >= 22 && x + 22 <= sceneWidth && y + 22 <= sceneWidth / 3);
-        assert.ok(targets.every(([px, py]) => Math.abs(px - x) >= 44 || Math.abs(py - y) >= 44));
-        targets.push([x, y]);
+        let box;
+        if (id === 'Annie') {
+          const left = sceneWidth * parseFloat(style.left) / 100;
+          const bottom = sceneWidth / 3 * (1 - parseFloat(style.bottom) / 100);
+          box = [left, bottom - sceneWidth / 3 * parseFloat(style.height) / 100,
+            left + sceneWidth * parseFloat(style.width) / 100, bottom];
+          assert.match(pin.props.accessibilityLabel, /red door in her trunk/);
+          assert.equal(pin.findByType('Image').props.source, '../assets/characters/town-annie-oak.png');
+          assert.ok(box[2] < sceneWidth * 0.26, 'Annie stays just left of the mailbox');
+        } else {
+          assert.equal(style.width, 44);
+          const x = sceneWidth * parseFloat(style.left) / 100;
+          const y = sceneWidth / 3 * parseFloat(style.top) / 100;
+          box = [x - 22, y - 22, x + 22, y + 22];
+        }
+        const [l, t, r, b] = box;
+        assert.ok(l >= 0 && t >= 0 && r <= sceneWidth && b <= sceneWidth / 3);
+        assert.ok(targets.every(([pl, pt, pr, pb]) => pl >= r || pr <= l || pt >= b || pb <= t), 'map targets never overlap');
+        targets.push(box);
         pin.props.onPress();
         assert.equal(visits.at(-1), id);
         assert.equal(links[index].props.testID, `map-place-${id}`);
