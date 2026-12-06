@@ -144,7 +144,7 @@ test('numbered map pins and the separate location key work in both orientations'
           const bottom = sceneWidth / 3 * (1 - parseFloat(style.bottom) / 100);
           box = [left, bottom - sceneWidth / 3 * parseFloat(style.height) / 100,
             left + sceneWidth * parseFloat(style.width) / 100, bottom];
-          assert.match(pin.props.accessibilityLabel, /red door in her trunk/);
+          assert.match(pin.props.accessibilityHint, /red door in her trunk/);
           assert.equal(pin.findByType('Image').props.source, '../assets/characters/town-annie-oak.png');
           assert.ok(box[2] < sceneWidth * 0.26, 'Annie stays just left of the mailbox');
         } else {

@@ -299,7 +299,8 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     {onOpen && destinations.map(({ id, caption, label, x, y }, index) => {
       const unread = id === 'Lighthouse' && lighthouseUnread;
       if (id === 'Annie') return <Pressable key={id} testID="map-pin-Annie"
-        accessibilityRole="button" accessibilityLabel="Enter Annie’s house through the red door in her trunk"
+        accessibilityRole="button" accessibilityLabel="Visit Annie’s House from the map"
+        accessibilityHint="Enter through the red door in her trunk"
         onPress={() => onOpen(id)} style={s.annieTarget}>
         <Image testID="map-annie-oak" accessible={false} resizeMode="contain"
           source={require('../assets/characters/town-annie-oak.png')}
