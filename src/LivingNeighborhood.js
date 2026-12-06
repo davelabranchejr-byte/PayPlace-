@@ -171,7 +171,7 @@ function ScenePass({ kind, width }) {
 }
 
 const landmarks = [
-  { id: 'Lighthouse', label: 'Visit Wyatt and Tomas’s Lighthouse', caption: 'Wyatt & Tomas’s Lighthouse', x: 50, y: 69 },
+  { id: 'Lighthouse', label: 'Visit Wyatt and Tomas’s Lighthouse', caption: 'Wyatt & Tomas’s Lighthouse', x: 55, y: 70 },
   { id: 'Billiam', label: 'Tap the mailbox to visit Billiam', caption: 'Billiam’s Mailbox', x: 26, y: 84 },
   { id: 'Calm', label: 'Tap the bridge to visit Calm Garden', caption: 'Calm Garden', x: 54, y: 91 },
 ];
@@ -184,8 +184,8 @@ const treehouses = [
   { id: 'Bobbie', caption: 'Bobbie’s Boutique', x: 93, y: 73 },
   { id: 'Cabaret', caption: 'Bobbie’s Cabaret', x: 80.5, y: 86 },
   { id: 'Daddy', caption: 'Daddy’s House', x: 39, y: 81 },
-  { id: 'Spa', caption: 'Em’s Pet Spa', x: 65, y: 84 },
 ];
+const spa = { id: 'Spa', caption: 'Em’s Pet Spa', x: 66.5, y: 86 };
 
 // Anchor the base to the distant lake, behind the bridge in both panoramas.
 function LakeLighthouse({ night, unread, animate }) {
@@ -218,7 +218,7 @@ export function NeighborhoodTownLife({ weatherZip, weather, onWeatherZip, onOpen
 }
 
 export default function LivingNeighborhood({ reduceAnimation = false, paused = false, onOpen, weatherZip, sharedWeather, showTreehouses = false, mapOnly = false, lighthouseUnread = false, onMeet, openingTheme }) {
-  const { width: windowWidth, fontScale } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
   const now = useNeighborhoodClock();
   const localWeather = useNeighborhoodWeather(mapOnly ? undefined : weatherZip);
   const weather = mapOnly ? sharedWeather : localWeather;
@@ -247,11 +247,9 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   const seasonalCameos = neighborhoodSeasonalCameos(now, dark);
   const walkers = neighborhoodWalkers(residents, now);
   const playing=active&&!reduce&&!reduceAnimation&&!paused;
-  // Keep the signs legible at larger system text sizes. Narrow phones can pan
-  // across the same illustrated map that fits across a wider screen.
-  const signScale = Math.max(1, fontScale || 1);
+  // Leave room for the 44-point map targets, without tying artwork size to text settings.
   const sceneWidth = mapOnly
-    ? Math.max(viewportWidth || windowWidth, 810 * signScale)
+    ? Math.max(viewportWidth || windowWidth, 740)
     : Math.max(viewportWidth, Math.min(viewportWidth * 1.85, 960));
   const scrollEnd = Math.max(0, sceneWidth - viewportWidth);
   useEffect(() => {
@@ -268,7 +266,8 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   });
   const timeDescription = raining ? (dark ? 'Rain on the lantern-lit neighborhood.' : 'Rain on the neighborhood stone paths.') : dark ? 'PayPlace at night with lanterns and fireflies.' : 'PayPlace by day with butterflies.';
   const description = `${timeDescription} ${neighborhoodWeatherNames[weatherKind]}${weather?.label ? ` in ${weather.label}` : ''}.`;
-  const destinations = showTreehouses ? [...landmarks, ...treehouses] : landmarks;
+  const [lighthouse, ...otherLandmarks] = landmarks;
+  const destinations = showTreehouses ? [lighthouse, spa, ...otherLandmarks, ...treehouses] : landmarks;
   return <>
   <View style={[s.viewport, mapOnly && { borderRadius: 0, height: sceneWidth / 3 }]}
     onLayout={({ nativeEvent: { layout } }) => setViewportWidth(layout.width)} testID="neighborhood-panorama-viewport">
@@ -296,24 +295,35 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     <LakeLighthouse night={dark} unread={lighthouseUnread} animate={playing} />
     <EncouragementSpot place="town" style={{ left: '73%' }} />
     <NeighborhoodWalkers {...{ walkers, playing, width, height, onMeet, raining }} />
-    {onOpen && destinations.map(({ id, caption, label, x, y }) => {
-      const keeper = id === 'Lighthouse';
-      const signWidth = (keeper ? 116 : 78) * signScale;
-      const targetHeight = 44 * signScale;
-      return <Pressable key={id} testID={`map-sign-${id}`} accessibilityRole="button"
+    {onOpen && destinations.map(({ id, caption, label, x, y }, index) => {
+      const unread = id === 'Lighthouse' && lighthouseUnread;
+      return <Pressable key={id} testID={`map-pin-${id}`} accessibilityRole="button"
         accessibilityLabel={label || `Visit ${caption} from the map`}
-        accessibilityHint={keeper && lighthouseUnread ? 'New message from Wyatt and Tomas' : undefined}
+        accessibilityHint={unread ? 'New message from Wyatt and Tomas' : undefined}
         onPress={() => onOpen(id)}
-        style={[s.signTarget, { left: `${x}%`, top: `${y}%`, width: signWidth, minHeight: targetHeight,
-          marginLeft: -signWidth / 2, marginTop: -targetHeight / 2 }]}>
-        <View style={s.plaque}><Text style={s.lettering}>{caption}</Text>
-          {keeper && lighthouseUnread && <View accessible={false} style={s.unreadDot} />}
-        </View>
+        style={[s.pinTarget, { left: `${x}%`, top: `${y}%` }]}>
+        <LocationNumber id={id} index={index} unread={unread} />
       </Pressable>;
     })}
   </FittedArtwork>
   </ScrollView>
   </View>
+  {onOpen && <View style={s.mapKey} testID="neighborhood-map-key">
+    <Text accessibilityRole="header" style={s.keyTitle}>Places to visit</Text>
+    <View style={s.keyList}>
+      {destinations.map(({ id, caption }, index) => {
+        const unread = id === 'Lighthouse' && lighthouseUnread;
+        return <Pressable key={id} testID={`map-place-${id}`} accessibilityRole="button"
+          accessibilityLabel={`Visit ${caption}`}
+          accessibilityHint={unread ? 'New message from Wyatt and Tomas' : undefined}
+          onPress={() => onOpen(id)}
+          style={[s.keyItem, id === 'Spa' && s.spaKey]}>
+          <LocationNumber id={id} index={index} unread={unread} />
+          <Text style={s.keyLabel}>{caption}</Text>
+        </Pressable>;
+      })}
+    </View>
+  </View>}
   {!mapOnly && <View style={s.mapControls}>
     <Text style={s.hint}>{neighborhoodWeatherNames[weatherKind]}{scrollEnd > 1 ? ' · Swipe to explore' : ''}</Text>
     {scrollEnd > 1 && <View style={s.arrows}>
@@ -322,6 +332,14 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     </View>}
   </View>}
   </>;
+}
+
+function LocationNumber({ id, index, unread }) {
+  return <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+    style={[s.pin, id === 'Spa' && s.spaPin]}>
+    <Text allowFontScaling={false} style={[s.pinNumber, id === 'Spa' && s.spaNumber]}>{index + 1}</Text>
+    {unread && <View style={s.unreadDot} />}
+  </View>;
 }
 
 function PanButton({ direction, disabled, onPress }) {
@@ -338,14 +356,22 @@ const s=StyleSheet.create({
   // Align the beam texture's origin (515, 44) with the glass at (92, 57)
   // in the 219 × 240 islet artwork. The painted lantern sits in front of it.
   beam: { position: 'absolute', left: '-193.15%', top: '5.417%', width: '314.16%', height: '50%' },
-  signTarget: { position: 'absolute', justifyContent: 'center', alignItems: 'center' },
-  plaque: { maxWidth: '100%', backgroundColor: '#49321F', borderWidth: 1, borderColor: '#D8B377',
-    borderRadius: 3, paddingHorizontal: 4, paddingVertical: 2, shadowColor: '#211405',
-    shadowOpacity: 0.65, shadowRadius: 1.5, shadowOffset: { width: 0, height: 1 } },
-  lettering: { fontFamily: 'Georgia', color: '#FFF4D4', fontSize: 12, lineHeight: 15,
-    fontWeight: 'bold', textAlign: 'center' },
+  pinTarget: { position: 'absolute', width: 44, minHeight: 44, marginLeft: -22, marginTop: -22,
+    justifyContent: 'center', alignItems: 'center' },
+  pin: { width: 22, height: 22, borderRadius: 11, borderWidth: 1, borderColor: '#FFE4A1',
+    backgroundColor: '#173C50', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  pinNumber: { color: '#FFFFFF', fontSize: 11, lineHeight: 14, fontWeight: '900', textAlign: 'center' },
+  spaPin: { borderColor: '#A52167', backgroundColor: '#FFE0F0' },
+  spaNumber: { color: '#64163E' },
   unreadDot: { position: 'absolute', right: -3, top: -3, width: 9, height: 9, borderRadius: 5,
     borderWidth: 1, borderColor: '#49321F', backgroundColor: '#FFE083' },
+  mapKey: { backgroundColor: '#FFF8EA', paddingHorizontal: 12, paddingVertical: 10 },
+  keyTitle: { color: '#173C50', fontSize: 16, fontWeight: '900', marginBottom: 6 },
+  keyList: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  keyItem: { minHeight: 44, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6,
+    borderRadius: 10, borderWidth: 1, borderColor: '#D5C7AC', backgroundColor: '#FFFCF5', paddingHorizontal: 8, paddingVertical: 5 },
+  spaKey: { borderColor: '#A52167', backgroundColor: '#FFF1F7' },
+  keyLabel: { flexShrink: 1, color: '#173C50', fontSize: 13, fontWeight: '700' },
   mapCenter: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
   scene: { backgroundColor: '#173C50' },
   decor: { position: 'absolute', width: '9%', height: '24%' },

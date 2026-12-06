@@ -111,7 +111,7 @@ test('the neighborhood can pan by swipe or by its left and right controls', asyn
   } finally { if (renderer) await act(() => renderer.unmount()); }
 });
 
-test('building signs stay on the panorama and open the same destinations after rotation', async () => {
+test('numbered map pins and the separate location key work in both orientations', async () => {
   const { Panorama } = harness();
   const visits = [];
   let renderer;
@@ -119,20 +119,38 @@ test('building signs stay on the panorama and open the same destinations after r
   try {
     const viewport = renderer.root.findByProps({ testID: 'neighborhood-panorama-viewport' });
     const frame = renderer.root.findAllByType('View').find(node => node.props.testID === 'neighborhood-panorama-artwork');
+    const key = renderer.root.findByProps({ testID: 'neighborhood-map-key' });
     for (const width of [390, 844, 320]) {
       await act(() => viewport.props.onLayout({ nativeEvent: { layout: { width } } }));
       const sceneWidth = flatten(frame.props.style).width;
-      assert.equal(sceneWidth, Math.max(810, width));
+      assert.equal(sceneWidth, Math.max(740, width));
       assert.equal(renderer.root.findByType('ScrollView').props.scrollEnabled, width < sceneWidth);
-      const signs = frame.findAllByType('Pressable').filter(node => node.props.testID?.startsWith('map-sign-'));
-      assert.equal(signs.length, 11);
-      for (const sign of signs) {
-        assert.ok(sign.findByType('Text').props.children);
-        const style = flatten(sign.props.style);
+      const pins = frame.findAllByType('Pressable').filter(node => node.props.testID?.startsWith('map-pin-'));
+      const links = key.findAllByType('Pressable');
+      assert.equal(pins.length, 11);
+      assert.equal(links.length, pins.length);
+      assert.equal(links[1].props.testID, 'map-place-Spa');
+      assert.equal(links[1].findAllByType('Text')[1].props.children, 'Em’s Pet Spa');
+      const targets = [];
+      for (const [index, pin] of pins.entries()) {
+        const id = pin.props.testID.slice(8);
+        assert.equal(pin.findByType('Text').props.children, index + 1, 'no name covers the artwork');
+        const style = flatten(pin.props.style);
         assert.equal(style.position, 'absolute');
-        assert.ok(style.minHeight >= 44);
-        sign.props.onPress();
-        assert.equal(visits.at(-1), sign.props.testID.slice(9));
+        assert.equal(style.minHeight, 44);
+        assert.equal(style.width, 44);
+        const x = sceneWidth * parseFloat(style.left) / 100;
+        const y = sceneWidth / 3 * parseFloat(style.top) / 100;
+        assert.ok(x >= 22 && y >= 22 && x + 22 <= sceneWidth && y + 22 <= sceneWidth / 3);
+        assert.ok(targets.every(([px, py]) => Math.abs(px - x) >= 44 || Math.abs(py - y) >= 44));
+        targets.push([x, y]);
+        pin.props.onPress();
+        assert.equal(visits.at(-1), id);
+        assert.equal(links[index].props.testID, `map-place-${id}`);
+        assert.equal(links[index].findAllByType('Text')[0].props.children, index + 1);
+        assert.ok(links[index].findAllByType('Text')[1].props.children);
+        links[index].props.onPress();
+        assert.equal(visits.at(-1), id);
       }
     }
   } finally { await act(() => renderer.unmount()); }
