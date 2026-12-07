@@ -1,7 +1,7 @@
 import React,{useContext,useState} from 'react';
 import {Pressable,ScrollView,Share,StyleSheet,View} from 'react-native';
 import {Text,TextInput,PrivacyContext} from './Privacy';
-import {FEE_TYPES,ROUTES,dollars,mask,lastFour,dateKey,validDate,parseCents,detectedFees,summarizeFees,requestText,followupText,reminderDue,matchingCredits} from './fee-refunds.mjs';
+import {FEE_TYPES,ROUTES,dollars,mask,safeShareText,lastFour,dateKey,validDate,parseCents,detectedFees,summarizeFees,requestText,followupText,reminderDue,matchingCredits} from './fee-refunds.mjs';
 import useNeighborhoodClock from './useNeighborhoodClock';
 const statuses=['Submitted','Under review','Partially refunded','Fully refunded','Declined'];
 const empty={bank:'',accountType:'Checking',last4:'',name:'',route:'Secure message',hardship:'',accountId:'',manual:[],selected:[]};
@@ -27,7 +27,7 @@ export default function FeeRefunds({finance,plusAccess,sample,onOpenPlus,onChang
   const row={id:'manual:'+Date.now()+':'+Math.random().toString(36).slice(2),date,type,cents};
   change({manual:[...draft.manual,row],selected:[...draft.selected,row.id]});setAmount('');setNotice('');
  }
- async function share(text){if(!plusAccess||hideAmounts||sample)return;try{await Share.share({message:mask(text)});setNotice('If you sent your request, mark it as sent below.');}catch{setNotice('Could not open sharing. You can select the preview and copy it yourself.');}}
+ async function share(text){if(!plusAccess||hideAmounts||sample)return;try{await Share.share({message:safeShareText(text)});setNotice('If you sent your request, mark it as sent below.');}catch{setNotice('Could not open sharing. You can select the preview and copy it yourself.');}}
  function sent(){
   if(!ready||!confirmed||!plusAccess)return;
   save([...requests,{id:'request:'+Date.now()+':'+Math.random().toString(36).slice(2),bank:mask(draft.bank),accountType:mask(draft.accountType),last4:lastFour(draft.last4),accountId:draft.accountId,count:summary.count,cents:summary.cents,fees:summary.fees.map(({date,type,cents})=>({date,type,cents})),route:draft.route,sentDate:today,status:'Submitted',reminders:true,followed:[],recoveredCents:0}]);
@@ -49,7 +49,7 @@ export default function FeeRefunds({finance,plusAccess,sample,onOpenPlus,onChang
  <Field label="Account type" value={draft.accountType} onChangeText={accountType=>change({accountType})} maxLength={40}/>
  <Field label="Last 4 digits only (optional)" keyboardType="number-pad" value={draft.last4} onChangeText={v=>change({last4:v.replace(/\D/g,'').slice(0,4)})} maxLength={4}/>
  <Field label="Your name (optional)" value={draft.name} onChangeText={name=>change({name})} maxLength={100}/>
- {accounts.length>0&&<><Text style={s.label}>Review detected fees for one account, or add them yourself.</Text>{accounts.map((id,i)=><Choice key={id} label={'Transaction account '+(i+1)} selected={draft.accountId===id} onPress={()=>change({accountId:draft.accountId===id?'':id,selected:draft.manual.map(f=>f.id)})}/>)}</>}
+ {accounts.length>0&&<><Text style={s.label}>Review detected fees for one account, or add them yourself.</Text>{accounts.map((id,i)=><Choice key={id} label={mask(finance.categorization?.accounts?.find(a=>a.id===id)?.name)||'Transaction account '+(i+1)} selected={draft.accountId===id} onPress={()=>change({accountId:draft.accountId===id?'':id,selected:draft.manual.map(f=>f.id)})}/>)}</>}
  {!accounts.length&&<Text style={s.note}>No possible fees in the available transaction records. Add fees from your statements below. Live bank sync is not required.</Text>}
  </View>
  <View style={s.card}><Text style={s.heading}>2. Review your fees</Text><Text style={s.total}>{dollars(summary.cents)}</Text><Text style={s.body}>{summary.count} selected fees{summary.heaviest?' · Heaviest month: '+summary.heaviest.month:''}</Text>
@@ -57,7 +57,7 @@ export default function FeeRefunds({finance,plusAccess,sample,onOpenPlus,onChang
  {candidates.length>0&&<Button secondary label="Select all detected fees for this account" onPress={()=>change({selected:[...new Set([...draft.selected,...candidates.map(f=>f.id)])]})}/>}
  <Text style={s.label}>Add a fee from your statement</Text><Field label="Fee date (YYYY-MM-DD)" value={date} onChangeText={setDate} maxLength={10}/><Field label="Fee amount ($)" keyboardType="decimal-pad" value={amount} onChangeText={setAmount}/>
  {FEE_TYPES.map(t=><Choice key={t} label={t} selected={t===type} onPress={()=>setType(t)}/>)}
- <Button secondary label="Add fee" onPress={add}/><Text style={s.note}>Check for duplicates and previously refunded fees before including them.</Text>
+ <Button secondary label="Add fee" onPress={add}/><Text style={s.note}>Enter fees for this account only. Check for duplicates and previously refunded fees before including them.</Text>
  </View>
  <View style={s.card}><Text style={s.heading}>3. Prepare your request</Text>
  {ROUTES.map(route=><Choice key={route} label={route} selected={route===draft.route} onPress={()=>change({route})}/>)}
@@ -65,7 +65,7 @@ export default function FeeRefunds({finance,plusAccess,sample,onOpenPlus,onChang
  {includeHardship&&<Field label="Your words (only what you want to share)" value={draft.hardship} onChangeText={hardship=>change({hardship})} multiline maxLength={2000}/>}
  <Text style={s.note}>Only the last four account digits belong in your letter. Do not include passwords, full account numbers, or other sensitive identifiers. Hardship context and edited wording are not saved to your tracker.</Text>
  {!hideAmounts&&summary.count>0&&<><Text style={s.label}>Editable preview (select text to copy)</Text><TextInput accessibilityLabel="Editable refund request" value={preview} onChangeText={v=>{setEdited(v);setConfirmed(false);}} multiline style={[s.input,{minHeight:220,textAlignVertical:'top'}]}/><Button secondary label="Restore template" onPress={()=>{setEdited(null);setConfirmed(false);}}/><Button label="Share request myself" disabled={!ready||sample} onPress={()=>share(preview)}/></>}
- <Choice label="I sent this request myself" selected={confirmed} onPress={()=>setConfirmed(!confirmed)}/><Button label="Record as sent" disabled={!ready||!confirmed||hideAmounts} onPress={sent}/>
+ <Choice label={sample?'Simulate sending this request':'I sent this request myself'} selected={confirmed} onPress={()=>setConfirmed(!confirmed)}/><Button label="Record as sent" disabled={!ready||!confirmed||hideAmounts} onPress={sent}/>
  </View>
  <View style={s.card}><Text style={s.heading}>4. Your refund tracker</Text><Text style={s.total}>{dollars(recovered)} recovered</Text><Text style={s.note}>Only credits you confirm count as recovered. Reminders appear here and at the Lighthouse when you open PayPlace.</Text>
  {!requests.length&&<Text style={s.body}>No requests recorded yet.</Text>}

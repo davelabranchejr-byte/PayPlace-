@@ -3,6 +3,7 @@ export const FEE_TYPES = ['Overdraft','NSF','Maintenance','Late payment','ATM','
 export const ROUTES = ['Secure message','Email','Letter','Call script'];
 export const dollars = cents => '$'+(cents/100).toFixed(2);
 export const mask = value => String(value ?? '').replace(/(?:\d[ -]?){5,}\d?/g,'[redacted]').trim();
+export const safeShareText = value => String(value ?? '').replace(/\b\d{4}-\d{2}-\d{2}\b|\$\d+(?:,\d{3})*(?:\.\d{2})?|(?:\d[ -]?){5,}\d?/g,part=>/^\d{4}-\d{2}-\d{2}$/.test(part)||part.startsWith('$')?part:'[redacted]');
 export const lastFour = value => /^\d{4}$/.test(String(value)) ? String(value) : '';
 export function dateKey(value = new Date()) {
   const d = new Date(value);
