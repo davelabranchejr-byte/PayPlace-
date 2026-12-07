@@ -41,6 +41,7 @@ export const plans = [
       ['Extra Paycheck Calendar', 'See projected paydays and plan how to use extra checks. Find the calendar in Budget under Paydays & savings.', 'extraCalendar'],
       ['Money outlook', 'See a month-end forecast, spending by category and how much to set aside per paycheck for your savings goals.', 'outlook'],
       ['Wyatt and Tomas’s Lighthouse', 'Get Bill Shock alerts up to four weeks before a bill falls just before payday.', 'lighthouse'],
+      ['Fee Refund Request', 'Review fees, prepare a courtesy refund request and track follow-ups. No bank contact or money movement by PayPlace.', 'feeRefunds'],
       ['Printable monthly calendar', 'Print your month in portrait or landscape.', 'printCalendar'],
     ],
   },
@@ -64,13 +65,14 @@ export const plans = [
   },
 ];
 
-const plusTools = new Set(['debt', 'printCalendar', 'micropayments', 'extraCalendar', 'outlook']);
+const plusTools = new Set(['debt', 'printCalendar', 'micropayments', 'extraCalendar', 'outlook', 'feeRefunds']);
 export function canOpenPlanTool(tool, plusAccess) {
   return !plusTools.has(tool) || plusAccess;
 }
 
 const toolLabels = {
   lighthouse: 'Visit the Lighthouse',
+  feeRefunds: 'Prepare a fee refund request',
   budget: 'Open Budget',
   bills: 'Open Bills & Banking',
   monthlyCalendar: 'View calendar',

@@ -5,9 +5,11 @@ import FittedArtwork from './FittedArtwork';
 import { billShockSnapshot } from './bill-shock.mjs';
 import { requestBillReminderPermission } from './useBillReminders';
 import useNeighborhoodClock from './useNeighborhoodClock';
+import { reminderDue, dateKey } from './fee-refunds.mjs';
 
-export default function Lighthouse({ finance, sample, status, plusAccess, onOpenPlus, onChange, onBack, onBudget, onBills }) {
+export default function Lighthouse({ finance, sample, status, plusAccess, onOpenPlus, onChange, onBack, onBudget, onBills, onFeeRefunds }) {
   const now = useNeighborhoodClock();
+  const refundDue = plusAccess ? (finance.feeRefundRequests || []).filter(r => reminderDue(r,dateKey(now))).length : 0;
   const snapshot = plusAccess ? billShockSnapshot(finance, now) : null;
   const { width, fontScale } = useWindowDimensions();
   const stacked = width < 400 || fontScale > 1.2;
@@ -36,6 +38,7 @@ export default function Lighthouse({ finance, sample, status, plusAccess, onOpen
       <View style={[s.keeper, stacked && s.stackedKeeper]}><FittedArtwork source={require('../assets/characters/lighthouse-tomas.png')} aspectRatio={1199/1312} accessibilityLabel="Tomas, a grey and black tabby from Newark, beside the lighthouse" />
         <Text style={s.name}>Tomas · Harbor lookout</Text><Text style={s.body}>From the mean streets of Newark, NJ. Watching the horizon beside his brother.</Text></View>
     </View>
+    {plusAccess && <View style={s.card}><Text style={s.heading}>Fee refund follow-ups</Text><Text style={s.body}>{refundDue ? 'A gentle reminder: '+refundDue+' refund request(s) are ready for a follow-up.' : 'Your fee refund tracker is here whenever you need it.'}</Text><Pressable accessibilityRole="button" style={s.button} onPress={onFeeRefunds}><Text style={s.buttonText}>Open Fee Refund Request</Text></Pressable></View>}
     {!plusAccess ? <View style={s.card}><Text style={s.heading}>Bill Shock with Wyatt and Tomas</Text><Text style={s.body}>Get early notice when a bill falls just before payday. Your account includes 30 days of PayPlace Plus.</Text><Pressable accessibilityRole="button" style={s.button} onPress={onOpenPlus}><Text style={s.buttonText}>View PayPlace Plus</Text></Pressable></View> : <View style={s.card}>
       <Text accessibilityRole="header" style={s.heading}>Bill Shock</Text>
       {!!finance.lighthouseInbox?.deliveredAt && <Text style={s.note}>A note from Wyatt and Tomas: check the bills below for anything due just before payday.</Text>}

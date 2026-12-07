@@ -25,6 +25,7 @@ import { lockAsync, OrientationLock } from "expo-screen-orientation";
 import SecuritySettings from "./src/SecuritySettings";
 import useBillReminders from "./src/useBillReminders";
 import Lighthouse from "./src/Lighthouse";
+import FeeRefunds from "./src/FeeRefunds";
 import { deletedItems, deleteEntry, restoreEntry } from "./src/deleted-items.mjs";
 import Alert from "./src/alert";
 import CharacterArtwork from "./src/CharacterArtwork";
@@ -1363,6 +1364,7 @@ function PayPlaceApp() {
     if (!canOpenPlanTool(tool, hasPlusNow())) { openPlusPlans(); return; }
     switch (tool) {
       case "lighthouse": setTab("Lighthouse"); break;
+      case "feeRefunds": usePlusTool(() => setTab("FeeRefunds")); break;
       case "budget": setTab("Budget"); break;
       case "bills": setTab("Bills"); break;
       case "neighborhood": setTab("Neighborhood"); break;
@@ -1980,6 +1982,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
           <BillsScreen
             bills={finance.bills}
             onBankingDemo={openBankingDemo}
+            onFeeRefunds={() => usePlusTool(() => setTab("FeeRefunds"))}
             onBankLinking={sampleFinance ? undefined : showPlaidPlan}
             onDebt={() => openDebt(false)}
             onMonthlyCalendar={() => setMonthlyCalendarMode("print")}
@@ -1996,9 +1999,10 @@ Confidence: ${bill.confidence || "Confirmed"}`,
           />
         )}
 
+        {tab === "FeeRefunds" && <FeeRefunds key={sampleFinance ? "sample-refund" : "personal-refund"} finance={finance} plusAccess={plusAccess} sample={!!sampleFinance} onOpenPlus={openPlusPlans} onBack={() => setTab("Bills")} onChange={next => { if (hasPlusNow()) setFinance(current => ({...current,feeRefundRequests:next})); }} />}
         {tab === "Lighthouse" && <Lighthouse plusAccess={plusAccess} onOpenPlus={openPlusPlans} finance={finance} sample={!!sampleFinance} status={reminderStatus}
           onChange={billShock => { if (hasPlusNow()) setFinance(current => ({...current, billShock})); }}
-          onBack={() => setTab("Neighborhood")} onBudget={() => setTab("Budget")} onBills={() => setTab("Bills")} />}
+          onBack={() => setTab("Neighborhood")} onBudget={() => setTab("Budget")} onBills={() => setTab("Bills")} onFeeRefunds={() => usePlusTool(() => setTab("FeeRefunds"))} />}
         {tab === "Billiam" && <BilliamHome finance={finance} onAdd={addBill} onUpdate={updateBill}
           onTemplates={next => setFinance(current => ({...current,billiamRecurring:next}))}
           onHousehold={next => setFinance(current => ({...current,householdPlan:next}))} />}
@@ -2875,7 +2879,7 @@ function NeighborhoodLinks({ onOpen }) {
   </>;
 }
 
-function BillsScreen({ bills, recovery, addBill, updateBill, toggleBillPaid, reviewBill, deleteBill, onHistory, onSubscriptions, onBilliam, onBankingDemo, onBankLinking, onDebt, onMicropayments, onMonthlyCalendar }) {
+function BillsScreen({ bills, recovery, addBill, updateBill, toggleBillPaid, reviewBill, deleteBill, onHistory, onSubscriptions, onBilliam, onBankingDemo, onBankLinking, onDebt, onMicropayments, onMonthlyCalendar, onFeeRefunds }) {
   const { width: billWidth, fontScale: billFontScale } = useWindowDimensions();
   const stackActions = billWidth / (billFontScale || 1) < 360;
   const [addingBill, setAddingBill] = useState(false);
@@ -3009,6 +3013,7 @@ const importDemoBills = () => {
           {title:'Billiam’s bill tools',onPress:onBilliam},
           {title:'My debt plan',onPress:onDebt},
           {title:'Undo & payment history',onPress:onHistory},
+          {title:'Fee Refund Request',body:'PayPlace Plus',onPress:onFeeRefunds},
         ]} />
         <MicropaymentsButton forBills onPress={onMicropayments} />
       </ExpandableSection>
