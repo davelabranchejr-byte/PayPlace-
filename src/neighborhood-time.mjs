@@ -26,7 +26,7 @@ export function neighborhoodWelcomeTheme(date = new Date()) {
 
 export const neighborhoodWelcomeLocations = {
   spring: 0.54, summer: 0.22, autumn: 0.72, winter: 0.83,
-  halloween: 0.89, 'winter-holidays': 0.83, easter: 0.54,
+  halloween: 0.89, 'winter-holidays': 0.22, easter: 0.54,
   'independence-day': 0.22, thanksgiving: 0.72, 'new-year': 0.54,
 };
 

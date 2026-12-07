@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import CharacterArtwork from './CharacterArtwork';
 import { portraits } from './characters';
 import ExpandableSection from './ExpandableSection';
@@ -52,6 +52,39 @@ function ResidentArt({ id, size }) {
   if (sprites[id]) return <Image source={sprites[id].source} resizeMode="contain" accessible={false} style={style} />;
   return <View style={[s.portraitFrame, style]} accessible={false} importantForAccessibility="no-hide-descendants">
     <CharacterArtwork source={portraits[id]} style={style} resizeMode="contain" />
+  </View>;
+}
+
+const castOrder = ['daddy', 'bobbie', 'westley', 'tate', 'chapo', 'annie', 'billiam', 'em'];
+const lighthouseCast = [
+  { id: 'wyatt', name: 'Wyatt', source: require('../assets/characters/lighthouse-wyatt.png') },
+  { id: 'tomas', name: 'Tomas', source: require('../assets/characters/lighthouse-tomas.png') },
+];
+
+export function NeighborhoodCast({ residents, onMeet, onOpen }) {
+  const cast = castOrder.map(id => residents.find(resident => resident.id === id)).filter(Boolean);
+  return <View style={s.cast} testID="neighborhood-cast">
+    <Text accessibilityRole="header" style={s.castTitle}>Meet the neighbors</Text>
+    <ScrollView horizontal nestedScrollEnabled directionalLockEnabled
+      contentContainerStyle={s.castRow} showsHorizontalScrollIndicator
+      accessibilityLabel="Neighborhood characters">
+      {cast.map(resident => <Pressable key={resident.id} accessibilityRole="button"
+        accessibilityLabel={`Meet ${resident.name}`} testID={`map-cast-${resident.id}`} style={s.castCard}
+        onPress={() => onMeet(resident)}>
+        {portraits[resident.id]
+          ? <View style={s.castPortrait} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <CharacterArtwork source={portraits[resident.id]} style={s.castImage} resizeMode="contain" />
+          </View>
+          : <ResidentArt id={resident.id} size={66} />}
+        <Text style={s.castName}>{resident.name}</Text>
+      </Pressable>)}
+      {lighthouseCast.map(keeper => <Pressable key={keeper.id} accessibilityRole="button"
+        accessibilityLabel={`Visit ${keeper.name} at the lighthouse`} testID={`map-cast-${keeper.id}`} style={s.castCard}
+        onPress={() => onOpen('Lighthouse')}>
+        <Image source={keeper.source} resizeMode="contain" accessible={false} style={s.castImage} />
+        <Text style={s.castName}>{keeper.name}</Text>
+      </Pressable>)}
+    </ScrollView>
   </View>;
 }
 
@@ -253,6 +286,13 @@ export function TownLife({ residents, onOpen, zip, onWeatherZip, weather, weathe
 }
 
 const s = StyleSheet.create({
+  cast: { backgroundColor: '#FFF8EA', borderBottomColor: '#DFD3B6', borderBottomWidth: 1, paddingTop: 9 },
+  castTitle: { color: '#173C50', fontSize: 17, fontWeight: '900', marginLeft: 12, marginBottom: 6 },
+  castRow: { paddingHorizontal: 12, paddingBottom: 10, gap: 7 },
+  castCard: { width: 90, minHeight: 93, alignItems: 'center', padding: 4, borderRadius: 13, borderColor: '#D7C9E4', borderWidth: 1, backgroundColor: '#FBF6FF' },
+  castPortrait: { width: 66, height: 66, alignItems: 'center', justifyContent: 'center', borderRadius: 8, overflow: 'hidden' },
+  castImage: { width: 66, height: 66 },
+  castName: { fontSize: 13, fontWeight: '800', textAlign: 'center', color: '#173C50', marginTop: 3 },
   walker: { position: 'absolute', top: 0, left: 0 },
   walkerShadow: { position: 'absolute', bottom: 0, height: 3, borderRadius: 3, backgroundColor: '#25192D66' },
   visitors: { backgroundColor: '#FFF0BD', borderRadius: 18, padding: 12 },

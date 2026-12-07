@@ -7,7 +7,7 @@ import { Text } from './Privacy';
 import { isNeighborhoodNight, neighborhoodSeasonalCameos, neighborhoodWelcomeTheme, neighborhoodWelcomeLocations } from './neighborhood-time.mjs';
 import useNeighborhoodClock from './useNeighborhoodClock';
 import useNeighborhoodWeather from './useNeighborhoodWeather';
-import { NeighborhoodEffects, NeighborhoodWalkers, TownLife } from './NeighborhoodWorld';
+import { NeighborhoodCast, NeighborhoodEffects, NeighborhoodWalkers, TownLife } from './NeighborhoodWorld';
 import { isNeighborhoodLeafSeason, neighborhoodResidents, neighborhoodWalkers, neighborhoodWeatherNames, seasonalNeighborhoodWeather } from './neighborhood-world.mjs';
 const day=require('../assets/characters/neighborhood-panorama-day.png');
 const night=require('../assets/characters/neighborhood-panorama-night.png');
@@ -318,6 +318,7 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   </FittedArtwork>
   </ScrollView>
   </View>
+  {mapOnly && onMeet && onOpen && <NeighborhoodCast {...{residents, onMeet, onOpen}} />}
   {onOpen && <View style={s.mapKey} testID="neighborhood-map-key">
     <Text accessibilityRole="header" style={s.keyTitle}>Places to visit</Text>
     <View style={s.keyList}>

@@ -35,7 +35,7 @@ function harness(hour=12, motionEnabled=false, date = new Date(2026,9,15,hour), 
       if(dep==='react-native')return ui;
       if(dep==='./Privacy')return {Text:'Text'};
       if(dep==='./useNeighborhoodClock')return {__esModule:true,default:()=>date};
-      if(dep==='./neighborhood-time.mjs')return {neighborhoodWelcomeTheme:()=> 'halloween',isNeighborhoodNight:()=>hour>=18||hour<6,neighborhoodSeasonalCameos:seasonalCameos};
+      if(dep==='./neighborhood-time.mjs')return {neighborhoodWelcomeTheme:()=> 'halloween',isNeighborhoodNight:()=>hour>=18||hour<6,neighborhoodSeasonalCameos:seasonalCameos,neighborhoodWelcomeLocations:require("../src/neighborhood-time.mjs").neighborhoodWelcomeLocations};
       if(dep.endsWith('.png')||dep.endsWith('.jpeg')||dep.endsWith('.jpg'))return dep;
       if(dep.endsWith('.mjs'))return require(path.resolve(path.dirname(file),dep));
       if(dep.startsWith('./'))return load(dep.slice(2)+'.js');
@@ -274,4 +274,60 @@ test('rain uses wet paths and shelters the walking residents, including after we
       assert.equal(find('town-weather-rain').length, 0);
     } finally { if (renderer) await act(() => renderer.unmount()); }
   }
+});
+
+
+test('Daddy and the full cast are visible on Home even late at night with reduced motion', async () => {
+  const { Panorama } = harness(23);
+  const met = [], opened = [];
+  let renderer;
+  await act(() => { renderer = create(React.createElement(Panorama, {
+    mapOnly: true, showTreehouses: true, reduceAnimation: true, onMeet: resident => met.push(resident),
+    onOpen: id => opened.push(id),
+  })); });
+  try {
+    const cast = renderer.root.findByProps({ testID: 'neighborhood-cast' });
+    const cards = cast.findAllByType('Pressable');
+    assert.deepEqual(cards.map(card => card.props.testID), [
+      'map-cast-daddy', 'map-cast-bobbie', 'map-cast-westley', 'map-cast-tate', 'map-cast-chapo',
+      'map-cast-annie', 'map-cast-billiam', 'map-cast-em', 'map-cast-wyatt', 'map-cast-tomas',
+    ]);
+    const daddy = cards[0];
+    const portrait = daddy.findByProps({ accessibilityRole: 'image' });
+    await act(() => portrait.props.onLayout({ nativeEvent: { layout: { width: 66, height: 66 } } }));
+    assert.equal(daddy.findByType('Image').props.source, '../assets/characters/references/family-reference.png');
+    for (const card of cards.slice(0, 8)) {
+      card.props.onPress();
+      assert.match(card.props.accessibilityLabel, /^Meet /);
+      assert.equal(card.props.testID, 'map-cast-' + met.at(-1).id);
+      assert.ok(Array.isArray(met.at(-1).companions));
+    }
+    cards[8].props.onPress();
+    cards[9].props.onPress();
+    assert.deepEqual(opened, ['Lighthouse', 'Lighthouse']);
+    assert.equal(renderer.root.findByProps({testID:'neighborhood-panorama-artwork'}).findAllByProps({testID:'neighborhood-cast'}).length, 0,
+      'the cast is outside the artwork, so it does not cover pins');
+  } finally { await act(() => renderer.unmount()); }
+});
+
+test('the December welcome reveals Annie and Billiam on a narrow phone unless a lighthouse alert takes priority', async () => {
+  const { Panorama } = harness();
+  const calls = [];
+  const props = { mapOnly: true, reduceAnimation: true, openingTheme: 'winter-holidays' };
+  let renderer;
+  const flush = () => act(() => new Promise(resolve => setTimeout(resolve, 5)));
+  try {
+    await act(() => { renderer = create(React.createElement(Panorama, props), {
+      createNodeMock: element => element.type === 'ScrollView' ? { scrollTo: options => calls.push(options.x) } : null,
+    }); });
+    for (const width of [320, 375, 390, 430]) {
+      await act(() => renderer.root.findByProps({testID:'neighborhood-panorama-viewport'}).props.onLayout({nativeEvent:{layout:{width}}}));
+      await flush();
+      const x = calls.at(-1);
+      assert.ok(x <= 740 * .144 && x + width >= 740 * .26);
+    }
+    await act(() => renderer.update(React.createElement(Panorama, {...props, lighthouseUnread:true})));
+    await flush();
+    assert.equal(calls.at(-1), 155);
+  } finally { if (renderer) await act(() => renderer.unmount()); }
 });
