@@ -1,16 +1,17 @@
 import React,{useContext,useState} from 'react';
 import {Pressable,ScrollView,Share,StyleSheet,View} from 'react-native';
 import {Text,TextInput,PrivacyContext} from './Privacy';
-import {FEE_TYPES,ROUTES,dollars,mask,safeShareText,lastFour,dateKey,validDate,parseCents,detectedFees,summarizeFees,requestText,followupText,reminderDue,matchingCredits} from './fee-refunds.mjs';
+import {FEE_TYPES,ROUTES,REQUEST_TEMPLATES,dollars,mask,safeShareText,lastFour,dateKey,validDate,parseCents,detectedFees,summarizeFees,requestText,followupText,reminderDue,matchingCredits} from './fee-refunds.mjs';
 import useNeighborhoodClock from './useNeighborhoodClock';
 const statuses=['Submitted','Under review','Partially refunded','Fully refunded','Declined'];
-const empty={bank:'',accountType:'Checking',last4:'',name:'',route:'Secure message',hardship:'',accountId:'',manual:[],selected:[]};
+const empty={bank:'',accountType:'Checking',last4:'',name:'',route:'Secure message',template:'general',hardship:'',accountId:'',manual:[],selected:[]};
 function Button({label,onPress,disabled=false,secondary=false}) {return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[s.button,secondary&&s.secondary,disabled&&{opacity:.45}]}><Text style={[s.buttonText,secondary&&{color:'#173C50'}]}>{label}</Text></Pressable>;}
 function Field({label,value,onChangeText,...props}){return <View style={{gap:4}}><Text style={s.label}>{label}</Text><TextInput accessibilityLabel={label} style={s.input} value={value} onChangeText={onChangeText} {...props}/></View>;}
-function Choice({label,selected,onPress}){return <Pressable accessibilityRole="checkbox" accessibilityState={{checked:selected}} onPress={onPress} style={[s.choice,selected&&{borderColor:'#08796E',backgroundColor:'#DDF4EF'}]}><Text style={s.body}>{selected?'✓  ':'○  '}{label}</Text></Pressable>;}
+function Choice({label,selected,onPress,radio=false,disabled=false}){return <Pressable accessibilityLabel={label} accessibilityRole={radio?"radio":"checkbox"} accessibilityState={{checked:selected,disabled}} disabled={disabled} onPress={onPress} style={[s.choice,selected&&{borderColor:'#08796E',backgroundColor:'#DDF4EF'}]}><Text style={s.body}>{selected?'✓  ':'○  '}{label}</Text></Pressable>;}
 export default function FeeRefunds({finance,plusAccess,sample,onOpenPlus,onChange,onBack}) {
  const now=useNeighborhoodClock(),today=dateKey(now),{hideAmounts}=useContext(PrivacyContext);
  const [draft,setDraft]=useState(empty),[date,setDate]=useState(today),[type,setType]=useState('Overdraft'),[amount,setAmount]=useState(''),[notice,setNotice]=useState(''),[includeHardship,setHardship]=useState(false),[edited,setEdited]=useState(null),[confirmed,setConfirmed]=useState(false),[credits,setCredits]=useState({});
+ const [templateOpen,setTemplateOpen]=useState(false);
  const requests=Array.isArray(finance.feeRefundRequests)?finance.feeRefundRequests:[];
  const all=detectedFees(finance,sample), accounts=[...new Set(all.map(f=>f.accountId))].filter(Boolean);
  const candidates=draft.accountId?all.filter(f=>f.accountId===draft.accountId):[];
@@ -31,7 +32,7 @@ export default function FeeRefunds({finance,plusAccess,sample,onOpenPlus,onChang
  function sent(){
   if(!ready||!confirmed||!plusAccess)return;
   save([...requests,{id:'request:'+Date.now()+':'+Math.random().toString(36).slice(2),bank:mask(draft.bank),accountType:mask(draft.accountType),last4:lastFour(draft.last4),accountId:draft.accountId,count:summary.count,cents:summary.cents,fees:summary.fees.map(({date,type,cents})=>({date,type,cents})),route:draft.route,sentDate:today,status:'Submitted',reminders:true,followed:[],recoveredCents:0}]);
-  setDraft(empty);setEdited(null);setHardship(false);setConfirmed(false);setNotice('Request recorded. Wyatt and Tomas will show follow-ups here after 14 and 30 days.');
+  setDraft(empty);setTemplateOpen(false);setEdited(null);setHardship(false);setConfirmed(false);setNotice('Request recorded. Wyatt and Tomas will show follow-ups here after 14 and 30 days.');
  }
  function recordRefund(req,status){
   const cents=status==='Fully refunded'?req.cents:parseCents(credits[req.id]||'');
@@ -60,7 +61,12 @@ export default function FeeRefunds({finance,plusAccess,sample,onOpenPlus,onChang
  <Button secondary label="Add fee" onPress={add}/><Text style={s.note}>Enter fees for this account only. Check for duplicates and previously refunded fees before including them.</Text>
  </View>
  <View style={s.card}><Text style={s.heading}>3. Prepare your request</Text>
- {ROUTES.map(route=><Choice key={route} label={route} selected={route===draft.route} onPress={()=>change({route})}/>)}
+ <Text style={s.label}>Pick a template for your situation</Text>
+ <Pressable accessibilityRole="button" accessibilityLabel="Choose fee request template" accessibilityState={{expanded:templateOpen,disabled:edited!==null}} disabled={edited!==null} onPress={()=>setTemplateOpen(open=>!open)} style={s.choice}><Text style={s.body}>{REQUEST_TEMPLATES.find(t=>t.id===draft.template)?.label || 'General refund'} {templateOpen?'▴':'▾'}</Text></Pressable>
+ {edited!==null&&<Text style={s.note}>Restore the template below before switching. Copy any edits you want to keep first.</Text>}
+ {templateOpen&&edited===null&&<View accessibilityRole="radiogroup" accessibilityLabel="Fee request templates" style={{gap:6}}>{REQUEST_TEMPLATES.map(t=><Choice key={t.id} radio label={t.label} selected={draft.template===t.id} onPress={()=>{change({template:t.id});setTemplateOpen(false);}}/>)}</View>}
+ <Text style={s.label}>How will you send it?</Text>
+ <View accessibilityRole="radiogroup" accessibilityLabel="Delivery options" style={{gap:6}}>{ROUTES.map(route=><Choice key={route} radio label={route} selected={route===draft.route} disabled={edited!==null} onPress={()=>change({route})}/>)}</View>
  <Choice label="Include optional hardship context" selected={includeHardship} onPress={()=>{setHardship(!includeHardship);setEdited(null);setConfirmed(false);}}/>
  {includeHardship&&<Field label="Your words (only what you want to share)" value={draft.hardship} onChangeText={hardship=>change({hardship})} multiline maxLength={2000}/>}
  <Text style={s.note}>Only the last four account digits belong in your letter. Do not include passwords, full account numbers, or other sensitive identifiers. Hardship context and edited wording are not saved to your tracker.</Text>

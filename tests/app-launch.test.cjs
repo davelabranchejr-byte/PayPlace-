@@ -1708,3 +1708,37 @@ test('open Plus access expires at the account deadline and paid access continues
     } finally { if (renderer) await act(() => renderer.unmount()); }
   }
 });
+
+test('fee templates work from Bills, keep the selected fees, and do not replace edited drafts', async () => {
+  const harness=appHarness({balance:100,bills:[],debts:[]});
+  let renderer,pending;
+  const button=label=>renderer.root.findAll(n=>['Pressable','TouchableOpacity'].includes(n.type)).find(n=>n.props.accessibilityLabel===label || textContent(n.props.children)===label);
+  const press=async label=>{assert.ok(button(label),label);await act(()=>button(label).props.onPress());};
+  const input=label=>renderer.root.find(n=>n.type==='TextInput'&&n.props.accessibilityLabel===label);
+  const enter=async (label,value)=>await act(()=>input(label).props.onChangeText(value));
+  try {
+    await act(async()=>{renderer=create(React.createElement(harness.App));});
+    await act(()=>{pending=button('Unlock PayPlace').props.onPress();});
+    await act(async()=>{harness.completeAuthentication({success:true});await pending;});
+    await press('Open neighborhood menu');
+    await press('Open Bills & Banking');
+    await press('Bill tools, debt & payments');
+    await press('Open Fee Refund Request');
+    await enter('Bank or credit union','Example Bank');
+    await enter('Fee amount ($)','25');
+    await press('Add fee');
+    await press('Choose fee request template');
+    assert.equal(button('General refund').props.accessibilityState.checked,true);
+    await press('Unexpected or possible duplicate fee');
+    assert.match(input('Editable refund request').props.value,/duplicated or applied in error/);
+    await press('Call script');
+    assert.match(input('Editable refund request').props.value,/reference number/);
+    assert.match(input('Editable refund request').props.value,/Overdraft \| \$25\.00/);
+    await enter('Editable refund request','My edited wording');
+    assert.equal(button('Choose fee request template').props.disabled,true);
+    assert.equal(button('Email').props.disabled,true);
+    await press('Restore template');
+    assert.match(input('Editable refund request').props.value,/duplicated or applied in error/);
+    assert.ok(!(harness.finance().feeRefundRequests||[]).length);
+  } finally {if(renderer)await act(()=>renderer.unmount());}
+});

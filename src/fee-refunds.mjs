@@ -1,6 +1,22 @@
 // All currency calculations use integer cents. No network or money movement.
 export const FEE_TYPES = ['Overdraft','NSF','Maintenance','Late payment','ATM','Other bank fee'];
 export const ROUTES = ['Secure message','Email','Letter','Call script'];
+export const REQUEST_TEMPLATES = [
+  {id:'general', label:'General refund', title:'Fee refund request',
+    request:'I’m asking for a courtesy refund of the selected fees.'},
+  {id:'overdraft', label:'Overdraft or returned payment', title:'Overdraft or returned-payment fee review',
+    request:'Could you review the overdraft or returned-payment fees listed below and consider reversing them? I’d also appreciate information about alerts or settings that could help me avoid these fees in the future.'},
+  {id:'late', label:'Late-payment fee', title:'Late-payment fee waiver request',
+    request:'Could you consider a courtesy waiver of the listed late-payment fees? Please let me know whether a different due date or a payment reminder is available.'},
+  {id:'service', label:'Monthly account fee', title:'Monthly account fee review',
+    request:'Could you consider reversing the listed monthly account fees and explain how to avoid them going forward? If there’s a no-fee option, I’d like to know how it compares before making any changes.'},
+  {id:'atm', label:'ATM fee', title:'ATM fee reimbursement request',
+    request:'Could you review the ATM fees listed below and let me know if any qualify for reimbursement? I’d also appreciate help finding in-network options.'},
+  {id:'unexpected', label:'Unexpected or possible duplicate fee', title:'Request to review an unexpected fee',
+    request:'Could you explain why each listed fee was charged and check whether any was duplicated or applied in error? If your review finds an error, please correct the charge and confirm what changed.'},
+  {id:'hardship', label:'Financial hardship', title:'Request for fee relief',
+    request:'I’m asking for a fee review because the charges are making it harder to catch up. If a full reversal isn’t possible, could you consider partial relief or tell me what support options are available?'},
+];
 export const dollars = cents => '$'+(cents/100).toFixed(2);
 export const mask = value => String(value ?? '').replace(/(?:\d[ -]?){5,}\d?/g,'[redacted]').trim();
 export const safeShareText = value => String(value ?? '').replace(/\b\d{4}-\d{2}-\d{2}\b|\$\d+(?:,\d{3})*(?:\.\d{2})?|(?:\d[ -]?){5,}\d?/g,part=>/^\d{4}-\d{2}-\d{2}$/.test(part)||part.startsWith('$')?part:'[redacted]');
@@ -52,20 +68,27 @@ export function summarizeFees(rows=[]) {
   const heaviest=[...months].sort((a,b)=>b.cents-a.cents||b.count-a.count||a.month.localeCompare(b.month))[0];
   return {fees,months,heaviest,count:fees.length,cents:fees.reduce((n,f)=>n+f.cents,0),start:fees[0]?.date||'',end:fees[fees.length-1]?.date||''};
 }
-export function requestText({bank,accountType,last4,name,route,hardship,fees}) {
+export function requestText({bank,accountType,last4,name,route,hardship,fees,template}) {
   const x=summarizeFees(fees);
   if(!x.count) return '';
+  const scenario=REQUEST_TEMPLATES.find(t=>t.id===template)||REQUEST_TEMPLATES[0];
   const account=mask(accountType)||'account', suffix=lastFour(last4)?' ending in '+lastFour(last4):'';
-  const types=[...new Set(x.fees.map(f=>mask(f.type)))].join(', ');
   const equal=x.fees.every(f=>f.cents===x.fees[0].cents);
-  const itemized=x.months.map(m=>m.month+' — '+m.count+' fees, '+dollars(m.cents)+'\n'+m.fees.map(f=>f.date+' | '+mask(f.type)+' | '+dollars(f.cents)).join('\n')).join('\n\n');
-  const subject='Request for refund of '+types+' fees — '+account+suffix;
-  const intro='Between '+x.start+' and '+x.end+', my '+account+suffix+' was charged '+x.count+' fees'+(equal?' of '+dollars(x.fees[0].cents)+' each':'')+', totaling '+dollars(x.cents)+'.';
-  const pattern='The pattern is what concerns me. '+x.heaviest.month+' alone had '+x.heaviest.count+' fees totaling '+dollars(x.heaviest.cents)+'. These charges added up, and each fee made the next shortfall harder to absorb.';
+  const count=x.count===1?'1 fee':x.count+' fees';
+  const itemized=x.months.map(m=>m.month+' — '+m.count+(m.count===1?' fee, ':' fees, ')+dollars(m.cents)+'\n'+m.fees.map(f=>f.date+' | '+mask(f.type)+' | '+dollars(f.cents)).join('\n')).join('\n\n');
+  const subject=scenario.title+' — '+account+suffix;
+  const period=x.start===x.end?'On '+x.start:'Between '+x.start+' and '+x.end;
+  const intro=period+', my '+account+suffix+' was charged '+count+(equal&&x.count>1?' of '+dollars(x.fees[0].cents)+' each':'')+', totaling '+dollars(x.cents)+'.';
+  const pattern=scenario.id==='general'&&x.months.length>1?'The largest monthly total was '+dollars(x.heaviest.cents)+' in '+x.heaviest.month+'.':'';
   const context=mask(hardship);
-  const ask='I’m asking you to refund the full '+dollars(x.cents)+' as a courtesy and confirm the outcome in writing. I would appreciate your consideration.';
-  return route==='Call script' ? ['Hello, I’m calling to ask about a fee refund.',intro,pattern,context,ask,'May I have a reference number and an estimated review date?','Thank you.','Itemized fees (for reference)',itemized].filter(Boolean).join('\n\n')
-    : ['Subject: '+subject,'Hello '+(mask(bank)||'bank or credit union')+' team,','I’m writing to request a refund of fees. '+intro,pattern,context,ask,'The itemized list is below. Please let me know if you need anything further to review this request.','Thank you for your time and consideration.\n'+(mask(name)||'[Your name]'),'Itemized fees ('+x.count+' fees = '+dollars(x.cents)+')',itemized].filter(Boolean).join('\n\n');
+  const greeting='Hello '+(mask(bank)||'bank or credit union')+' team,';
+  const signature=mask(name)||'[Your name]';
+  const list=['Itemized fees ('+count+' = '+dollars(x.cents)+')',itemized];
+  const main=[intro,pattern,scenario.request,context];
+  if(route==='Call script') return ['Hello, I’m calling to ask you to review fees on my account.',...main,'May I have a reference number and an estimated review date?','Thank you.',...list].filter(Boolean).join('\n\n');
+  if(route==='Secure message') return [greeting,...main,'Could you reply here with the result? Thank you.\n'+signature,...list].filter(Boolean).join('\n\n');
+  if(route==='Letter') return [greeting,'Re: '+subject,...main,'Please confirm the outcome in writing.','Thank you for your consideration,\n'+signature,...list].filter(Boolean).join('\n\n');
+  return ['Subject: '+subject,greeting,...main,'Please reply with the outcome and let me know if you need anything else.','Thank you,\n'+signature,...list].filter(Boolean).join('\n\n');
 }
 export function followupText(req) {
   return 'Hello, I’m following up on my refund request sent on '+req.sentDate+' regarding '+req.count+' fees totaling '+dollars(req.cents)+' on my '+(mask(req.accountType)||'account')+(lastFour(req.last4)?' ending in '+req.last4:'')+'. I’d appreciate an update on the review and any remaining refund. Thank you.';
