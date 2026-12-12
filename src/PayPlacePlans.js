@@ -8,7 +8,7 @@ export const plans = [
     id: 'basic',
     name: 'Basic',
     availability: 'Free',
-    onboardingSummary: 'Manual budgeting, bills and savings',
+    onboardingSummary: 'Plan bills and paydays, see your Safe to Spend estimate, and set savings goals.',
     color: '#08796E',
     fill: '#65EBEF',
     heading: 'Start with Daddy',
@@ -28,7 +28,8 @@ export const plans = [
     id: 'plus',
     name: 'Plus',
     availability: '30 days included with your account',
-    onboardingSummary: 'Debt payoff tools, micropayments and printable calendar',
+    onboardingAvailability: '30 days included with an account, then $4.99/month in the U.S. only if you subscribe.',
+    onboardingSummary: 'Get earlier bill warnings with Lighthouse, compare debt payoff methods, and draft fee refund requests.',
     color: '#8C5900',
     fill: '#FFE455',
     heading: 'Build momentum with Taters',
@@ -49,7 +50,8 @@ export const plans = [
     id: 'premium',
     name: 'Premium',
     availability: 'In development',
-    onboardingSummary: 'Bank sync and subscription tracking planned',
+    onboardingAvailability: 'Coming later. Not available to purchase.',
+    onboardingSummary: 'Preview plans for bank sync and automatic subscription tracking.',
     color: '#6925A0',
     fill: '#DCABFF',
     heading: 'Queen Bobbie’s connected plan',
@@ -105,7 +107,7 @@ export default function PayPlacePlans({ detail, onBack, selectedId, onSelectPlan
 
   if (!detail) return (
     <ScrollView contentContainerStyle={styles.picker}>
-      <Text accessibilityRole="header" style={styles.title}>PayPlace plans</Text>
+      <Text accessibilityRole="header" style={styles.title}>PayPlace subscription plans</Text>
       <View style={[styles.tabs, wrapTabs && styles.wrapTabs]}>
         {plans.map(plan => (
           <TouchableOpacity key={plan.id} testID={`plan-${plan.id}`} accessibilityRole="button" accessibilityLabel={plan.name}

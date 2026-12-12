@@ -21,7 +21,11 @@ test.before(async () => {
       'SafeAreaView', 'KeyboardAvoidingView', 'PayPlaceBrand', 'CharacterArtwork', 'ActionArtwork',
       'ConstructionNotice', 'EmailVerification', 'PrivacyLinks', 'Ionicons', 'AcornSquare'].map(name => [name, name])),
     artworkRatio: () => 1, styles: {}, palette: {}, portraits: { westley: 'Westley portrait', bobbie: 'Bobbie portrait', chapo: 'Chapo portrait', tate: 'Tate portrait', daddy: 'Daddy portrait' }, greatAnnieHero: {}, require: file => file, imageSource: value => value,
-    payPlacePlans: [{ id: 'plus', name: 'Plus', price: '$4.99', onboardingSummary: 'Debt payoff and micropayments', artwork: 'Tate' }],
+    payPlacePlans: [
+      { id: 'basic', name: 'Basic', availability: 'Free', heading: 'Start with Daddy', onboardingSummary: 'Plan bills and paydays', artwork: 'Daddy' },
+      { id: 'plus', name: 'Plus', onboardingAvailability: '30 days included, then $4.99/month only if you subscribe', heading: 'Build momentum with Taters', onboardingSummary: 'Debt payoff and micropayments', artwork: 'Tate' },
+      { id: 'premium', name: 'Premium', onboardingAvailability: 'Coming later. Not available to purchase.', heading: 'Queen Bobbie’s connected plan', onboardingSummary: 'Bank sync preview', artwork: 'Bobbie' },
+    ],
     Platform: { OS: 'ios' }, Alert: { alert: () => {} }, ...progress, ...contact, module: { exports: {} } };
   vm.runInNewContext(code + '\nmodule.exports = { OnboardingFlow, ONBOARDING_STEPS };', sandbox);
   flow = sandbox.module.exports;
@@ -122,4 +126,34 @@ test('completed verified neighbors enter on relaunch; unverified flags and resto
   assert.equal(progress.onboardingPosition({ completed: true }, 7).stage, 'email');
   assert.equal(progress.onboardingPosition({ onboardingProgress: { version: 1, stage: 'questions', stepIndex: 99 } }, 7).stepIndex, 6);
   assert.equal(progress.onboardingPosition({ onboardingProgress: { version: 1, stage: 'unknown', stepIndex: -5 } }, 7).stage, 'annie');
+});
+
+test('illustrated onboarding plan choice is optional and saves preference without subscribing', async () => {
+  let saved, completed, renderer;
+  const initialAnswers = { onboardingProgress: { version: 1, stage: 'questions',
+    stepIndex: flow.ONBOARDING_STEPS.length - 1 } };
+  await act(() => { renderer = create(React.createElement(flow.OnboardingFlow, {
+    initialAnswers, onProgress: profile => { saved = profile; },
+    onComplete: async (profile, options) => { completed = { profile, options }; },
+  })); });
+  const button = text => renderer.root.findAllByType('TouchableOpacity').find(node =>
+    node.findAllByType('Text').some(child => child.props.children === text));
+  try {
+    assert.deepEqual(renderer.root.findAllByType('CharacterArtwork').map(n => n.props.source), ['Daddy', 'Tate', 'Bobbie']);
+    assert.match(button('Basic').props.accessibilityLabel, /Free.*Plan bills and paydays/);
+    assert.match(button('Plus').props.accessibilityLabel, /\$4\.99.*Debt payoff/);
+    assert.match(button('Premium').props.accessibilityLabel, /Not available to purchase/);
+    assert.equal(button('Meet Annie').props.disabled, false);
+    await act(() => button('Plus').props.onPress());
+    assert.equal(button('Plus').props.accessibilityState.selected, true);
+    assert.equal(saved.planPreference, 'plus');
+    assert.equal(completed, undefined);
+    await act(() => button('Decide later').props.onPress());
+    assert.equal(saved.planPreference, 'later');
+    await act(() => button('Basic').props.onPress());
+    await act(() => button('Meet Annie').props.onPress());
+    await act(() => button('Continue without email').props.onPress());
+    assert.equal(completed.profile.planPreference, 'basic');
+    assert.equal(completed.options.localOnly, true);
+  } finally { await act(() => renderer.unmount()); }
 });

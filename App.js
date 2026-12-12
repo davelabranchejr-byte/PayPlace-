@@ -2240,12 +2240,20 @@ const ONBOARDING_STEPS = [
   },
   {
     key: "planPreference",
-    question: "Which PayPlace plan interests you?",
-    helper: "PayPlace is free. Your choice determines which tab you see first when you open Plans.",
+    question: "Which PayPlace plan would you like to start with?",
+    helper: "Basic is always free. This saves your preference; it doesn’t start a subscription or charge you.",
     type: "choice",
     optional: true,
     options: [
-      ...payPlacePlans.map(plan => ({ id: plan.id, title: plan.name, detail: plan.onboardingSummary })),
+      ...payPlacePlans.map(plan => ({
+        id: plan.id,
+        title: plan.name,
+        caption: plan.heading,
+        status: plan.onboardingAvailability || plan.availability,
+        detail: plan.onboardingSummary,
+        artwork: plan.artwork,
+        artworkFill: plan.fill,
+      })),
       { id: "later", title: "Decide later" },
     ],
     accent: palette.purple,
@@ -2408,21 +2416,26 @@ function OnboardingFlow({ initialAnswers, onProgress, onComplete, onExit, onSamp
             {step.type === "choice" ? (
               <View style={styles.onboardingChoices}>
                 {step.options.map((option) => {
-                  const { id, title, detail } = typeof option === "string" ? { id: option, title: option } : option;
+                  const { id, title, detail, artwork, artworkFill, caption, status } = typeof option === "string" ? { id: option, title: option } : option;
                   const selected = value === id;
                   return (
                     <TouchableOpacity
                       key={id}
+                      testID={step.key === "planPreference" ? `onboarding-plan-${id}` : undefined}
                       onPress={() => choose(id)}
                       accessibilityRole="button"
-                      accessibilityLabel={detail ? `${title}. ${detail}` : title}
+                      accessibilityLabel={[title, status, detail].filter(Boolean).join(". ")}
                       accessibilityState={{ selected }}
-                      style={[styles.onboardingChoice, selected && { borderColor: step.accent, backgroundColor: `${step.accent}16` }]}
+                      style={[styles.onboardingChoice, artwork && styles.onboardingPlanChoice, selected && { borderColor: step.accent, backgroundColor: `${step.accent}16` }]}
                     >
+                      {artwork && <CharacterArtwork accessible={false} source={imageSource(artwork)} resizeMode="contain"
+                        style={[styles.onboardingPlanArt, { backgroundColor: artworkFill }]} />}
                       <Ionicons name={selected ? "checkmark-circle" : "ellipse-outline"} size={22} color={selected ? step.accent : palette.muted} />
                       <View style={styles.flexOne}>
                         <Text style={[styles.onboardingChoiceText, selected && { color: palette.ink }]}>{title}</Text>
-                        {detail && <Text style={styles.onboardingHelper}>{detail}</Text>}
+                        {caption && <Text style={styles.onboardingPlanCaption}>{caption}</Text>}
+                        {status && <Text style={styles.onboardingPlanStatus}>{status}</Text>}
+                        {detail && <Text style={artwork ? styles.onboardingPlanDetail : styles.onboardingHelper}>{detail}</Text>}
                       </View>
                     </TouchableOpacity>
                   );
@@ -2489,8 +2502,8 @@ function Header({ onSecurity, onHelp, onPlans, tab }) {
         {onHelp && <IllustratedButton artwork={helpArtwork} label="Help"
           accessibilityLabel={`How ${neighborhoodLabel(tab)} works`} onPress={onHelp}
           style={[styles.headerHelp, {width: actionWidth}]} labelStyle={styles.compactArtLabel} />}
-        {onPlans && <IllustratedButton artwork={require("./assets/characters/header-art-plans.jpg")} label="Plans"
-          testID="open-plans" accessibilityLabel="Open PayPlace plans" onPress={onPlans}
+        {onPlans && <IllustratedButton artwork={require("./assets/characters/header-art-plans.jpg")} label="PayPlace subscription plans"
+          testID="open-plans" accessibilityLabel="Open PayPlace subscription plans" onPress={onPlans}
           style={[styles.headerPlans, {width: actionWidth}]} labelStyle={styles.compactArtLabel} />}
         {onSecurity && <IllustratedButton artwork={require("./assets/characters/header-art-security.jpg")} label="Security"
           accessibilityLabel="Open security and backup settings" onPress={onSecurity}
@@ -2853,7 +2866,7 @@ function NeighborhoodMapScreen({ lighthouseUnread, reduceAnimation, paused, onOp
         <NeighborhoodMenu current="Home" switchTab={next => choose(() => { if (next !== "Home") onOpen(next); })}
           actions={[
             { label: "Help", accessibilityLabel: "How Home works", onPress: () => choose(onHelp), artwork: require("./assets/characters/map-menu-help.jpg"), color: palette.purple },
-            { label: "Plans", accessibilityLabel: "Open PayPlace plans", onPress: () => choose(() => onOpen("Plans")), artwork: require("./assets/characters/map-menu-plans.jpg"), color: palette.gold },
+            { label: "PayPlace subscription plans", accessibilityLabel: "Open PayPlace subscription plans", onPress: () => choose(() => onOpen("Plans")), artwork: require("./assets/characters/map-menu-plans.jpg"), color: palette.gold },
             { label: "Security & backup", accessibilityLabel: "Open Security & backup", onPress: () => choose(onSecurity), artwork: require("./assets/characters/map-menu-security.jpg"), color: palette.teal },
             { label: "Bobbie’s Cabaret Show", accessibilityLabel: "Open Bobbie’s Cabaret Show", onPress: () => choose(() => onOpen("Cabaret")), artwork: require("./assets/characters/map-menu-cabaret.jpg"), color: palette.coral },
           ]} />
@@ -6032,6 +6045,11 @@ const styles = StyleSheet.create({
   onboardingHelper: { fontSize: 15, lineHeight: 22, color: palette.muted, marginTop: 8, marginBottom: 16 },
   onboardingChoices: { gap: 10 },
   onboardingChoice: { minHeight: 54, paddingVertical: 12, borderWidth: 2, borderColor: palette.border, borderRadius: 16, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "white" },
+  onboardingPlanChoice: { alignItems: "flex-start", paddingHorizontal: 10, gap: 8 },
+  onboardingPlanArt: { width: 54, height: 54, borderRadius: 12, flexShrink: 0 },
+  onboardingPlanCaption: { fontSize: 14, lineHeight: 19, color: palette.ink, marginTop: 3 },
+  onboardingPlanStatus: { fontSize: 14, lineHeight: 19, fontWeight: "800", color: palette.ink, marginTop: 3 },
+  onboardingPlanDetail: { fontSize: 14, lineHeight: 19, color: palette.muted, marginTop: 4 },
   onboardingChoiceText: { flex: 1, color: palette.muted, fontSize: 15, fontWeight: "800" },
   onboardingInput: { minHeight: 56, borderWidth: 2, borderRadius: 16, paddingHorizontal: 16, fontSize: 17, color: palette.ink, backgroundColor: "#FBFDFF" },
   onboardingInputMultiline: { minHeight: 130, paddingTop: 14, textAlignVertical: "top" },

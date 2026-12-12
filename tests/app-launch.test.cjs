@@ -208,7 +208,7 @@ test('onboarding saves the chosen plan and payoff method with the verified profi
   });
   let renderer, pending;
   const button = label => renderer.root.findAllByType('TouchableOpacity').find(node =>
-    node.props.accessibilityLabel === label || textContent(node.props.children) === label);
+    node.props.testID === label || node.props.accessibilityLabel === label || textContent(node.props.children) === label);
   const press = async label => { assert.ok(button(label), label); await act(async () => button(label).props.onPress()); };
   try {
     await act(async () => { renderer = create(React.createElement(harness.App)); });
@@ -216,7 +216,7 @@ test('onboarding saves the chosen plan and payoff method with the verified profi
     await act(async () => { harness.completeAuthentication({ success: true }); await pending; });
     await press('Mixed. Pay off one small balance, then focus on the highest interest rate.');
     await press('Next');
-    await press('Plus. Debt payoff tools, micropayments and printable calendar');
+    await press('onboarding-plan-plus');
     await press('Meet Annie');
     const enter = renderer.root.findAllByType('TouchableOpacity').find(node => textContent(node.props.children).includes('Enter the neighborhood'));
     await act(async () => enter.props.onPress());
@@ -224,7 +224,7 @@ test('onboarding saves the chosen plan and payoff method with the verified profi
     assert.equal(harness.finance().mixedQuickWinId, 'small');
     assert.equal(JSON.parse(harness.records.get(vault.PROFILE_KEY)).planPreference, 'plus');
     await press('Open neighborhood menu');
-    await press('Open PayPlace plans');
+    await press('Open PayPlace subscription plans');
     assert.equal(button('Plus').props.accessibilityState.selected, true);
   } finally { if (renderer) await act(() => renderer.unmount()); }
 });
@@ -797,7 +797,7 @@ test('the plan picker opens dedicated artwork-free details and Plus tools during
     assert.equal(button('Close neighborhood menu').findAllByType('Image').length, 0);
     const artworkFiles = {
       'Open Home': 'home', 'Open My Finances': 'finances', 'Open Budget': 'budget',
-      'How Home works': 'help', 'Open PayPlace plans': 'plans', 'Open Security & backup': 'security',
+      'How Home works': 'help', 'Open PayPlace subscription plans': 'plans', 'Open Security & backup': 'security',
     };
     for (const [label, file] of Object.entries(artworkFiles)) {
       const art = button(label).find(node => node.type?.name === 'FittedArtwork');
@@ -816,7 +816,7 @@ test('the plan picker opens dedicated artwork-free details and Plus tools during
     await press('Back to Neighborhood');
     assert.equal(button('Open Chapo’s Kitchen'), undefined, 'returning opens the map');
     await press('Open neighborhood menu');
-    await press('Open PayPlace plans');
+    await press('Open PayPlace subscription plans');
     for (const [label, scene] of [
       ['Open Home', 'home'], ['Open My Finances', 'finances'], ['Open Budget', 'budget'], ['Open Bills & Banking', 'bills'],
     ]) {
@@ -884,7 +884,7 @@ test('the plan picker opens dedicated artwork-free details and Plus tools during
     assert.ok(button('Snowball: Quick wins first'), 'the payoff shortcut opens the strategies immediately');
     assert.equal(button('Open Bills & Banking').props.accessibilityState.selected, true);
 
-    await press('Open PayPlace plans');
+    await press('Open PayPlace subscription plans');
     assert.equal(button('Plus').props.accessibilityState.selected, true, 'the previous plan tab is remembered');
     await press('Premium');
     assert.ok(renderer.root.findByProps({testID:'plan-detail-premium'}));
