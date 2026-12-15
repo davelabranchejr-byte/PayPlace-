@@ -1,8 +1,9 @@
 import { seal, open } from './security-crypto.mjs';
+import { TRIAL_REMINDER_KEY } from './plus-trial-reminder.mjs';
 export const FINANCE_KEY = '@payplace_finance_v5_manual_mode';
 export const PROFILE_KEY = '@payplace_onboarding_v3_annie_first';
 export const VAULT_KEY = '@payplace_encrypted_vault_v1';
-const keys = [FINANCE_KEY, PROFILE_KEY];
+const keys = [FINANCE_KEY, PROFILE_KEY, TRIAL_REMINDER_KEY];
 
 // One ciphertext holds both records, so restores are atomic. Serialize every read/write.
 export function createVaultStorage({ storage, readKey, writeKey, randomBytes }) {

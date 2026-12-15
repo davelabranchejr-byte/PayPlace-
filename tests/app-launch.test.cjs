@@ -81,6 +81,9 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
         });
         return player;
       } };
+      if (name === 'expo-image-picker') return { launchImageLibraryAsync: scanner.pickPetImage || (async () => ({canceled:true})) };
+      if (name === 'expo-image-manipulator') return { SaveFormat:{JPEG:'jpeg'}, manipulateAsync: scanner.preparePetImage || (async () => ({})) };
+      if (name === 'expo-file-system/legacy') return {cacheDirectory:'file:///cache/',deleteAsync:async()=>{}};
       if (name === 'expo-crypto') return { getRandomBytes: count => new Uint8Array(count) };
       if (name === 'expo-screen-orientation') return { lockAsync: async () => {}, OrientationLock: { DEFAULT: 0, PORTRAIT_UP: 3 } };
       if (name === 'expo-modules-core') return { requireOptionalNativeModule: () => null };
@@ -118,6 +121,7 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
           const now=Date.now(), trialEnd=now+(scanner.expiredPlus?-1:7)*86400000;
           return { ok:true, json:async()=>({appAccountToken:'fixture',serverTime:now,trialEndsAt:trialEnd,paidUntil:0,status:scanner.expiredPlus?'basic':'trial'}) };
         }
+        if (url.endsWith('/api/plus/annual-pet') && scanner.submitPet) return scanner.submitPet(JSON.parse(options.body));
         if (scanner.weatherRequest) return scanner.weatherRequest(url, options);
         throw new Error('Unexpected network request');
       },
@@ -1741,4 +1745,99 @@ test('fee templates work from Bills, keep the selected fees, and do not replace 
     assert.match(input('Editable refund request').props.value,/duplicated or applied in error/);
     assert.ok(!(harness.finance().feeRefundRequests||[]).length);
   } finally {if(renderer)await act(()=>renderer.unmount());}
+});
+
+test('Plus trial reminder only lists tools opened in the current trial and dismisses across launch', async () => {
+  const day=86400000;
+  let renderer, auth, remaining=8, mode='trial';
+  const identity='reminder-test';
+  const deadline=Date.now()+8*day;
+  const h=appHarness({},undefined,{plusStatus:()=>({
+    serverTime:deadline-remaining*day, trialEndsAt:deadline, paidUntil:0, appAccountToken:identity, status:mode,
+  })});
+  const button=label=>renderer.root.findAll(n=>['Pressable','TouchableOpacity'].includes(n.type))
+    .find(n=>n.props.accessibilityLabel===label || textContent(n.props.children)===label);
+  const press=async label=>{assert.ok(button(label),label);await act(async()=>button(label).props.onPress());};
+  const open=async()=>{
+    await act(async()=>{renderer=create(React.createElement(h.App));});
+    await act(()=>{auth=button('Unlock PayPlace').props.onPress();});
+    await act(async()=>{h.completeAuthentication({success:true});await auth;});
+    if(button('Skip welcome and explore Home')) await press('Skip welcome and explore Home');
+  };
+  const body=()=>renderer.root.findAllByType('Text').map(n=>textContent(n.props.children));
+  try {
+    await open();
+    assert.ok(!button('See PayPlace Plus options'));
+    await press('Open neighborhood menu');
+    await press('Open Bills & Banking');
+    await press('Bill tools, debt & payments');
+    await press('Open Fee Refund Request');
+    assert.ok(body().some(x=>x.includes('Let’s ask for it back.')));
+    remaining=6;
+    await act(async()=>h.setAppState('active'));
+    assert.ok(!button('See PayPlace Plus options'), 'does not interrupt a fee request');
+    await press('Back to Bills');
+    await press('Open Home');
+    if(button('Skip welcome and explore Home')) await press('Skip welcome and explore Home');
+    assert.ok(button('See PayPlace Plus options'));
+    assert.ok(body().includes('• Fee Refund Request and follow-ups'));
+    assert.ok(!body().includes('• Lighthouse Bill Shock alerts'));
+    await press('Keep using free Basic');
+    assert.ok(!button('See PayPlace Plus options'));
+    const saved=[...h.records.values()].find(v=>v.includes('reminder-test'));
+    assert.equal(JSON.parse(saved).dismissed,true);
+    await act(()=>renderer.unmount());
+    renderer=null;
+    await open();
+    assert.ok(!button('See PayPlace Plus options'));
+    assert.ok(!body().includes('Your free Plus access ends soon'));
+  } finally { if(renderer) await act(()=>renderer.unmount()); }
+});
+
+test('early annual Plus pet form requires a private photo, name, bio and consent before submitting', async () => {
+  let renderer,pending,requested=null,accepted=false;
+  const now=Date.now();
+  const paid={serverTime:now, trialEndsAt:now+86400000, paidUntil:now+100*86400000,
+    appAccountToken:'annual-test', status:'paid',earlyUpgrade:true,planInterval:'year'};
+  const status=()=>({...paid,annualPetOffer:accepted?'submitted':'open'});
+  const h=appHarness({},undefined,{
+    plusStatus:status,
+    pickPetImage:async()=>({canceled:false,assets:[{uri:'file:///cache/selected.jpg',width:2000,height:1000}]}),
+    preparePetImage:async(_,actions,options)=>{assert.equal(actions[0].resize.width,1440);assert.equal(options.format,'jpeg');return {uri:'file:///cache/preview.jpg',base64:'/9j/2Q=='};},
+    submitPet:async payload=>{requested=payload;accepted=true;return {ok:true,json:status};},
+  });
+  const button=label=>renderer.root.findAll(n=>['Pressable','TouchableOpacity'].includes(n.type))
+    .find(n=>n.props.accessibilityLabel===label || textContent(n.props.children)===label);
+  const press=async label=>{assert.ok(button(label),label);await act(async()=>button(label).props.onPress());};
+  const input=async(label,value)=>act(()=>renderer.root.find(n=>n.type==='TextInput'&&n.props.accessibilityLabel===label).props.onChangeText(value));
+  try{
+    await act(async()=>{renderer=create(React.createElement(h.App));});
+    await act(()=>{pending=button('Unlock PayPlace').props.onPress();});
+    await act(async()=>{h.completeAuthentication({success:true});await pending;});
+    await press('Open neighborhood menu');
+    await press('Open PayPlace subscription plans');
+    await press('Plus');
+    const form=renderer.root.findByProps({testID:'annual-plus-pet-form'});
+    const welcome = form.findAll(n=>n.type?.name==='FittedArtwork' && n.props.testID==='annual-pet-lane-welcome-art')[0];
+    assert.equal(welcome.props.source,h.artworkId('assets/characters/annual-pet-lane-welcome.jpg'));
+    assert.equal(welcome.props.resizeMode,'contain');
+    for(const [scene,asset] of Object.entries({intro:'story',photo:'photo',review:'delivery',lighthouse:'lighthouse'})){
+      const art=form.findAll(n=>n.type?.name==='FittedArtwork' && n.props.testID==='annual-pet-scene-art-'+scene)[0];
+      assert.equal(art.props.source,h.artworkId('assets/characters/pet-form-'+asset+'-scene.jpg'));
+      assert.equal(art.props.resizeMode,'contain');
+      assert.equal(art.props.aspectRatio,2);
+    }
+    assert.ok(button('Send my pet to Dave').props.disabled);
+    await input('Pet’s name','Tate');
+    await input('Short pet bio','Sleeps in a laundry basket.');
+    await press('Choose one pet photo');
+    assert.ok(button('Send my pet to Dave').props.disabled);
+    await act(()=>renderer.root.find(n=>n.type==='Pressable'&&n.props.accessibilityRole==='checkbox'&&textContent(n.props.children).includes('photo privately')).props.onPress());
+    assert.equal(button('Send my pet to Dave').props.disabled,false);
+    assert.equal(requested,null);
+    await press('Send my pet to Dave');
+    assert.deepEqual(requested,{environment:'Production',petName:'Tate',biography:'Sleeps in a laundry basket.',photoJpeg:'/9j/2Q==',characterConsent:true});
+    assert.ok(!button('Send my pet to Dave'));
+    assert.ok(renderer.root.findAllByType('Text').some(n=>textContent(n.props.children).includes('Nothing is posted automatically.')));
+  }finally{if(renderer)await act(()=>renderer.unmount());}
 });

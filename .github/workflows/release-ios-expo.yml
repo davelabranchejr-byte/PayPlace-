@@ -87,6 +87,11 @@ jobs:
       - name: Validate release script syntax
         run: |
           ruby -ryaml -e 'workflow = YAML.load_file(ARGV[0]); script = workflow.fetch("jobs").fetch("release").fetch("steps").find { |s| s["name"] == "Archive with Xcode and upload to TestFlight" }.fetch("run"); body = script.split("<<\x27RUBY\x27\n", 2).fetch(1).split("\nRUBY\n", 2).first; IO.popen(["ruby", "-c"], "w") { |io| io.write(body) }; exit($?.exitstatus)' .github/workflows/release-ios-expo.yml
+      - name: Recompress bundled PNG art without changing pixels
+        run: |
+          python3 -m venv "$RUNNER_TEMP/payplace-image-venv"
+          "$RUNNER_TEMP/payplace-image-venv/bin/python" -m pip install "Pillow==13.0.0"
+          "$RUNNER_TEMP/payplace-image-venv/bin/python" scripts/optimize-png-lossless.py
       - name: Generate the native Xcode project
         # Local open-source generator only; no EAS service or Expo account.
         run: |

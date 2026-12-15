@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { EMAIL_SERVICE_ORIGIN } from './email-api.mjs';
+import { annualPetOffer, petRequestInput } from './annual-pet-request.mjs';
 import { appleStore, readPlusSession } from './plus-device';
 
 async function plusApi(path, token, body) {
@@ -45,6 +46,16 @@ export default function usePayPlacePlus(profileEmail, enabled) {
       apply(snapshot);
       const record=async tx=>{snapshot=await api('purchase',{signedTransaction:tx.signedTransaction});if(fresh())apply(snapshot);await appleStore.finish(tx.id,snapshot.appAccountToken);};
       if(action==='neighbor') { apply(await api('neighbor',params)); return; }
+      if(action==='annualPet') {
+        if (annualPetOffer(snapshot,snapshot.validUntil>Date.now(),false)!=='open')
+          throw new Error('This perk is only available with a qualifying annual Plus purchase.');
+        const request=petRequestInput(params.petName,params.biography,{base64:params.photoJpeg},params.characterConsent);
+        if(!request) throw new Error('Check the name, bio, photo, and permission before sending.');
+        const saved=await api('annual-pet',request);
+        if(saved.annualPetOffer!=='submitted') throw new Error('PayPlace could not confirm the request. Try again.');
+        apply(saved); return;
+      }
+
       if(!appleStore)return;
       if(action==='buy') {
         const result=await appleStore.purchase(snapshot.appAccountToken);

@@ -19,7 +19,7 @@ function newAppointment(date) {
   return { pet: '', date: dateKey(date), time: '', draftId: `grooming-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
 }
 
-export default function MonthlyPaymentCalendar({ finance, onClose, sample, canPrint = false, onAppointmentsChange, startGrooming = false }) {
+export default function MonthlyPaymentCalendar({ finance, onClose, sample, canPrint = false, onPrinted, onAppointmentsChange, startGrooming = false }) {
   const [month, setMonth] = useState(() => {
     const today = new Date();
     return new Date(today.getFullYear(), today.getMonth(), 1, 12);
@@ -63,6 +63,7 @@ export default function MonthlyPaymentCalendar({ finance, onClose, sample, canPr
       const sources = Object.fromEntries(weeks.flat().flatMap(({ illustrations }) =>
         illustrations.map(({ key }) => [key, art[key]])));
       await printCalendar(images => calendarHtml(month, events, hideAmounts, images, landscape, sample), sources, landscape);
+      onPrinted?.();
     } catch {
       setError('Couldn’t open printing. Please try again.');
     } finally {

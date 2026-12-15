@@ -75,6 +75,8 @@ import ExtraPaycheckCalendar from "./src/ExtraPaycheckCalendar";
 import SubscriptionDetective from "./src/SubscriptionDetective";
 import PremiumResilienceHub from "./src/PremiumResilienceHub";
 import usePayPlacePlus from "./src/usePayPlacePlus";
+import usePlusTrialReminder from "./src/usePlusTrialReminder";
+import PlusTrialReminder from "./src/PlusTrialReminder";
 import PayPlacePlans, { canOpenPlanTool, plans as payPlacePlans } from "./src/PayPlacePlans";
 import BobbieBankDemoLogin from "./src/BobbieBankDemoLogin";
 import PrivacyLinks from './src/PrivacyLinks';
@@ -1411,6 +1413,21 @@ function PayPlaceApp() {
   const onboardingFinalizing = useRef(false);
   const onboardingSaveWarning = useRef(false);
   const onTownMap = tab === "Home" || tab === "Neighborhood";
+  const trialUsage = !obscured && !revisitingAnnie && !securityVisible && !tabHelpVisible ? [
+    tab === "Lighthouse" && "lighthouse",
+    tab === "FeeRefunds" && "feeRefunds",
+    tab === "Debt" && debtEntry.showMethods && "debt",
+    micropaymentsVisible && "micropayments",
+    extraCalendarVisible && "extraCalendar",
+    outlookVisible && "outlook",
+  ].filter(Boolean).join(" ") : "";
+  const plusTrial = usePlusTrialReminder(plus,
+    Platform.OS === "ios" && loaded && onboardingComplete && !sampleFinance && !storageError && !clearingData,
+    trialUsage, budgetClock.getTime(), dataDeletion);
+  const showPlusTrial = onTownMap && welcomeSeen && !revisitingAnnie && !obscured && !securityVisible &&
+    !bankConnectionsVisible && !tabHelpVisible && !essentialsPanel && !cabaretVisible && !savingsVisible &&
+    !categoriesVisible && !detectiveVisible && !micropaymentsVisible && !extraCalendarVisible && !outlookVisible && !monthlyCalendarMode;
+
   const canRotateMap = onTownMap && (onboardingComplete || !!sampleFinance) &&
     !revisitingAnnie && !obscured && !storageError && !bankConnectionsVisible && !securityVisible && !tabHelpVisible && !essentialsPanel && !cabaretVisible;
   const orientationRequest = useRef(Promise.resolve());
@@ -2114,7 +2131,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
 
         {!onTownMap && tab !== "PlanDetails" && <NeighborhoodNav compact={tab === "AtGlance"} current={tab === "Billiam" ? billiamBack : tab === "Calm" ? calmBack : tab} switchTab={next => next === "BankingDemo" ? openBankingDemo() : setTab(next)} />}
         {monthlyCalendarMode && <MonthlyPaymentCalendar sample={!!sampleFinance} finance={finance}
-          canPrint={plusAccess && monthlyCalendarMode !== "view"} startGrooming={monthlyCalendarMode === "grooming"} onClose={() => setMonthlyCalendarMode(null)}
+          canPrint={plusAccess && monthlyCalendarMode !== "view"} onPrinted={plusTrial.recordPrint} startGrooming={monthlyCalendarMode === "grooming"} onClose={() => setMonthlyCalendarMode(null)}
           onAppointmentsChange={groomingAppointments => setFinanceRaw(current => keepQuiltMilestones(current, { ...current, groomingAppointments }))} />}
         {outlookVisible && plusAccess && <MoneyOutlook finance={finance} sample={!!sampleFinance} onClose={() => setOutlookVisible(false)} />}
         <ExtraPaycheckCalendar visible={extraCalendarVisible && plusAccess} onClose={()=>setExtraCalendarVisible(false)} finance={finance} upcomingTotal={upcomingTotal} onAction={updateExtraPaycheck} onBudget={()=>{setExtraCalendarVisible(false);setTab('Budget');}} />
@@ -2130,6 +2147,8 @@ Confidence: ${bill.confidence || "Confirmed"}`,
           returnLabel={onTownMap ? "Back to the neighborhood" : tab === "Finances" ? "Back to My Finances" : undefined} />}
         <SubscriptionDetective visible={subscriptionPreview && detectiveVisible} onClose={() => setDetectiveVisible(false)}
           finance={finance} onAction={updateDetective} onBills={() => setTab("Bills")} />
+        {showPlusTrial && <PlusTrialReminder notice={plusTrial.notice} onDismiss={plusTrial.dismiss}
+          onPlans={() => { plusTrial.dismiss(); openPlusPlans(); }} />}
         {securityPanel}
         <BankConnections visible={bankConnectionsVisible} onClose={() => setBankConnectionsVisible(false)} onUseBalance={(balance) => setFinance((current) => ({ ...current, balance, balanceUpdatedAt:Date.now(),balanceSource:"Bank connection" }))} />
       </KeyboardAvoidingView>
