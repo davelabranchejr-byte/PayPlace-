@@ -229,7 +229,9 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   const [active,setActive]=useState(AppState.currentState==='active');
   const scroll = useRef(null);
   const [viewportWidth, setViewportWidth] = useState(0);
-  const [offset, setOffset] = useState(0);
+  const offset = useRef(0);
+  const panEdgesRef = useRef(3);
+  const [panEdges, setPanEdges] = useState(3);
   const [{ width, height }, setBounds] = useState({ width: 0, height: 0 });
   useEffect(()=>{
     let mounted=true;
@@ -260,9 +262,22 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     const frame = setTimeout(() => scroll.current?.scrollTo({ x, animated: false }), 0);
     return () => clearTimeout(frame);
   }, [mapOnly, openingTheme, lighthouseUnread, scrollEnd, sceneWidth, viewportWidth]);
-  const shownOffset = Math.min(offset, scrollEnd);
+  // Full-screen map has no pan buttons, so native scrolling needs no JS event.
+  // The compact view tracks position without rendering until a button changes.
+  const updatePanEdges = x => {
+    const clamped = Math.max(0, Math.min(scrollEnd, x));
+    offset.current = clamped;
+    const nextEdges = (clamped < 1 ? 1 : 0) | (clamped >= scrollEnd - 1 ? 2 : 0);
+    if (panEdgesRef.current !== nextEdges) {
+      panEdgesRef.current = nextEdges;
+      setPanEdges(nextEdges);
+    }
+  };
+  useEffect(() => {
+    if (!mapOnly) updatePanEdges(offset.current);
+  }, [mapOnly, scrollEnd]);
   const move = direction => scroll.current?.scrollTo({
-    x: Math.max(0, Math.min(scrollEnd, shownOffset + direction * viewportWidth * 0.55)),
+    x: Math.max(0, Math.min(scrollEnd, offset.current + direction * viewportWidth * 0.55)),
     animated: !reduce && !reduceAnimation,
   });
   const timeDescription = raining ? (dark ? 'Rain on the lantern-lit neighborhood.' : 'Rain on the neighborhood stone paths.') : dark ? 'PayPlace at night with lanterns and fireflies.' : 'PayPlace by day with butterflies.';
@@ -274,7 +289,9 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     onLayout={({ nativeEvent: { layout } }) => setViewportWidth(layout.width)} testID="neighborhood-panorama-viewport">
   <ScrollView ref={scroll} horizontal nestedScrollEnabled directionalLockEnabled showsHorizontalScrollIndicator={false}
     scrollEnabled={scrollEnd > 0} contentContainerStyle={mapOnly ? s.mapCenter : undefined}
-    accessibilityLabel={description} scrollEventThrottle={32} onScroll={event => setOffset(Math.max(0, event.nativeEvent.contentOffset.x))}
+    accessibilityLabel={description}
+    scrollEventThrottle={mapOnly ? undefined : 32}
+    onScroll={mapOnly ? undefined : event => updatePanEdges(event.nativeEvent.contentOffset.x)}
     testID="neighborhood-panorama-scroll">
   <FittedArtwork accessible={false} source={panorama} style={[s.scene, sceneWidth > 0 && { width: sceneWidth }]} aspectRatio={3} testID="neighborhood-panorama-artwork" onLayout={({ nativeEvent: { layout } }) => setBounds(previous => previous.width === layout.width && previous.height === layout.height
       ? previous : { width: layout.width, height: layout.height })}
@@ -338,8 +355,8 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   {!mapOnly && <View style={s.mapControls}>
     <Text style={s.hint}>{neighborhoodWeatherNames[weatherKind]}{scrollEnd > 1 ? ' · Swipe to explore' : ''}</Text>
     {scrollEnd > 1 && <View style={s.arrows}>
-      <PanButton direction="left" disabled={shownOffset < 1} onPress={() => move(-1)} />
-      <PanButton direction="right" disabled={shownOffset >= scrollEnd - 1} onPress={() => move(1)} />
+      <PanButton direction="left" disabled={!!(panEdges & 1)} onPress={() => move(-1)} />
+      <PanButton direction="right" disabled={!!(panEdges & 2)} onPress={() => move(1)} />
     </View>}
   </View>}
   </>;

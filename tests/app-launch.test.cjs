@@ -136,6 +136,7 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
     usePlus: load(path.join(root, 'src/usePayPlacePlus.js')).default,
     Scanner: load(path.join(root, 'src/BillScanner.js')).default,
     Billiam: load(path.join(root, 'src/BilliamHome.js')).default,
+    LivingNeighborhood: load(path.join(root, 'src/LivingNeighborhood.js')).default,
     Household: load(path.join(root, 'src/HouseholdPlan.js')).default,
     Mirror: load(path.join(root, 'src/BobbieSmartMirror.js')).default, records, alerts, openedURLs,
     finance: () => JSON.parse(records.get(vaultModel.FINANCE_KEY)),
@@ -1920,5 +1921,58 @@ test('Daddy laptop opens all three private inbox tabs after one owner code', asy
     assert.equal(seen.filter(route=>route==='verify').length,1);
     assert.ok(seen.some(route=>route.startsWith('daddy-messages')));
     assert.ok(seen.some(route=>route.startsWith('questions')));
+  } finally { if(renderer) await act(()=>renderer.unmount()); }
+});
+
+test('main neighborhood swipe stays native without per-frame React updates', async t => {
+  const {LivingNeighborhood}=appHarness();
+  let renderer, commits=0;
+  const host=(testID,type)=>renderer.root.findAll(n=>n.props.testID===testID&&n.type===type)[0];
+  try {
+    await act(async()=>{renderer=create(React.createElement(React.Profiler,{id:'map',onRender:()=>{commits++;}},
+      React.createElement(LivingNeighborhood,{mapOnly:true,reduceAnimation:true,onOpen:()=>{},showTreehouses:true})));});
+    await act(()=>host('neighborhood-panorama-viewport','View').props.onLayout({nativeEvent:{layout:{width:375}}}));
+    assert.ok(host('neighborhood-panorama-scroll','ScrollView').props.scrollEnabled);
+    assert.ok(host('map-pin-Annie','Pressable'));
+    const before=commits;
+    let callbacks=0;
+    for(let offset=6;offset<=240;offset+=6) {
+      const scroll=host('neighborhood-panorama-scroll','ScrollView').props.onScroll;
+      if(scroll) { callbacks++; await act(()=>scroll({nativeEvent:{contentOffset:{x:offset}}})); }
+    }
+    t.diagnostic('40 scroll samples: '+callbacks+' JS callbacks, '+(commits-before)+' React commits');
+    assert.equal(callbacks,0);
+    assert.equal(commits-before,0);
+  } finally { if(renderer) await act(()=>renderer.unmount()); }
+});
+
+test('compact map still pans from the current offset and only renders at its edges', async t => {
+  const {LivingNeighborhood}=appHarness();
+  const target=[]; let renderer, commits=0;
+  const host=(id,type)=>renderer.root.findAll(n=>n.props.testID===id&&n.type===type)[0];
+  const arrow=dir=>renderer.root.find(n=>n.type==='Pressable'&&n.props.accessibilityLabel==='Pan neighborhood '+dir);
+  const event=async x=>act(()=>host('neighborhood-panorama-scroll','ScrollView').props.onScroll({nativeEvent:{contentOffset:{x}}}));
+  try {
+    await act(async()=>{renderer=create(React.createElement(React.Profiler,{id:'compact-map',onRender:()=>{commits++;}},
+      React.createElement(LivingNeighborhood,{reduceAnimation:true})),{createNodeMock:node=>
+        node.props.testID==='neighborhood-panorama-scroll'?{scrollTo:action=>target.push(action)}:null});});
+    await act(()=>host('neighborhood-panorama-viewport','View').props.onLayout({nativeEvent:{layout:{width:375}}}));
+    assert.equal(arrow('left').props.disabled,true);
+    assert.equal(arrow('right').props.disabled,false);
+    await event(8);
+    assert.equal(arrow('left').props.disabled,false);
+    const before=commits;
+    for(let offset=12;offset<=240;offset+=6) await event(offset);
+    t.diagnostic('interior scrolling React commits: '+(commits-before));
+    assert.equal(commits-before,0);
+    await act(()=>arrow('right').props.onPress());
+    assert.equal(target.at(-1).x,318.75);
+    assert.equal(target.at(-1).animated,false);
+    await event(318.75);
+    assert.equal(arrow('right').props.disabled,true);
+    await act(()=>arrow('left').props.onPress());
+    assert.ok(Math.abs(target.at(-1).x-112.5)<1e-6);
+    await event(0);
+    assert.equal(arrow('left').props.disabled,true);
   } finally { if(renderer) await act(()=>renderer.unmount()); }
 });
