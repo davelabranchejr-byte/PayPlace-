@@ -7,7 +7,7 @@ test('owner inbox verifies a code, shows consent, manages questions, clears priv
   const ui = Object.fromEntries(['ActivityIndicator','ScrollView','Text','TextInput','TouchableOpacity','View'].map(name => [name,name]));
   const listeners = new Set(), timers = new Map(); let timerId = 0;
   ui.Platform = { OS: 'ios' }; ui.StyleSheet = { create: value => value }; ui.AppState = { currentState: 'active', addEventListener(name, fn) { listeners.add(fn); return { remove: () => listeners.delete(fn) }; } };
-  const sandbox = { exports: {}, console, Date, setInterval: fn => { const id = ++timerId; timers.set(id, fn); return id; }, clearInterval: id => timers.delete(id), setTimeout: () => ++timerId, clearTimeout() {}, require: name => name === './MascotTouchable' ? { MascotTouchable: 'TouchableOpacity', MascotPressable: 'Pressable' } : name === 'react' ? React : name === 'react-native' ? ui : name.endsWith('/QuestionGlass') ? 'QuestionGlass' : name.endsWith('owner-inbox-api.mjs') ? { createOwnerInboxApi: () => () => {} } : name.endsWith('owner-session') ? { ownerSessionStore: {} } : { EMAIL_SERVICE_ORIGIN: 'https://payplace.example' } };
+  const sandbox = { exports: {}, console, Date, AbortController, setInterval: fn => { const id = ++timerId; timers.set(id, fn); return id; }, clearInterval: id => timers.delete(id), setTimeout: () => ++timerId, clearTimeout() {}, require: name => name === './MascotTouchable' ? { MascotTouchable: 'TouchableOpacity', MascotPressable: 'Pressable' } : name === 'react' ? React : name === 'react-native' ? ui : name.endsWith('/QuestionGlass') ? 'QuestionGlass' : name.endsWith('owner-inbox-api.mjs') ? { createOwnerInboxApi: () => () => {} } : name.endsWith('owner-session') ? { ownerSessionStore: {} } : { EMAIL_SERVICE_ORIGIN: 'https://payplace.example' } };
   vm.runInNewContext(code, sandbox);
   let signedIn = false, saved = null, status = 'new', renderer;
   const calls = [], question = { id: 'receipt-1', stageName: 'Chapo', question: 'Where are my snacks?', featureConsent: false, replyEmail: 'neighbor@example.com', createdAt: Date.now(), topic: 'Spending & saving' };
@@ -20,6 +20,7 @@ test('owner inbox verifies a code, shows consent, manages questions, clears priv
     if (route === 'cabaret-reply') { question.replyText = data.reply; question.repliedAt = Date.now(); return { replied: true }; }
     if (route === 'question-status') { status = data.status; return { id: data.id, status }; }
     if (route === 'logout') { signedIn = false; return { signedOut: true }; }
+    if (route === 'pet-requests-capability') throw new Error('Not available on this server.');
     return { counts: { unread: status === 'new' ? 1 : 0, total: 1, archived: status === 'archived' ? 1 : 0 }, questions: [ { ...question, status } ], nextOffset: null };
   };
   const store = { write: async (token, expiresAt) => { saved = { token, expiresAt }; }, clear: async () => { saved = null; } };
@@ -35,7 +36,7 @@ test('owner inbox verifies a code, shows consent, manages questions, clears priv
     await act(() => field('Owner security code').props.onChangeText('ABCDEFGH'));
     await act(async () => button('Unlock owner inbox').props.onPress());
     assert.equal(button('Approve for Bobbie’s glass').props.disabled, true);
-    assert.ok(saved); assert.match(JSON.stringify(renderer.toJSON()), /1 new/); assert.match(JSON.stringify(renderer.toJSON()), /Permission to feature: NO/);
+    assert.ok(saved); assert.equal(button('Pet Requests'),undefined); assert.match(JSON.stringify(renderer.toJSON()), /1 new/); assert.match(JSON.stringify(renderer.toJSON()), /Permission to feature: NO/);
     await act(async () => button('Daddy’s messages').props.onPress());
     assert.match(JSON.stringify(renderer.toJSON()), /Hello, Daddy!/);
     assert.doesNotMatch(JSON.stringify(renderer.toJSON()), /Where are my snacks/);

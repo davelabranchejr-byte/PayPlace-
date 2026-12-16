@@ -70,7 +70,7 @@ export default function AnnualPetRequest({working, onSubmit}) {
     <View style={[s.card,s.aqua]} testID="annual-pet-photo-card">
       <Step number="2" title="Pick their best photo" color={s.aquaChip}/>
       <NeighborhoodScene scene="photo" background="#9DE2DA" note="Em says a little personality beats a perfect pose. Turkeith agrees."/>
-      <Text style={s.body}>One clear photo is plenty. Dave uses it as a private reference, not a public post.</Text>
+      <Text style={s.body}>This request is optional and does not affect your subscription. Dave may manually share your pet’s photo, name, and short bio with ChatGPT (OpenAI) to create the artwork, without sharing your PayPlace account or contact details. The original photo won’t be posted.</Text>
       <Text style={s.note}>Use a photo you have permission to share. Keep people, addresses, and contact info out of the photo and bio.</Text>
       {photo && <Image accessibilityLabel="Selected pet photo preview" resizeMode="contain" source={{uri:photo.uri}} style={s.preview}/>}
       <Pressable accessibilityRole="button" accessibilityState={{disabled}} onPress={choosePhoto} style={s.action} disabled={disabled}>
@@ -88,7 +88,7 @@ export default function AnnualPetRequest({working, onSubmit}) {
         <View style={[s.checkBox,consent&&s.checked]} accessible={false} importantForAccessibility="no-hide-descendants">
           <Text style={s.checkTick} accessible={false}>{consent?'✓':''}</Text>
         </View>
-        <Text style={[s.body,s.checkLabel]}>Dave may use this photo privately to create the character and share the finished character, name, and approved bio on PayPlace Lane.</Text>
+        <Text style={[s.body,s.checkLabel]}>I give Dave permission to use my pet’s photo, name, and bio for AI-assisted artwork with ChatGPT (OpenAI), and to post only the finished character, pet name, and approved bio on PayPlace Lane.</Text>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityState={{disabled:disabled||!request}} style={[s.send,(disabled||!request)&&s.off]}
         disabled={disabled||!request} onPress={()=>{ if(request&&!disabled)onSubmit(request); }}>

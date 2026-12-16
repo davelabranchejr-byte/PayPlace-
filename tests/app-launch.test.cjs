@@ -61,6 +61,7 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
     function dependency(name) {
       if (name === 'react') return React;
       if (name === 'react-native') return ui;
+      if (name.endsWith('/owner-session') && scanner.ownerSessionStore) return {ownerSessionStore:scanner.ownerSessionStore};
       if (name.endsWith('/bill-import')) return {supportsBillImport:true,importBillDocuments:scanner.importDocuments || (async()=>null),importBillBatch:scanner.importBatch || (async()=>null)};
       if (name.endsWith('/per-view-sharing')) return { sharePerViewVideo: async (source, id) => { videoShares.push({source,id}); return {status:'returned'}; } };
       if (name.endsWith('/monthly-calendar-print')) return { printCalendar: async () => {} };
@@ -122,6 +123,7 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
           return { ok:true, json:async()=>({appAccountToken:'fixture',serverTime:now,trialEndsAt:trialEnd,paidUntil:0,status:scanner.expiredPlus?'basic':'trial'}) };
         }
         if (url.endsWith('/api/plus/annual-pet') && scanner.submitPet) return scanner.submitPet(JSON.parse(options.body));
+        if (url.includes('/api/cabaret-owner/') && scanner.ownerRequest) return scanner.ownerRequest(url.split('/api/cabaret-owner/')[1], options);
         if (scanner.weatherRequest) return scanner.weatherRequest(url, options);
         throw new Error('Unexpected network request');
       },
@@ -158,6 +160,7 @@ test('banking demo shares categories, spending, recurring detection and savings 
     await press('Visit Daddy’s House from the map');
     await press('Open Daddy’s laptop to email him');
     assert.ok(button('Open Daddy’s owner inbox'));
+    assert.equal(button('Open private Pet Requests'), undefined);
     await press('Open an email draft instead');
     assert.equal(harness.openedURLs.at(-1), 'mailto:annieoaktree@payplace.app?subject=Hello%20Daddy%20%E2%80%94%20PayPlace');
     await press('Close Daddy’s laptop');
@@ -1832,12 +1835,90 @@ test('early annual Plus pet form requires a private photo, name, bio and consent
     await input('Short pet bio','Sleeps in a laundry basket.');
     await press('Choose one pet photo');
     assert.ok(button('Send my pet to Dave').props.disabled);
-    await act(()=>renderer.root.find(n=>n.type==='Pressable'&&n.props.accessibilityRole==='checkbox'&&textContent(n.props.children).includes('photo privately')).props.onPress());
+    await act(()=>renderer.root.find(n=>n.type==='Pressable'&&n.props.accessibilityRole==='checkbox'&&textContent(n.props.children).includes('ChatGPT (OpenAI)')).props.onPress());
     assert.equal(button('Send my pet to Dave').props.disabled,false);
     assert.equal(requested,null);
     await press('Send my pet to Dave');
-    assert.deepEqual(requested,{environment:'Production',petName:'Tate',biography:'Sleeps in a laundry basket.',photoJpeg:'/9j/2Q==',characterConsent:true});
+    assert.deepEqual(requested,{environment:'Production',petName:'Tate',biography:'Sleeps in a laundry basket.',photoJpeg:'/9j/2Q==',characterConsent:true,characterConsentVersion:2,annualPetConsentVersion:2});
     assert.ok(!button('Send my pet to Dave'));
     assert.ok(renderer.root.findAllByType('Text').some(n=>textContent(n.props.children).includes('Nothing is posted automatically.')));
   }finally{if(renderer)await act(()=>renderer.unmount());}
+});
+
+test('Daddy laptop opens all three private inbox tabs after one owner code', async () => {
+  const seen = [];
+  const token = 'a'.repeat(64);
+  let savedSession = null;
+  const harness = appHarness({balance:50,bills:[],debts:[]},undefined,{
+    ownerSessionStore:{
+      read:async()=>savedSession,
+      write:async(token,expiresAt)=>{savedSession={token,expiresAt};},
+      clear:async()=>{savedSession=null;},
+    },
+    ownerRequest: async (route, options) => {
+      seen.push(route);
+      const replies = {
+        'request-code': {challengeId:'one-challenge',resendAfter:60},
+        verify: {sessionToken:token,expiresAt:Date.now()+600000},
+        'pet-requests-capability': {available:true},
+        'pet-requests/list': {requests:[{id:'private-id',petName:'Demo Pet',biography:'Loves blankets.',status:'new'}]},
+        'pet-requests/photo': {photoJpeg:'/9j/'},
+      };
+      if (route === 'verify') assert.deepEqual(JSON.parse(options.body),{challengeId:'one-challenge',code:'ABC234XY'});
+      if (route.startsWith('daddy-messages') || route.startsWith('questions') || route.startsWith('pet-requests')) {
+        assert.equal(options.headers.Authorization, 'Bearer '+token);
+      }
+      if (route === 'pet-requests-capability') assert.equal(options.method,'GET');
+      if (route === 'pet-requests/photo') assert.deepEqual(JSON.parse(options.body),{id:'private-id'});
+      const result = route.startsWith('daddy-messages') ? {messages:[],unread:2,nextOffset:null} :
+        route.startsWith('questions') ? {questions:[],counts:{unread:0,total:0},nextOffset:null} : replies[route];
+      assert.ok(result,route);
+      return {ok:true,json:async()=>result};
+    },
+  });
+  let renderer, pending;
+  const button = label => renderer.root.findAll(n => ['TouchableOpacity','Pressable'].includes(n.type) &&
+    (n.props.accessibilityLabel === label || (n.type==='Pressable' && textContent(n.props.children) === label)))[0];
+  const press = async label => { assert.ok(button(label),label); await act(async()=>button(label).props.onPress()); };
+  const input = async (label,value) => {
+    const field=renderer.root.findAllByType('TextInput').find(node=>node.props.accessibilityLabel===label);
+    assert.ok(field,label); await act(()=>field.props.onChangeText(value));
+  };
+  const billiam = () => renderer.root.findAll(n => n.props.testID === 'billiam-owner-mail-alert');
+  const privatePhoto = () => renderer.root.findAll(n => n.type === 'Image' && n.props.accessibilityLabel === 'Private pet reference photo');
+  try {
+    await act(async()=>{renderer=create(React.createElement(harness.App));});
+    await act(()=>{pending = button('Unlock PayPlace').props.onPress();});
+    await act(async()=>{harness.completeAuthentication({success:true}); await pending;});
+    await press('Visit Daddy’s House from the map');
+    await press('Open Daddy’s laptop to email him');
+    assert.equal(button('Pet Requests'),undefined);
+    assert.equal(billiam().length,0,'the visitor does not get the alert');
+    await press('Open Daddy’s owner inbox');
+    assert.equal(billiam().length,0,'the alert stays off before owner verification');
+    await input('Owner email','test-owner@example.test');
+    await press('Send owner sign-in code');
+    await act(()=>harness.setAppState('inactive'));
+    await act(()=>harness.setAppState('active'));
+    await input('Owner security code','ABC234XY');
+    await press('Unlock owner inbox');
+    assert.equal(billiam().length,1,'Billiam delivers only on Daddy’s authenticated screen');
+    await press('Dismiss new mail alert');
+    assert.equal(billiam().length,0);
+    await press('Bobbie’s questions');
+    assert.equal(billiam().length,0,'no alert under Bobbie’s Mailbag');
+    await press('Pet Requests');
+    await press('Demo Pet · New');
+    assert.equal(privatePhoto().length,1);
+    await act(()=>harness.setAppState('background'));
+    assert.equal(privatePhoto().length,0);
+    await act(()=>harness.setAppState('active'));
+    await press('Daddy’s messages');
+    assert.equal(billiam().length,0,'same unread count does not replay the dismissed alert');
+    await press('Pet Requests');
+    assert.equal(privatePhoto().length,0,'no old photo on reopening');
+    assert.equal(seen.filter(route=>route==='verify').length,1);
+    assert.ok(seen.some(route=>route.startsWith('daddy-messages')));
+    assert.ok(seen.some(route=>route.startsWith('questions')));
+  } finally { if(renderer) await act(()=>renderer.unmount()); }
 });

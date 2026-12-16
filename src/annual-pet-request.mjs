@@ -1,3 +1,4 @@
+export const ANNUAL_PET_CONSENT_VERSION = 2;
 export const PET_NAME_MAX = 60;
 export const PET_BIO_MAX = 400;
 export const PET_PHOTO_BASE64_MAX = 1000000;
@@ -14,5 +15,5 @@ export function petRequestInput(name, bio, photo, consent) {
   const photoJpeg = photo?.base64;
   if (typeof photoJpeg !== 'string' || photoJpeg.length > PET_PHOTO_BASE64_MAX ||
       photoJpeg.length % 4 !== 0 || !photoJpeg.startsWith('/9j/') || !/^[A-Za-z0-9+/]+={0,2}$/.test(photoJpeg)) return null;
-  return { petName, biography, photoJpeg, characterConsent: true };
+  return { petName, biography, photoJpeg, characterConsent: true, characterConsentVersion: ANNUAL_PET_CONSENT_VERSION };
 }

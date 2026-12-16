@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { EMAIL_SERVICE_ORIGIN } from './email-api.mjs';
-import { annualPetOffer, petRequestInput } from './annual-pet-request.mjs';
+import { ANNUAL_PET_CONSENT_VERSION, annualPetOffer, petRequestInput } from './annual-pet-request.mjs';
 import { appleStore, readPlusSession } from './plus-device';
 
 async function plusApi(path, token, body) {
@@ -36,7 +36,7 @@ export default function usePayPlacePlus(profileEmail, enabled) {
       const environment=appleStore ? await appleStore.environment() : 'Production';
       const api = async (route, params = {}) => {
         const requestedAt = Date.now();
-        const data = await plusApi(route, session.token, {environment, ...params});
+        const data = await plusApi(route, session.token, {environment, ...params, annualPetConsentVersion: ANNUAL_PET_CONSENT_VERSION});
         const remaining = Math.max(data.trialEndsAt, data.paidUntil) - data.serverTime;
         return {...data, validUntil: requestedAt + Math.max(0, remaining)};
       };

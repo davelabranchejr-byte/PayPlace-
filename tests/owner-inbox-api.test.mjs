@@ -23,3 +23,20 @@ test('server authorization failures clear the saved owner session', async () => 
   await assert.rejects(api('questions'), error => error.signIn && error.message === 'Sign in again.');
   assert.equal(cleared, true);
 });
+test('an abandoned Pet Requests photo response cannot clear or expose the shared session', async () => {
+  let clearCount = 0;
+  const controller = new AbortController();
+  const api = createOwnerInboxApi({
+    sessionStore: {
+      read: async () => ({token:'a'.repeat(64),expiresAt:Date.now()+10000}),
+      clear: async () => { clearCount++; },
+    },
+    request: async (_url, options) => {
+      controller.abort();
+      assert.equal(options.signal.aborted,true);
+      return Response.json({error:'Old unauthorized response'}, {status:401});
+    },
+  });
+  await assert.rejects(api('pet-requests/photo',{id:'fixture'},true,controller.signal));
+  assert.equal(clearCount,0);
+});
