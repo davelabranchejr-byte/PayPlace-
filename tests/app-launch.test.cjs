@@ -1959,7 +1959,7 @@ test('early annual Plus pet form requires a private photo, name, bio and consent
     assert.equal(button('Send my pet to Dave').props.disabled,false);
     assert.equal(requested,null);
     await press('Send my pet to Dave');
-    assert.deepEqual(requested,{environment:'Production',petName:'Tate',biography:'Sleeps in a laundry basket.',photoJpeg:'/9j/2Q==',characterConsent:true,characterConsentVersion:2,annualPetConsentVersion:2});
+    assert.deepEqual(requested,{environment:'Production',petName:'Tate',biography:'Sleeps in a laundry basket.',photoJpeg:'/9j/2Q==',characterConsent:true,characterConsentVersion:2,annualPetConsentVersion:2,lifetimeVersion:1});
     assert.ok(!button('Send my pet to Dave'));
     assert.ok(renderer.root.findAllByType('Text').some(n=>textContent(n.props.children).includes('Nothing is posted automatically.')));
   }finally{if(renderer)await act(()=>renderer.unmount());}
