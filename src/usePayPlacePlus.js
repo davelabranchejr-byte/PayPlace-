@@ -4,6 +4,9 @@ import { EMAIL_SERVICE_ORIGIN } from './email-api.mjs';
 import { ANNUAL_PET_CONSENT_VERSION, annualPetOffer, petRequestInput } from './annual-pet-request.mjs';
 import { appleStore, readPlusSession } from './plus-device';
 
+// Fresh server confirmation revalidates lifetime access; this is not a purchase expiration date.
+const LIFETIME_SESSION_MS = 24 * 60 * 60 * 1000;
+
 async function plusApi(path, token, body) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);
@@ -36,8 +39,8 @@ export default function usePayPlacePlus(profileEmail, enabled) {
       const environment=appleStore ? await appleStore.environment() : 'Production';
       const api = async (route, params = {}) => {
         const requestedAt = Date.now();
-        const data = await plusApi(route, session.token, {environment, ...params, annualPetConsentVersion: ANNUAL_PET_CONSENT_VERSION});
-        const remaining = Math.max(data.trialEndsAt, data.paidUntil) - data.serverTime;
+        const data = await plusApi(route, session.token, {environment, ...params, annualPetConsentVersion: ANNUAL_PET_CONSENT_VERSION, lifetimeVersion:1});
+        const remaining = data.status === 'lifetime' ? LIFETIME_SESSION_MS : Math.max(data.trialEndsAt, data.paidUntil) - data.serverTime;
         return {...data, validUntil: requestedAt + Math.max(0, remaining)};
       };
       let snapshot=await api('status');
@@ -58,13 +61,36 @@ export default function usePayPlacePlus(profileEmail, enabled) {
 
       if(!appleStore)return;
       if(action==='buy') {
+        if(snapshot.status==='lifetime') return;
         const result=await appleStore.purchase(snapshot.appAccountToken);
         if(result.status==='verified') { await record(result); if(fresh())setMessage('PayPlace Plus is active. Welcome home.'); }
         else if(result.status==='pending' && fresh())setMessage('Apple is waiting for purchase approval.');
       } else {
         if(action==='restore')await appleStore.restore();
-        for(const tx of await appleStore.receipts(snapshot.appAccountToken))await record(tx);
-        if(action==='restore' && fresh())setMessage(snapshot.status==='paid'?'Your PayPlace Plus purchase was restored.':'No active Plus purchase was found for this PayPlace and Apple account.');
+        if (snapshot.lifetimeAvailable && (action === 'restore' || snapshot.status !== 'lifetime') &&
+            appleStore.lifetimeReceipts && appleStore.finishLifetime) {
+          for (const tx of await appleStore.lifetimeReceipts(snapshot.appAccountToken)) {
+            if (!fresh()) return;
+            try {
+              snapshot=await api('purchase',{signedTransaction:tx.signedTransaction});
+              if(fresh())apply(snapshot);
+              if(snapshot.status==='lifetime') await appleStore.finishLifetime(tx.id,snapshot.appAccountToken);
+            } catch (e) {
+              // A different/old Apple receipt must not stop the normal subscription restore.
+              if (e.status !== 422) throw e;
+            }
+          }
+        }
+        try {
+          for(const tx of await appleStore.receipts(snapshot.appAccountToken)) {
+            if (!fresh()) return;
+            await record(tx);
+          }
+        } catch (e) {
+          // Preserve a valid lifetime restoration if an unrelated monthly receipt is stale.
+          if (snapshot.status !== 'lifetime' || e.status !== 422) throw e;
+        }
+        if(action==='restore' && fresh())setMessage(snapshot.status==='lifetime'?'Your lifetime PayPlace Plus access is active.':snapshot.status==='paid'?'Your PayPlace Plus purchase was restored.':'No active Plus purchase was found for this PayPlace and Apple account.');
       }
     } catch(e) {
       if(fresh()) { if(e.status===401)setState(null); setMessage(e.name==='AbortError'?'PayPlace took too long to respond. Please try again.':e.message || 'Could not reach PayPlace Plus.'); }
@@ -82,7 +108,7 @@ export default function usePayPlacePlus(profileEmail, enabled) {
     return ()=>{generation.current++;active.remove();changed?.remove();clearInterval(timer);};
   },[refresh]);
   const data=state?.identity===identity && enabled ? state : null;
-  const access = !!data && ['paid', 'trial'].includes(data.status) && data.validUntil > Date.now();
+  const access = !!data && ['paid', 'trial', 'lifetime'].includes(data.status) && data.validUntil > Date.now();
   useEffect(() => {
     if (!access) return;
     // A full 30-day trial exceeds the maximum native timer delay. Re-arm until the deadline.

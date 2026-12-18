@@ -2,6 +2,7 @@ import ExpoModulesCore
 import StoreKit
 
 private let plusProduct = "payplace.plus.monthly"
+private let lifetimeProduct = "payplace.plus.lifetime"
 private enum StoreFailure: LocalizedError {
   case unavailable, unverified, account
   var errorDescription: String? {
@@ -21,7 +22,7 @@ public class PayPlaceStoreModule: Module {
     OnStartObserving {
       self.listener = Task {
         for await entry in Transaction.updates {
-          if case .verified(let transaction) = entry, transaction.productID == plusProduct {
+          if case .verified(let transaction) = entry, [plusProduct, lifetimeProduct].contains(transaction.productID) {
             self.sendEvent("storeChanged", [:])
           }
         }
@@ -67,6 +68,34 @@ public class PayPlaceStoreModule: Module {
         }
       }
       return Array(records.values)
+    }
+    AsyncFunction("lifetimeReceipts") { (account: String) async throws -> [[String:String]] in
+      guard let token = UUID(uuidString: account) else { throw StoreFailure.account }
+      var records: [UInt64: [String:String]] = [:]
+      for await entry in Transaction.currentEntitlements {
+        if case .verified(let t) = entry, t.productID == lifetimeProduct, t.productType == .nonConsumable,
+           t.ownershipType == .purchased, t.revocationDate == nil, t.appAccountToken == nil || t.appAccountToken == token {
+          records[t.id] = ["id":String(t.id), "signedTransaction":entry.jwsRepresentation]
+        }
+      }
+      for await entry in Transaction.unfinished {
+        if case .verified(let t) = entry, t.productID == lifetimeProduct, t.productType == .nonConsumable,
+           t.ownershipType == .purchased, t.revocationDate == nil, t.appAccountToken == nil || t.appAccountToken == token {
+          records[t.id] = ["id":String(t.id), "signedTransaction":entry.jwsRepresentation]
+        }
+      }
+      return Array(records.values)
+    }
+    AsyncFunction("finishLifetime") { (id: String, account: String) async in
+      guard let token = UUID(uuidString: account) else { return }
+      for await entry in Transaction.unfinished {
+        if case .verified(let t) = entry, t.productID == lifetimeProduct, t.productType == .nonConsumable,
+           t.ownershipType == .purchased, t.revocationDate == nil,
+           String(t.id) == id, t.appAccountToken == nil || t.appAccountToken == token {
+          await t.finish()
+          return
+        }
+      }
     }
     AsyncFunction("finish") { (id: String, account: String) async in
       guard let token = UUID(uuidString: account) else { return }

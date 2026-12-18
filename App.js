@@ -3648,6 +3648,8 @@ function BudgetScreen({
 }
 
 function DebtScreen({ debts, recovery, plusAccess, onOpenPlus, showPayoffStrategy, onMicropayments, payoffMode, mixedQuickWinId, setPayoffMode, addDebt, payDebt, deleteDebt }) {
+  const { width, fontScale } = useWindowDimensions();
+  const stackDebtPayments = width < 360 || fontScale >= 1.3;
   const [addingDebt, setAddingDebt] = useState(false);
   const [newDebt, setNewDebt] = useState({
     name: "",
@@ -3777,27 +3779,48 @@ function DebtScreen({ debts, recovery, plusAccess, onOpenPlus, showPayoffStrateg
             <Text style={styles.debtBalance}>{money(debt.balance)}</Text>
             <Text style={styles.cardSub}>Minimum payment: {money(debt.minimum)}</Text>
 
-            <View style={styles.actionRow}>
-              <TouchableOpacity
-                style={[styles.smallButton, { backgroundColor: modeColor }]}
-                onPress={() => payDebt(debt.id, 25)}
+            <View style={styles.debtActions}>
+              <View
+                testID="debt-payment-actions"
+                style={[styles.debtPaymentActions, stackDebtPayments && styles.debtPaymentActionsStacked]}
               >
-                <Text style={styles.smallButtonText}>Pay $25</Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={[styles.debtActionButton, !stackDebtPayments && styles.debtPaymentButtonSideBySide]}
+                  onPress={() => payDebt(debt.id, 25)}
+                >
+                  <Image
+                    source={require("./assets/payplace-bucks/westley-tate-25.png")}
+                    style={styles.debtBucksArtwork}
+                    resizeMode="contain"
+                    accessible={false}
+                    importantForAccessibility="no-hide-descendants"
+                  />
+                  <Text style={styles.debtActionLabel}>Pay $25</Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.smallButton, { backgroundColor: palette.purple }]}
-                onPress={() => payDebt(debt.id, 100)}
-              >
-                <Text style={styles.smallButtonText}>Pay $100</Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={[styles.debtActionButton, !stackDebtPayments && styles.debtPaymentButtonSideBySide]}
+                  onPress={() => payDebt(debt.id, 100)}
+                >
+                  <Image
+                    source={require("./assets/payplace-bucks/bobbie-100.png")}
+                    style={styles.debtBucksArtwork}
+                    resizeMode="contain"
+                    accessible={false}
+                    importantForAccessibility="no-hide-descendants"
+                  />
+                  <Text style={styles.debtActionLabel}>Pay $100</Text>
+                </TouchableOpacity>
+              </View>
 
               <TouchableOpacity
                 accessibilityRole="button" accessibilityLabel={`Remove ${debt.name}`}
-                style={[styles.smallButton, { backgroundColor: palette.blush }]}
+                style={[styles.debtActionButton, styles.debtRemoveButton]}
                 onPress={() => deleteDebt(debt.id)}
               >
-                <Text style={{color:palette.coralDark,fontWeight:'900'}}>Remove</Text>
+                <Text style={[styles.debtActionLabel, styles.debtRemoveLabel]}>Remove</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -5529,6 +5552,32 @@ const styles = StyleSheet.create({
     borderColor: palette.border,
     marginBottom: 14,
   },
+  // Keep each action in normal flow; a third wrapped, flexing control
+  // could overflow the auto-height card on iPhone.
+  debtActions: { gap: 10, marginTop: 12 },
+  debtPaymentActions: { flexDirection: "row", gap: 10 },
+  debtPaymentActionsStacked: { flexDirection: "column" },
+  debtActionButton: {
+    minHeight: 48,
+    minWidth: 0,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    borderRadius: 20,
+    backgroundColor: "#63309A",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  debtPaymentButtonSideBySide: { flexBasis: 0, flexGrow: 1 },
+  debtBucksArtwork: { width: 110, maxWidth: "100%", height: 67, marginBottom: 4 },
+  debtActionLabel: {
+    color: "#FFFFFF",
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: "900",
+    textAlign: "center",
+  },
+  debtRemoveButton: { backgroundColor: "#FFF0EF", borderColor: "#BC6B72" },
+  debtRemoveLabel: { color: "#812138" },
   debtHeader: {
     flexDirection: "row",
     alignItems: "center",

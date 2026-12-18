@@ -87,7 +87,7 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
       if (name === 'expo-file-system/legacy') return {cacheDirectory:'file:///cache/',deleteAsync:async()=>{}};
       if (name === 'expo-crypto') return { getRandomBytes: count => new Uint8Array(count) };
       if (name === 'expo-screen-orientation') return { lockAsync: async () => {}, OrientationLock: { DEFAULT: 0, PORTRAIT_UP: 3 } };
-      if (name === 'expo-modules-core') return { requireOptionalNativeModule: () => null };
+      if (name === 'expo-modules-core') return { requireOptionalNativeModule: name => name === 'PayPlaceStore' ? scanner.appleStore || null : null };
       if (name === 'expo-secure-store') return { getItemAsync: async key => key === 'payplace.plus.session.v1' ? (profile.email ? JSON.stringify({email:profile.email,token:'test-plus-session'}) : null) : 'enabled', setItemAsync: async () => {} };
       if (name === 'expo-local-authentication') return { SecurityLevel: { SECRET: 1 }, getEnrolledLevelAsync: async () => 2,
         authenticateAsync: () => { authCalls++; return new Promise(resolve => { resolveAuth = resolve; }); } };
@@ -122,6 +122,7 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
           const now=Date.now(), trialEnd=now+(scanner.expiredPlus?-1:7)*86400000;
           return { ok:true, json:async()=>({appAccountToken:'fixture',serverTime:now,trialEndsAt:trialEnd,paidUntil:0,status:scanner.expiredPlus?'basic':'trial'}) };
         }
+        if (url.endsWith('/api/plus/purchase') && scanner.plusPurchase) return scanner.plusPurchase(JSON.parse(options.body));
         if (url.endsWith('/api/plus/annual-pet') && scanner.submitPet) return scanner.submitPet(JSON.parse(options.body));
         if (url.includes('/api/cabaret-owner/') && scanner.ownerRequest) return scanner.ownerRequest(url.split('/api/cabaret-owner/')[1], options);
         if (scanner.weatherRequest) return scanner.weatherRequest(url, options);
@@ -134,8 +135,10 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
   }
   return { App: load(path.join(root, 'App.js')).default,
     usePlus: load(path.join(root, 'src/usePayPlacePlus.js')).default,
+    PlusMembership: load(path.join(root, 'src/PlusMembership.js')).default,
     Scanner: load(path.join(root, 'src/BillScanner.js')).default,
     Billiam: load(path.join(root, 'src/BilliamHome.js')).default,
+    LivingNeighborhood: load(path.join(root, 'src/LivingNeighborhood.js')).default,
     Household: load(path.join(root, 'src/HouseholdPlan.js')).default,
     Mirror: load(path.join(root, 'src/BobbieSmartMirror.js')).default, records, alerts, openedURLs,
     finance: () => JSON.parse(records.get(vaultModel.FINANCE_KEY)),
@@ -144,6 +147,71 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
     setAppState: state => { appState.currentState = state; listeners.forEach(fn => fn(state)); },
   };
 }
+
+test('Bills & Banking debt actions stay readable and keep their actions at regular and large text sizes', async () => {
+  const debts = [
+    { id: 'personal', name: 'Personal Loan', balance: 6200, apr: 13.4, minimum: 210 },
+    { id: 'car', name: 'Car Loan', balance: 9400, apr: 6.2, minimum: 320 },
+  ];
+  const flat = value => Array.isArray(value) ? Object.assign({}, ...value.map(flat)) : value || {};
+  for (const [width, fontScale, direction] of [[375, 1, 'row'], [320, 1, 'column'], [390, 1.5, 'column']]) {
+    const harness = appHarness({ balance: 500, bills: [], debts }, undefined, {}, { width, height: 812, fontScale });
+    let renderer, pending;
+    const button = label => renderer.root.findAllByType('TouchableOpacity').find(n => n.props.accessibilityLabel === label);
+    const press = async label => {
+      const target = button(label);
+      assert.ok(target, label);
+      await act(async () => target.props.onPress());
+    };
+    try {
+      await act(async () => { renderer = create(React.createElement(harness.App)); });
+      await act(() => { pending = button('Unlock PayPlace').props.onPress(); });
+      await act(async () => { harness.completeAuthentication({ success: true }); await pending; });
+      if (!button('Open Bills & Banking')) await press('Open neighborhood menu');
+      await press('Open Bills & Banking');
+      await press('Bill tools, debt & payments');
+      await press('Open My debt plan');
+      const rows = renderer.root.findAllByType('View').filter(n => n.props.testID === 'debt-payment-actions');
+      assert.equal(rows.length, 2);
+      const remove = button('Remove Personal Loan');
+      const parentView = node => {
+        let parent = node.parent;
+        while (parent && parent.type !== 'View') parent = parent.parent;
+        return parent;
+      };
+      const row = rows.find(candidate => parentView(candidate) === parentView(remove));
+      assert.ok(row, 'Remove gets its own row within the same card');
+      assert.equal(flat(row.props.style).flexDirection, direction);
+      assert.notEqual(flat(row.props.style).flexWrap, 'wrap');
+      const pay = row.findAllByType('TouchableOpacity');
+      assert.equal(pay.length, 2);
+      for (const [control, file] of [[pay[0], 'westley-tate-25'], [pay[1], 'bobbie-100']]) {
+        const art = control.findByType('Image');
+        assert.equal(art.props.source, harness.artworkId(`assets/payplace-bucks/${file}.png`));
+        assert.equal(art.props.accessible, false);
+        assert.equal(art.props.resizeMode, 'contain');
+      }
+      for (const control of [...pay, remove]) {
+        assert.equal(control.props.accessibilityRole, 'button');
+        assert.ok(flat(control.props.style).minHeight >= 48);
+        assert.equal(flat(control.props.style).height, undefined);
+        const label = control.findByType('Text');
+        assert.equal(label.props.numberOfLines, undefined);
+        assert.equal(label.props.allowFontScaling, undefined);
+        assert.ok(flat(label.props.style).fontSize >= 18);
+      }
+      const pay100 = pay.find(control => control.findByType('Text').props.children === 'Pay $100');
+      assert.ok(pay100);
+      await act(() => pay100.props.onPress());
+      assert.equal(harness.finance().debts.find(d => d.id === 'personal').balance, 6100);
+      await press('Remove Personal Loan');
+      assert.ok(!harness.finance().debts.some(d => d.id === 'personal'));
+      assert.ok(button('Remove Car Loan'));
+    } finally {
+      if (renderer) await act(() => renderer.unmount());
+    }
+  }
+});
 
 test('banking demo shares categories, spending, recurring detection and savings while Facebook opens the supplied community', async () => {
   const harness = appHarness({ balance: 87, bills: [], debts: [] });
@@ -1716,6 +1784,58 @@ test('open Plus access expires at the account deadline and paid access continues
   }
 });
 
+test('eligible lifetime redemption restores Apple receipt, unlocks Plus, and removes the subscription button', async () => {
+  const start = Date.now();
+  let signed = false, accepted = false, purchaseCalls = 0, finishCalls = 0, plus, renderer;
+  const summary = () => ({
+    serverTime:start, trialEndsAt:start - 180000, paidUntil:0, status:accepted?'lifetime':'basic',
+    lifetimeAvailable:true, appAccountToken:'fixture-account',
+  });
+  const harness = appHarness({}, undefined, {
+    plusStatus:summary,
+    appleStore:{
+      environment:async()=> 'Production', price:async()=> '$4.99', receipts:async()=> signed?[{id:'old-monthly-id',signedTransaction:'stale-monthly'}]:[],
+      addListener:()=>({remove(){}}), restore:async()=>{signed=true;},
+      purchase:async()=>{throw Error('Lifetime must never submit a monthly purchase');},
+      lifetimeReceipts:async token=>{assert.equal(token,'fixture-account'); return signed?[{id:'apple-fixture-id',signedTransaction:'apple-fixture-jws'}]:[];},
+      finishLifetime:async (id,token)=>{assert.equal(id,'apple-fixture-id'); assert.equal(token,'fixture-account'); assert.equal(accepted,true);finishCalls++;},
+    },
+    plusPurchase:async input=>{
+      if (input.signedTransaction==='stale-monthly') return {ok:false,status:422,json:async()=>({error:'Stale monthly receipt'})};
+      purchaseCalls++;
+      assert.equal(input.signedTransaction,'apple-fixture-jws');
+      assert.equal(input.environment,'Production');
+      assert.equal(input.lifetimeVersion,1);
+      accepted=true;
+      return {ok:true,json:async()=>summary()};
+    },
+  });
+  function Screen() {
+    plus=harness.usePlus('d@example.test',true);
+    return React.createElement(harness.PlusMembership,{plus,profile:{},sample:false});
+  }
+  const text = () => renderer.root.findAllByType('Text').map(n=>n.props.children).join(' ');
+  const restore = () => renderer.root.findAllByType('Pressable').find(n => n.findAllByType('Text').some(x=>x.props.children==='Restore purchases'));
+  try {
+    await act(async()=>{renderer=create(React.createElement(Screen));});
+    assert.equal(plus.access,false);
+    assert.match(text(),/Subscribe for/);
+    assert.ok(restore());
+    await act(async()=>restore().props.onPress());
+    assert.equal(plus.access,true);
+    assert.equal(plus.data.status,'lifetime');
+    assert.ok(plus.data.validUntil > Date.now());
+    assert.equal(purchaseCalls,1);
+    assert.equal(finishCalls,1);
+    assert.match(text(),/Lifetime PayPlace Plus is active/);
+    assert.match(text(),/one-time Apple unlock doesn’t renew/);
+    assert.doesNotMatch(text(),/Stale monthly receipt/);
+    assert.doesNotMatch(text(),/Subscribe for|Your complimentary month has ended|Paid Plus renews monthly/);
+    await act(async()=>plus.refresh('buy'));
+    assert.equal(purchaseCalls,1);
+  } finally { if(renderer) await act(()=>renderer.unmount()); }
+});
+
 test('fee templates work from Bills, keep the selected fees, and do not replace edited drafts', async () => {
   const harness=appHarness({balance:100,bills:[],debts:[]});
   let renderer,pending;
@@ -1920,5 +2040,58 @@ test('Daddy laptop opens all three private inbox tabs after one owner code', asy
     assert.equal(seen.filter(route=>route==='verify').length,1);
     assert.ok(seen.some(route=>route.startsWith('daddy-messages')));
     assert.ok(seen.some(route=>route.startsWith('questions')));
+  } finally { if(renderer) await act(()=>renderer.unmount()); }
+});
+
+test('main neighborhood swipe stays native without per-frame React updates', async t => {
+  const {LivingNeighborhood}=appHarness();
+  let renderer, commits=0;
+  const host=(testID,type)=>renderer.root.findAll(n=>n.props.testID===testID&&n.type===type)[0];
+  try {
+    await act(async()=>{renderer=create(React.createElement(React.Profiler,{id:'map',onRender:()=>{commits++;}},
+      React.createElement(LivingNeighborhood,{mapOnly:true,reduceAnimation:true,onOpen:()=>{},showTreehouses:true})));});
+    await act(()=>host('neighborhood-panorama-viewport','View').props.onLayout({nativeEvent:{layout:{width:375}}}));
+    assert.ok(host('neighborhood-panorama-scroll','ScrollView').props.scrollEnabled);
+    assert.ok(host('map-pin-Annie','Pressable'));
+    const before=commits;
+    let callbacks=0;
+    for(let offset=6;offset<=240;offset+=6) {
+      const scroll=host('neighborhood-panorama-scroll','ScrollView').props.onScroll;
+      if(scroll) { callbacks++; await act(()=>scroll({nativeEvent:{contentOffset:{x:offset}}})); }
+    }
+    t.diagnostic('40 scroll samples: '+callbacks+' JS callbacks, '+(commits-before)+' React commits');
+    assert.equal(callbacks,0);
+    assert.equal(commits-before,0);
+  } finally { if(renderer) await act(()=>renderer.unmount()); }
+});
+
+test('compact map still pans from the current offset and only renders at its edges', async t => {
+  const {LivingNeighborhood}=appHarness();
+  const target=[]; let renderer, commits=0;
+  const host=(id,type)=>renderer.root.findAll(n=>n.props.testID===id&&n.type===type)[0];
+  const arrow=dir=>renderer.root.find(n=>n.type==='Pressable'&&n.props.accessibilityLabel==='Pan neighborhood '+dir);
+  const event=async x=>act(()=>host('neighborhood-panorama-scroll','ScrollView').props.onScroll({nativeEvent:{contentOffset:{x}}}));
+  try {
+    await act(async()=>{renderer=create(React.createElement(React.Profiler,{id:'compact-map',onRender:()=>{commits++;}},
+      React.createElement(LivingNeighborhood,{reduceAnimation:true})),{createNodeMock:node=>
+        node.props.testID==='neighborhood-panorama-scroll'?{scrollTo:action=>target.push(action)}:null});});
+    await act(()=>host('neighborhood-panorama-viewport','View').props.onLayout({nativeEvent:{layout:{width:375}}}));
+    assert.equal(arrow('left').props.disabled,true);
+    assert.equal(arrow('right').props.disabled,false);
+    await event(8);
+    assert.equal(arrow('left').props.disabled,false);
+    const before=commits;
+    for(let offset=12;offset<=240;offset+=6) await event(offset);
+    t.diagnostic('interior scrolling React commits: '+(commits-before));
+    assert.equal(commits-before,0);
+    await act(()=>arrow('right').props.onPress());
+    assert.equal(target.at(-1).x,318.75);
+    assert.equal(target.at(-1).animated,false);
+    await event(318.75);
+    assert.equal(arrow('right').props.disabled,true);
+    await act(()=>arrow('left').props.onPress());
+    assert.ok(Math.abs(target.at(-1).x-112.5)<1e-6);
+    await event(0);
+    assert.equal(arrow('left').props.disabled,true);
   } finally { if(renderer) await act(()=>renderer.unmount()); }
 });
