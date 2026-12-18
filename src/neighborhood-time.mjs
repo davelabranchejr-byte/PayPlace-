@@ -49,7 +49,7 @@ export function neighborhoodSeasonalCameos(date, dark = isNeighborhoodNight(date
   const year = date.getFullYear();
   const month = date.getMonth();
   const day = date.getDate();
-  if (month === 11 && day >= 20 && day <= 25 && dark) return ['santa'];
+  if (month === 11 && day >= 18 && day <= 25 && dark) return ['santa'];
   if (month === 9 && day >= 25 && dark) return ['witches', 'cashper'];
 
   // Compare calendar dates, so a daylight-saving change cannot shift a cameo window.

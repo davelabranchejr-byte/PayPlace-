@@ -204,11 +204,13 @@ test('the panorama pauses its day and night effects while a panel covers it or Q
   }
 });
 
+const flybyHasRudolph = cameo => cameo.findAllByType('View').some(node => node.props.testID === 'rudolph-red-nose');
+
 test('each seasonal cameo uses its own fitted sprite and stops in Quiet Mode', async () => {
   const { neighborhoodSeasonalCameos } = await import('../src/neighborhood-time.mjs');
   for (const [month, day, hour, expected] of [
     [3,5,12,['bunny']], [9,31,21,['witches','cashper']],
-    [10,26,12,['turkey']], [11,24,21,['santa']],
+    [10,26,12,['turkey']], [11,18,21,['santa']],
   ]) {
     const { Panorama } = harness(hour, true, new Date(2026, month, day, hour), neighborhoodSeasonalCameos);
     let renderer;
@@ -221,11 +223,28 @@ test('each seasonal cameo uses its own fitted sprite and stops in Quiet Mode', a
         const image = findCameo(kind).findByType('Image');
         assert.equal(image.props.source, `../assets/characters/cameo-${kind}.png`);
         assert.equal(image.props.resizeMode, 'contain');
+        if (kind === 'santa') assert.ok(flybyHasRudolph(findCameo(kind)));
       }
       await act(() => renderer.update(React.createElement(Panorama, {reduceAnimation:true})));
       for (const kind of expected) assert.equal(findCameo(kind), undefined);
     } finally { await act(() => renderer.unmount()); }
   }
+});
+
+test('Santa stays visible without animating when iPhone Reduce Motion is on', async () => {
+  const { neighborhoodSeasonalCameos } = await import('../src/neighborhood-time.mjs');
+  const { Panorama, animation } = harness(21, false, new Date(2026, 11, 18, 21), neighborhoodSeasonalCameos);
+  let renderer;
+  await act(async () => { renderer = create(React.createElement(Panorama)); });
+  try {
+    const frame = renderer.root.findAllByType('View').find(node => node.props.testID === 'neighborhood-panorama-artwork');
+    await act(() => frame.props.onLayout({nativeEvent:{layout:{width:335,height:335/3}}}));
+    const still = renderer.root.findAllByType('View').find(node => node.props.testID === 'neighborhood-santa-still');
+    assert.ok(still && flybyHasRudolph(still));
+    assert.equal(animation.started, 0);
+    await act(() => renderer.update(React.createElement(Panorama, {reduceAnimation:true})));
+    assert.equal(renderer.root.findAllByType('View').filter(node => node.props.testID === 'neighborhood-santa-still').length, 0);
+  } finally { await act(() => renderer.unmount()); }
 });
 
 test('lake beacon is steady at night, pulses for an unread notice and respects reduced motion',async()=>{

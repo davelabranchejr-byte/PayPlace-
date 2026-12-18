@@ -30,7 +30,10 @@ test('welcome artwork covers all months and ends holiday themes promptly', () =>
 test('seasonal cameos follow local holiday windows, movable dates, and darkness', () => {
   const cameos = (year, month, day, hour = 12) =>
     neighborhoodSeasonalCameos(new Date(year, month - 1, day, hour));
-  assert.deepEqual(cameos(2026, 12, 19, 21), []);
+  assert.deepEqual(cameos(2026, 12, 17, 21), []);
+  assert.deepEqual(cameos(2026, 12, 18), []);
+  assert.deepEqual(cameos(2026, 12, 18, 21), ['santa']);
+  assert.deepEqual(cameos(2026, 12, 25, 21), ['santa']);
   assert.deepEqual(cameos(2026, 12, 24), []);
   assert.deepEqual(cameos(2026, 12, 24, 21), ['santa']);
   assert.deepEqual(cameos(2026, 12, 26, 21), []);

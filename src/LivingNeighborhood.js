@@ -114,8 +114,8 @@ const skyPasses = {
     source: require('../assets/characters/cameo-airplane.png'), width: 38, height: 20 },
   'shooting-star': { wait: 7200, duration: 1050, rest: 25000, x: -0.19, y: 0.084 },
   saucer: { wait: 16000, duration: 4200, rest: 54000, x: 0.23, y: -0.035 },
-  santa: { wait: 11000, duration: 6600, rest: 36000, x: 0.30, y: -0.035,
-    source: require('../assets/characters/cameo-santa.png'), width: 62, height: 27 },
+  santa: { wait: 1500, duration: 7600, rest: 24000, x: 0.30, y: -0.035,
+    source: require('../assets/characters/cameo-santa.png'), width: 102, height: 34 },
   witches: { wait: 10500, duration: 5200, rest: 36500, x: -0.24, y: 0.033,
     source: require('../assets/characters/cameo-witches.png'), width: 49, height: 28 },
   cashper: { wait: 18500, duration: 5000, rest: 53000, x: 0.16, y: -0.052,
@@ -125,6 +125,12 @@ const skyPasses = {
   turkey: { wait: 9000, duration: 5400, rest: 38000, x: 0.11, y: 0.012,
     source: require('../assets/characters/cameo-turkey.png'), width: 35, height: 35, bob: 2 },
 };
+
+function SantaNose() {
+  return <View pointerEvents="none" testID="rudolph-red-nose" style={s.rudolphHalo}>
+    <View style={s.rudolphGlow}><View style={s.rudolphLight} /></View>
+  </View>;
+}
 
 function ScenePass({ kind, width }) {
   const travel = useRef(new Animated.Value(0)).current;
@@ -156,6 +162,7 @@ function ScenePass({ kind, width }) {
     }]}>
     {flight.source && <Image source={flight.source} resizeMode="contain" accessible={false}
       style={{ width: flight.width, height: flight.height }} />}
+    {kind === 'santa' && <SantaNose />}
     {kind === 'shooting-star' && <View style={s.star}>
       <View style={s.starHead} />
       <View style={s.starTrail} />
@@ -281,7 +288,8 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     animated: !reduce && !reduceAnimation,
   });
   const timeDescription = raining ? (dark ? 'Rain on the lantern-lit neighborhood.' : 'Rain on the neighborhood stone paths.') : dark ? 'PayPlace at night with lanterns and fireflies.' : 'PayPlace by day with butterflies.';
-  const description = `${timeDescription} ${neighborhoodWeatherNames[weatherKind]}${weather?.label ? ` in ${weather.label}` : ''}.`;
+  const santaVisible = active && !paused && !reduceAnimation && seasonalCameos.includes('santa');
+  const description = `${timeDescription} ${neighborhoodWeatherNames[weatherKind]}${weather?.label ? ` in ${weather.label}` : ''}.${santaVisible ? ' Santa’s sleigh is in the night sky, led by Rudolph.' : ''}`;
   const [lighthouse, ...otherLandmarks] = landmarks;
   const destinations = showTreehouses ? [lighthouse, spa, ...otherLandmarks, ...treehouses] : landmarks;
   return <>
@@ -304,6 +312,11 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
         {lateNight && <ScenePass kind="saucer" width={width} />}
         {seasonalCameos.map(kind => <ScenePass key={kind} kind={kind} width={width} />)}
       </>}
+      {santaVisible && reduce && width > 0 && <View testID="neighborhood-santa-still" style={[s.skyPass, s.santa]}>
+        <Image source={skyPasses.santa.source} accessible={false} resizeMode="contain"
+          style={{width: skyPasses.santa.width, height: skyPasses.santa.height}} />
+        <SantaNose />
+      </View>}
       {dark?<>
         {lamps.map(([x,y],index)=><Glow key={`lamp-${index}`} x={x} y={y} index={index} playing={playing}/>)}
         {!raining && flies.map(([x,y],index)=><Glow key={`fly-${index}`} x={x} y={y} index={index} playing={playing} firefly/>)}
@@ -425,6 +438,11 @@ const s=StyleSheet.create({
   starTrail: { width: 10, height: 2, backgroundColor: '#E7F1FFBA' },
   starTail: { width: 8, height: 1, borderRadius: 1, backgroundColor: '#B8D4FF55' },
   santa: { left: '30%', top: '19%' },
+  rudolphHalo: { position: 'absolute', left: '98%', top: '40%', marginLeft: -7, marginTop: -7,
+    width: 14, height: 14, borderRadius: 7, backgroundColor: '#FF294E55', alignItems: 'center', justifyContent: 'center' },
+  rudolphGlow: { width: 9, height: 9, borderRadius: 4.5, backgroundColor: '#FF234DCC', alignItems: 'center', justifyContent: 'center' },
+  rudolphLight: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#FF113B',
+    shadowColor: '#FF174B', shadowOpacity: 1, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
   witches: { left: '60%', top: '12%' },
   cashper: { left: '36%', top: '60%' },
   bunny: { left: '39%', bottom: '1%' },
