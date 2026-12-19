@@ -9,7 +9,7 @@ const {create,act}=require('react-test-renderer');
 global.IS_REACT_ACT_ENVIRONMENT=true;
 const flatten=style=>Object.assign({},...(Array.isArray(style)?style.flat(Infinity):[style]).filter(Boolean));
 function harness(hour=12, motionEnabled=false, date = new Date(2026,9,15,hour), seasonalCameos = () => [], runtime = {}){
-  const animation={started:0,stopped:0};
+  const animation={started:0,stopped:0,rides:[]};
   // Simulate the actual failure: natural source dimensions survive unless the
   // rendered Image explicitly overrides both width AND height.
   const Image=props=>React.createElement('Image',{...props,nativeBounds:flatten([{width:2048,height:1254},props.style])});
@@ -19,7 +19,7 @@ function harness(hour=12, motionEnabled=false, date = new Date(2026,9,15,hour), 
     Easing:{linear:'linear',sin:'sin',inOut:fn=>fn},
     Animated:{View:'AnimatedView',Image,Value:class{setValue(){} interpolate(){return 0;}},
       add(){return 0;},modulo(){return {interpolate(){return 0;}};},delay(){},
-      timing(){return {start(){},stop(){}};},sequence(){},loop(){return {start(){animation.started++;},stop(){animation.stopped++;}};}}};
+      timing(){return {start(){},stop(){}};},sequence(steps){return {start(callback){ if(callback) animation.rides.push({steps,callback}); },stop(){}};},loop(){return {start(){animation.started++;},stop(){animation.stopped++;}};}}};
   const cache=new Map();
   function load(name){
     const file=path.resolve(__dirname,'../src',name);
@@ -186,7 +186,7 @@ test('the panorama pauses its day and night effects while a panel covers it or Q
   }
 });
 
-const flybyHasRudolph = cameo => cameo.findAllByType('View').some(node => node.props.testID === 'rudolph-red-nose');
+const flybyHasRudolph = cameo => cameo.findAllByType('Image').some(node => node.props.testID === 'rudolph-red-nose' && node.props.source === '../assets/characters/cameo-santa.png');
 
 test('each seasonal cameo uses its own fitted sprite and stops in Quiet Mode', async () => {
   const { neighborhoodSeasonalCameos } = await import('../src/neighborhood-time.mjs');
@@ -202,10 +202,17 @@ test('each seasonal cameo uses its own fitted sprite and stops in Quiet Mode', a
       await act(() => frame.props.onLayout({nativeEvent:{layout:{width:335,height:335/3}}}));
       const findCameo = kind => renderer.root.findAllByType('AnimatedView').find(node => node.props.testID === `neighborhood-${kind}`);
       for (const kind of expected) {
-        const image = findCameo(kind).findByType('Image');
-        assert.equal(image.props.source, `../assets/characters/cameo-${kind}.png`);
-        assert.equal(image.props.resizeMode, 'contain');
-        if (kind === 'santa') assert.ok(flybyHasRudolph(findCameo(kind)));
+        const cameo = findCameo(kind);
+        if (kind === 'santa') {
+          const team = cameo.findByProps({testID:'santa-articulated-flight'});
+          const deer = team.findAllByType('AnimatedView').filter(({props}) => /^santa-reindeer-|^rudolph-red-nose$/.test(props.testID ?? ''));
+          assert.equal(deer.length, 3);
+          assert.equal(team.findAllByType('Image').filter(node => node.props.source.endsWith('-stride.png')).length, 3);
+        } else {
+          const image = cameo.findByType('Image');
+          assert.equal(image.props.source, `../assets/characters/cameo-${kind}.png`);
+          assert.equal(image.props.resizeMode, 'contain');
+        }
       }
       await act(() => renderer.update(React.createElement(Panorama, {reduceAnimation:true})));
       for (const kind of expected) assert.equal(findCameo(kind), undefined);
@@ -293,10 +300,14 @@ test('Daddy and the full cast are visible on Home even late at night with reduce
       'map-cast-daddy', 'map-cast-bobbie', 'map-cast-westley', 'map-cast-tate', 'map-cast-chapo',
       'map-cast-annie', 'map-cast-billiam', 'map-cast-em', 'map-cast-wyatt', 'map-cast-tomas',
     ]);
-    const daddy = cards[0];
-    const portrait = daddy.findByProps({ accessibilityRole: 'image' });
-    await act(() => portrait.props.onLayout({ nativeEvent: { layout: { width: 66, height: 66 } } }));
-    assert.equal(daddy.findByType('Image').props.source, '../assets/characters/references/family-reference.png');
+    for (const card of cards) {
+      const id=card.props.testID.slice('map-cast-'.length);
+      const artwork=card.findByType('Image').props;
+      assert.equal(artwork.source, `../assets/characters/headshots/${id}.jpg`);
+      assert.equal(artwork.resizeMode, 'contain', 'the whole signed portrait stays visible');
+      assert.equal(artwork.accessible, false, 'the card supplies the accessible label');
+      assert.equal(artwork.style.width,104); assert.equal(artwork.style.height,104);
+    }
     for (const card of cards.slice(0, 8)) {
       card.props.onPress();
       assert.match(card.props.accessibilityLabel, /^Meet /);
@@ -490,7 +501,7 @@ test('visible front doors and separate signs resolve to the same correct destina
   } finally {if(ui)await act(()=>ui.unmount());}
 });
 
-test('Christmas puts the wreath and colorful branches on Annie, without blocking the door',async()=>{
+test('Christmas lights and wreaths follow buildings and trees, never the road or touch targets',async()=>{
   const {Panorama}=harness(22,false,new Date(2026,11,19,22),()=>[],{welcomeTheme:()=> 'winter-holidays'});
   const opened=[];let ui;
   try{
@@ -501,8 +512,89 @@ test('Christmas puts the wreath and colorful branches on Annie, without blocking
     assert.ok(find('annie-door-wreath'));
     assert.equal(find('annie-door-wreath').props.source,'../assets/characters/seasonal/annie-door-wreath.png');
     assert.ok(find('annie-branch-lights').children.length>=20);
+    const roofLights=find('street-roof-lights');
+    assert.equal(roofLights.props.pointerEvents,'none');
+    assert.ok(roofLights.children.length>=25);
+    assert.ok(roofLights.children.every(bulb=>parseFloat(bulb.props.style[1].top)<50));
+    for (const place of ['Daddy','Tate','Calm','Boutique']) {
+      const wreath=find(`street-holiday-wreath-${place}`);
+      assert.ok(wreath && parseFloat(wreath.props.style.top)<60);
+      assert.equal(wreath.props.accessible,false);
+    }
     assert.equal(ui.root.findAllByType('Image').filter(x=>x.props.source==='../assets/characters/seasonal/decor-winter-holidays.png').length,0);
-    find('map-pin-Annie').props.onPress();
-    assert.deepEqual(opened,['Annie']);
+    for (const id of ['Annie','Tate','Daddy','Calm','Bobbie','Spa']) find(`map-pin-${id}`).props.onPress();
+    assert.deepEqual(opened,['Annie','Tate','Daddy','Calm','Bobbie','Spa']);
   }finally{if(ui)await act(()=>ui.unmount());}
+});
+
+test('street weather stays on measured cobblestones, lets doors work, and settles after snow', async () => {
+  const now = new Date(2026,11,21,19);
+  const { Panorama } = harness(19, false, now);
+  const opened = [];
+  const props = { mapOnly: true, showTreehouses: true, onOpen: id => opened.push(id) };
+  const state = (kind, label = 'Weather Test') => React.createElement(Panorama, {...props,sharedWeather:{kind,label}});
+  const has = id => renderer.root.findAllByType('View').find(node=>node.props.testID===`neighborhood-street-surface-${id}`);
+  let renderer;
+  await act(()=>{renderer=create(state('snow'));});
+  try {
+    assert.equal(has('snow'),undefined,'weather artwork waits for measured panorama');
+    const frame=renderer.root.findAllByType('View').find(node=>node.props.testID==='neighborhood-panorama-artwork');
+    await act(()=>frame.props.onLayout({nativeEvent:{layout:{width:960,height:640}}}));
+    const settled = has('snow');
+    assert.ok(settled);
+    assert.equal(settled.props.pointerEvents,'none');
+    assert.ok(settled.props.style.top > 410,'no snow asset is on doorways or sky');
+    assert.ok(settled.findByType('Image').props.source.endsWith('street-settled-snow.png'));
+    assert.equal(renderer.root.findByType('ScrollView').props.onScroll,undefined,'no JavaScript for native map swipes');
+    await act(()=>renderer.root.findByProps({testID:'map-pin-Annie'}).props.onPress());
+    assert.deepEqual(opened,['Annie']);
+    await act(()=>renderer.update(state('cloudy')));
+    assert.ok(has('snow-residue'));
+    assert.equal(has('snow'),undefined);
+    await act(()=>renderer.update(state('rain')));
+    assert.ok(has('rain').findByType('Image').props.source.endsWith('street-reflective-puddles.png'));
+    assert.equal(has('snow-residue'),undefined);
+    await act(()=>renderer.update(state('clear')));
+    assert.equal(has('rain'),undefined);
+    assert.equal(has('snow-residue'),undefined,'rain cleared earlier snowfall');
+    await act(()=>renderer.update(state('snow')));
+    assert.ok(has('snow'));
+    await act(()=>renderer.update(state('clear','Another Town')));
+    assert.equal(has('snow-residue'),undefined,'snow is restricted to the prior locality');
+  } finally {await act(()=>renderer.unmount());}
+});
+
+test('Tate basket travels down and up, opens one hideout, and offers a still route',async()=>{
+  for(const motion of [true,false]){
+    const {Panorama,animation}=harness(12,motion);
+    const visits=[];
+    const options={mapOnly:true,showTreehouses:true,onOpen:id=>visits.push(id)};
+    let ui;
+    await act(()=>{ui=create(React.createElement(Panorama,options));});
+    try{
+      const frame=ui.root.findAllByType('View').find(n=>n.props.testID==='neighborhood-panorama-artwork');
+      await act(()=>frame.props.onLayout({nativeEvent:{layout:{width:960,height:640}}}));
+      const button=()=>ui.root.findByProps({testID:'map-tate-basket'});
+      await act(()=>button().props.onPress());
+      if(motion){
+        assert.ok(ui.root.findByProps({testID:'tate-basket-in-motion'}));
+        assert.equal(button().props.accessibilityState.busy,true);
+        await act(()=>button().props.onPress());
+        assert.equal(animation.rides.length,1);
+        assert.equal(animation.rides[0].steps.length,3);
+        assert.equal(visits.length,0);
+        await act(()=>animation.rides[0].callback({finished:true}));
+        assert.equal(ui.root.findAllByProps({testID:'tate-basket-in-motion'}).length,0);
+        // A pending ride must not open the room after the map is covered.
+        await act(()=>button().props.onPress());
+        await act(()=>ui.update(React.createElement(Panorama,{...options,paused:true})));
+        await act(()=>animation.rides[1].callback({finished:true}));
+      } else {
+        assert.equal(animation.rides.length,0);
+      }
+      assert.deepEqual(visits,['Tate']);
+      await act(()=>ui.root.findByProps({testID:'map-pin-Tate'}).props.onPress());
+      assert.deepEqual(visits,['Tate','Tate']);
+    }finally{await act(()=>ui.unmount());}
+  }
 });

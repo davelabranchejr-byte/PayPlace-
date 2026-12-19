@@ -8,9 +8,12 @@ import { neighborhoodFireworksWindow, neighborhoodMidnight, scheduleNeighborhood
 import { Text } from './Privacy';
 import { isNeighborhoodNight, neighborhoodSeasonalCameos, neighborhoodWelcomeTheme } from './neighborhood-time.mjs';
 import { eveningCameoChance, SMORES_DISPLAY_MS, santaPortraitChance, SANTA_PORTRAITS_DISPLAY_MS, frostyChance } from './neighborhood-street-cameos.mjs';
+import { reindeerMotion, strideFrameWidth, strideFrameHeight } from './neighborhood-reindeer-gait.mjs';
 import { streetEntranceBoxes } from './neighborhood-street-entrances.mjs';
 import useNeighborhoodClock from './useNeighborhoodClock';
 import useNeighborhoodWeather from './useNeighborhoodWeather';
+import TateBasketLift from './TateBasketLift';
+import NeighborhoodStreetWeather from './NeighborhoodStreetWeather';
 import { NeighborhoodCast, NeighborhoodEffects, NeighborhoodWalkers, TownLife } from './NeighborhoodWorld';
 import { isNeighborhoodLeafSeason, neighborhoodResidents, neighborhoodWalkers, neighborhoodWeatherNames, seasonalNeighborhoodWeather } from './neighborhood-world.mjs';
 const streetMap = require('../assets/characters/payplace-lane-street-map.jpg');
@@ -27,7 +30,6 @@ const decorations = {
   easter: require('../assets/characters/seasonal/decor-easter.png'),
   'independence-day': require('../assets/characters/seasonal/decor-independence-day.png'),
   halloween: require('../assets/characters/seasonal/decor-halloween.png'),
-  'winter-holidays': require('../assets/characters/seasonal/decor-winter-holidays.png'),
   'new-year': require('../assets/characters/seasonal/decor-new-year.png'),
 };
 const seasonDecor = { easter: 'spring', 'independence-day': 'summer', thanksgiving: 'autumn',
@@ -42,12 +44,30 @@ const annieStrands = [
 ];
 const annieBulbs = ['#FF574F','#FFE180','#4BE6E1','#FF81CC','#A896FF','#98F375'];
 
-function AnnieChristmas({ dark, width, height }) {
+// The second layer follows painted woodwork at left, center, and right.
+const porchStrands = [
+  [[7.7,16.4],[9.4,18.1],[11.2,20.2],[13,22.0],[14.8,24.1],[16.6,26.0],[18.4,28.0],[20.3,30.2]], // Daddy's sloping fascia
+  [[14.1,16.5],[16.6,17.2],[18.8,17.6],[21.1,18.2],[23.7,18.6],[26.4,19.0],[29.1,19.5]], // Tate's balcony railing
+  [[80.9,26.6],[81.8,25.1],[82.7,23.8],[83.6,22.4],[84.6,21.3],[85.5,22.4],[86.5,23.9],[87.5,25.2],[88.5,26.5]], // Em's gable
+  [[89.2,47.0],[90.6,45.0],[92.0,42.9],[93.5,41.0],[94.9,39.2],[96.3,37.2]], // boutique roof trim
+];
+const laneWreaths = [
+  ['Daddy',11.9,50.3,1.65],
+  ['Tate',20.9,10.7,1.25],
+  ['Calm',64.7,55.2,1.05],
+  ['Boutique',92.9,58.3,1.40],
+];
+const lightStrands = [...annieStrands,...porchStrands];
+
+function StreetChristmas({ dark, width, height }) {
   return <View testID="annie-christmas-decor" pointerEvents="none" accessible={false}
     importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
     <Image testID="annie-door-wreath" source={require('../assets/characters/seasonal/annie-door-wreath.png')}
       style={s.annieDoorWreath} resizeMode="contain" accessible={false} />
-    {width>0 && height>0 && annieStrands.flatMap((strand,j)=>strand.slice(1).map(([x,y],i)=>{
+    {laneWreaths.map(([place,x,y,size])=><Image key={place} testID={`street-holiday-wreath-${place}`}
+      source={require('../assets/characters/seasonal/annie-door-wreath.png')} resizeMode="contain" accessible={false}
+      style={{position:'absolute',left:`${x-size/2}%`,top:`${y-size*0.75}%`,width:`${size}%`,aspectRatio:1}} />)}
+    {width>0 && height>0 && lightStrands.flatMap((strand,j)=>strand.slice(1).map(([x,y],i)=>{
       const [px,py]=strand[i];const dx=(x-px)*width/100,dy=(y-py)*height/100;
       return <View key={`wire-${j}-${i}`} style={[s.annieWire,{left:`${(px+x)/2}%`,top:`${(py+y)/2}%`,
         width:Math.hypot(dx,dy)+1,marginLeft:-Math.hypot(dx,dy)/2,transform:[{rotate:`${Math.atan2(dy,dx)}rad`}]}]} />;
@@ -60,11 +80,20 @@ function AnnieChristmas({ dark, width, height }) {
         </View>;
       }))}
     </View>
+    <View testID="street-roof-lights" pointerEvents="none" style={StyleSheet.absoluteFillObject}>
+      {porchStrands.flatMap((strand,j)=>strand.map(([x,y],i)=>{
+        const color=j===0||j===1 ? ['#FFE7AB','#FF6D58','#8EF3AF'][(i+j)%3] : '#FFE7AB';
+        return <View key={`${j}-${i}`} style={[s.porchLightHalo,{left:`${x}%`,top:`${y}%`,
+          backgroundColor:color+'40',opacity:dark ? 1 : 0.73}]}>
+          <View style={[s.porchLight,{backgroundColor:color,shadowColor:color,shadowOpacity:dark ? 0.9 : 0.35}]} />
+        </View>;
+      }))}
+    </View>
   </View>;
 }
 
 function MapDecorations({ theme, dark, street, width, height }) {
-  if (street && theme === 'winter-holidays') return <AnnieChristmas {...{dark,width,height}} />;
+  if (street && theme === 'winter-holidays') return <StreetChristmas {...{dark,width,height}} />;
   const seasonal = seasonDecor[theme] ?? theme;
   return <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants"
     style={[StyleSheet.absoluteFillObject, { opacity: dark ? 0.84 : 1 }]}>
@@ -249,9 +278,25 @@ const skyPasses = {
     source: require('../assets/characters/cameo-turkey.png'), width: 35, height: 35, bob: 2 },
 };
 
-function SantaNose() {
-  return <View pointerEvents="none" testID="rudolph-red-nose" style={s.rudolphHalo}>
-    <View style={s.rudolphGlow}><View style={s.rudolphLight} /></View>
+const strideArtwork = require('../assets/characters/santa-reindeer-stride.png');
+const sleighArtwork = require('../assets/characters/santa-sleigh-layer.png');
+
+function SantaFlight({ travel }) {
+  return <View pointerEvents="none" accessible={false} testID="santa-articulated-flight" style={s.santaFlight}>
+    <View style={s.santaReins} />
+    {reindeerMotion.map((deer, index) => (
+      <Animated.View key={deer.phase} testID={deer.lead ? 'rudolph-red-nose' : `santa-reindeer-${index}`}
+        style={[s.santaDeer, { left: deer.left, top: deer.top,
+          transform: [{ translateY: travel.interpolate(deer.liftCurve) }] }]}>
+        <Animated.View style={{ width: strideFrameWidth * 6, height: strideFrameHeight,
+          transform: [{ translateX: travel.interpolate(deer.poses) }] }}>
+          <Image source={strideArtwork} resizeMode="stretch" accessible={false}
+            style={{ width: strideFrameWidth * 6, height: strideFrameHeight }} />
+        </Animated.View>
+        {deer.lead && <View style={s.rudolphEmberHalo}><View style={s.rudolphEmber} /></View>}
+      </Animated.View>
+    ))}
+    <Image source={sleighArtwork} resizeMode="contain" accessible={false} style={s.santaSleigh} />
   </View>;
 }
 
@@ -283,9 +328,8 @@ function ScenePass({ kind, width }) {
         { translateY: vertical },
       ],
     }]}>
-    {flight.source && <Image source={flight.source} resizeMode="contain" accessible={false}
+    {kind === 'santa' ? <SantaFlight travel={travel} /> : flight.source && <Image source={flight.source} resizeMode="contain" accessible={false}
       style={{ width: flight.width, height: flight.height }} />}
-    {kind === 'santa' && <SantaNose />}
     {kind === 'shooting-star' && <View style={s.star}>
       <View style={s.starHead} />
       <View style={s.starTrail} />
@@ -466,6 +510,8 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
       ? previous : { width: layout.width, height: layout.height })}
     accessibilityLabel={description}>
     {mapOnly && dark && <View pointerEvents="none" accessible={false} style={[StyleSheet.absoluteFillObject, s.streetNight]} />}
+    {mapOnly && <NeighborhoodStreetWeather kind={weatherKind} locality={weather?.label || 'seasonal'}
+      timestamp={now.getTime()} {...{dark, width, height}} />}
     {mapOnly && <MapDecorations theme={theme} dark={dark} width={width} height={height} street />}
     <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
       {!mapOnly && <Waterfall playing={playing} />}
@@ -475,9 +521,8 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
         {seasonalCameos.map(kind => <ScenePass key={kind} kind={kind} width={width} />)}
       </>}
       {santaVisible && reduce && width > 0 && <View testID="neighborhood-santa-still" style={[s.skyPass, s.santa]}>
-        <Image source={skyPasses.santa.source} accessible={false} resizeMode="contain"
+        <Image testID="rudolph-red-nose" source={skyPasses.santa.source} accessible={false} resizeMode="contain"
           style={{width: skyPasses.santa.width, height: skyPasses.santa.height}} />
-        <SantaNose />
       </View>}
       {dark?<>
         {mapOnly ? <StreetNightLights clearSky={!raining && weatherKind !== 'snow'} playing={playing} />
@@ -494,6 +539,8 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     <LakeLighthouse night={dark} unread={lighthouseUnread} animate={playing} street={mapOnly} />
     <EncouragementSpot place="town" style={mapOnly ? { left: '69%', top: '72%' } : { left: '73%' }} />
     <NeighborhoodWalkers {...{ walkers, playing, width, height, onMeet, raining }} street={mapOnly} />
+    {mapOnly && onOpen && <TateBasketLift {...{width,height,dark,onOpen}}
+      enabled={active && !paused && !jubilee} motion={!reduce && !reduceAnimation} />}
     {onOpen && destinations.map(({ id, caption, label, x, y }, index) => {
       const unread = id === 'Lighthouse' && lighthouseUnread;
       if (mapOnly) {
@@ -610,6 +657,9 @@ const s=StyleSheet.create({
     justifyContent:'center',alignItems:'center'},
   annieBulb:{width:4,height:5,borderRadius:3,borderWidth:0.6,borderColor:'#FFF0BA',shadowRadius:4,
     shadowOffset:{width:0,height:0}},
+  porchLightHalo:{position:'absolute',width:7,height:7,borderRadius:4,marginLeft:-3.5,marginTop:-3.5,
+    justifyContent:'center',alignItems:'center'},
+  porchLight:{width:3,height:4,borderRadius:2,shadowRadius:3,shadowOffset:{width:0,height:0}},
   streetPressed: { borderColor: '#FFE4A1', borderWidth: 2, borderRadius: 14, backgroundColor: '#FFE4A14D' },
   tower: { width: '100%', height: '100%' },
   // Align the beam texture's origin (515, 44) with the glass at (92, 57)
@@ -660,11 +710,14 @@ const s=StyleSheet.create({
   starTrail: { width: 10, height: 2, backgroundColor: '#E7F1FFBA' },
   starTail: { width: 8, height: 1, borderRadius: 1, backgroundColor: '#B8D4FF55' },
   santa: { left: '30%', top: '19%' },
-  rudolphHalo: { position: 'absolute', left: '98%', top: '40%', marginLeft: -7, marginTop: -7,
-    width: 14, height: 14, borderRadius: 7, backgroundColor: '#FF294E55', alignItems: 'center', justifyContent: 'center' },
-  rudolphGlow: { width: 9, height: 9, borderRadius: 4.5, backgroundColor: '#FF234DCC', alignItems: 'center', justifyContent: 'center' },
-  rudolphLight: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#FF113B',
-    shadowColor: '#FF174B', shadowOpacity: 1, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
+  santaFlight: { width: 102, height: 34 },
+  santaDeer: { position: 'absolute', width: strideFrameWidth, height: strideFrameHeight, overflow: 'hidden' },
+  rudolphEmberHalo: { position: 'absolute', left: 20.1, top: 5.2, width: 3.3, height: 3.3,
+    borderRadius: 1.65, backgroundColor: '#F23D345A', alignItems: 'center', justifyContent: 'center' },
+  rudolphEmber: { width: 1.65, height: 1.65, borderRadius: 0.83, backgroundColor: '#FF4B40' },
+  santaSleigh: { position: 'absolute', width: 38, height: 29, left: 0, bottom: 0 },
+  santaReins: { position: 'absolute', left: 24, top: 16, width: 65, height: 1,
+    backgroundColor: '#96775980', transform: [{ rotate: '-12deg' }] },
   witches: { left: '60%', top: '12%' },
   cashper: { left: '36%', top: '60%' },
   bunny: { left: '39%', bottom: '1%' },

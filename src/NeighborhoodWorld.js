@@ -7,6 +7,7 @@ import { Text, TextInput } from './Privacy';
 import { isWeatherZip } from './neighborhood-local-weather.mjs';
 import { neighborhoodResidents, neighborhoodWalkRoute, neighborhoodWeatherNames } from './neighborhood-world.mjs';
 import useNeighborhoodClock from './useNeighborhoodClock';
+import { daddyPorchRoute, streetWalkerScale } from './neighborhood-street-perspective.mjs';
 
 const sprites = {
   daddy: { grip: [0.67, 0.54], source: require('../assets/characters/town-daddy.png'), walk: require('../assets/characters/town-daddy-walk.png'), scale: 1, stepMs: 84 },
@@ -57,9 +58,27 @@ function ResidentArt({ id, size }) {
 
 const castOrder = ['daddy', 'bobbie', 'westley', 'tate', 'chapo', 'annie', 'billiam', 'em'];
 const lighthouseCast = [
-  { id: 'wyatt', name: 'Wyatt', source: require('../assets/characters/lighthouse-wyatt.png') },
-  { id: 'tomas', name: 'Tomas', source: require('../assets/characters/lighthouse-tomas.png') },
+  { id: 'wyatt', name: 'Wyatt' },
+  { id: 'tomas', name: 'Tomas' },
 ];
+// Family-approved signed portraits, separately cropped and sized for this strip.
+const castHeadshots = {
+  daddy: require('../assets/characters/headshots/daddy.jpg'),
+  bobbie: require('../assets/characters/headshots/bobbie.jpg'),
+  westley: require('../assets/characters/headshots/westley.jpg'),
+  tate: require('../assets/characters/headshots/tate.jpg'),
+  chapo: require('../assets/characters/headshots/chapo.jpg'),
+  annie: require('../assets/characters/headshots/annie.jpg'),
+  billiam: require('../assets/characters/headshots/billiam.jpg'),
+  em: require('../assets/characters/headshots/em.jpg'),
+  wyatt: require('../assets/characters/headshots/wyatt.jpg'),
+  tomas: require('../assets/characters/headshots/tomas.jpg'),
+};
+function CastHeadshot({ id }) {
+  return <View style={s.castPortrait} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Image source={castHeadshots[id]} resizeMode="contain" accessible={false} fadeDuration={0} style={s.castImage} />
+  </View>;
+}
 
 export function NeighborhoodCast({ residents, onMeet, onOpen }) {
   const cast = castOrder.map(id => residents.find(resident => resident.id === id)).filter(Boolean);
@@ -71,17 +90,13 @@ export function NeighborhoodCast({ residents, onMeet, onOpen }) {
       {cast.map(resident => <Pressable key={resident.id} accessibilityRole="button"
         accessibilityLabel={`Meet ${resident.name}`} testID={`map-cast-${resident.id}`} style={s.castCard}
         onPress={() => onMeet(resident)}>
-        {portraits[resident.id]
-          ? <View style={s.castPortrait} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <CharacterArtwork source={portraits[resident.id]} style={s.castImage} resizeMode="contain" />
-          </View>
-          : <ResidentArt id={resident.id} size={66} />}
+        <CastHeadshot id={resident.id} />
         <Text style={s.castName}>{resident.name}</Text>
       </Pressable>)}
       {lighthouseCast.map(keeper => <Pressable key={keeper.id} accessibilityRole="button"
         accessibilityLabel={`Visit ${keeper.name} at the lighthouse`} testID={`map-cast-${keeper.id}`} style={s.castCard}
         onPress={() => onOpen('Lighthouse')}>
-        <Image source={keeper.source} resizeMode="contain" accessible={false} style={s.castImage} />
+        <CastHeadshot id={keeper.id} />
         <Text style={s.castName}>{keeper.name}</Text>
       </Pressable>)}
     </ScrollView>
@@ -104,7 +119,7 @@ export function RoomVisitors({ destination }) {
   </View>;
 }
 
-function Walker({ resident, route, sprite, width, height, index, onMeet, raining }) {
+function Walker({ resident, route, sprite, width, height, index, onMeet, raining, perspective }) {
   const progress = useRef(new Animated.Value(0)).current;
   const [walking, setWalking] = useState(false);
   const walkLength = route.reduce((length, [x, y], step) => {
@@ -132,7 +147,8 @@ function Walker({ resident, route, sprite, width, height, index, onMeet, raining
   }, [duration, index, progress, resident.path]);
 
   if (!walking) return null;
-  const size = Math.max(28, height * 0.16) * sprite.scale;
+  const projected = perspective ? streetWalkerScale(route,height,sprite.scale) : null;
+  const size = projected ? projected.artworkHeight : Math.max(28, height * 0.16) * sprite.scale;
   const facing = route[0][0] > route.at(-1)[0] ? -1 : 1;
   const inputRange = route.reduce((timeline, [x, y], step) => {
     if (step === 0) return timeline;
@@ -144,6 +160,15 @@ function Walker({ resident, route, sprite, width, height, index, onMeet, raining
     <View style={[s.walkerShadow, { left: size * 0.24, width: size * 0.52 }]} />
     <WalkArtwork sprite={sprite} size={size} facing={facing} raining={raining} />
   </View>;
+  const sizedArtwork = projected ? <Animated.View testID={`walker-perspective-${resident.id}`}
+    pointerEvents="box-none"
+    style={{ width:size, height:size, transformOrigin:'50% 100%',
+      transform:[{ scale:progress.interpolate({inputRange,outputRange:projected.scales}) }] }}>
+    {onMeet ? <Pressable style={s.walkerTarget} hitSlop={4} accessibilityRole="button"
+      accessibilityLabel={`${resident.name}, ${resident.job}. ${resident.activity}`} onPress={() => onMeet(resident)}>
+      {artwork}
+    </Pressable> : artwork}
+  </Animated.View> : null;
   return <Animated.View pointerEvents={onMeet ? "box-none" : "none"}
     testID={`town-walker-${resident.id}`} style={[s.walker, {
     opacity: progress.interpolate({ inputRange: [0, 0.06, 0.92, 1], outputRange: [0, 1, 1, 0] }),
@@ -152,10 +177,10 @@ function Walker({ resident, route, sprite, width, height, index, onMeet, raining
       { translateY: progress.interpolate({ inputRange, outputRange: route.map(([, y]) => height * y - size) }) },
     ],
   }]}>
-    {onMeet ? <Pressable style={s.walkerTarget} hitSlop={4} accessibilityRole="button"
+    {sizedArtwork ?? (onMeet ? <Pressable style={s.walkerTarget} hitSlop={4} accessibilityRole="button"
       accessibilityLabel={`${resident.name}, ${resident.job}. ${resident.activity}`} onPress={() => onMeet(resident)}>
       {artwork}
-    </Pressable> : artwork}
+    </Pressable> : artwork)}
   </Animated.View>;
 }
 
@@ -163,7 +188,7 @@ const streetWalks = {
   Billiam: [[.52,.78],[.535,.717],[.57,.657],[.58,.632]],
   Annie: [[.49,.81],[.495,.751],[.485,.691],[.473,.651]],
   Calm: [[.59,.775],[.61,.73],[.638,.68],[.653,.617]],
-  Daddy: [[.31,.94],[.275,.84],[.237,.787],[.213,.761]],
+  Daddy: daddyPorchRoute,
   Chapo: [[.40,.795],[.378,.731],[.353,.652],[.347,.543]],
   Westley: [[.39,.80],[.36,.68],[.331,.577],[.304,.547]],
   Tate: [[.39,.80],[.363,.69],[.336,.61],[.316,.59]],
@@ -183,7 +208,7 @@ export function NeighborhoodWalkers({ walkers, playing, width, height, onMeet, r
       ? resident.path === 'mail-out' ? [...streetRoute].reverse() : streetRoute
       : oldRoute;
     return sprite && route && <Walker key={`${resident.id}-${resident.destination}-${resident.path}`}
-      {...{ resident, route, sprite, width, height, index, onMeet, raining }} />;
+      perspective={Boolean(street && streetRoute)} {...{ resident, route, sprite, width, height, index, onMeet, raining }} />;
   });
 }
 
@@ -307,9 +332,9 @@ const s = StyleSheet.create({
   cast: { backgroundColor: '#FFF8EA', borderBottomColor: '#DFD3B6', borderBottomWidth: 1, paddingTop: 9 },
   castTitle: { color: '#173C50', fontSize: 17, fontWeight: '900', marginLeft: 12, marginBottom: 6 },
   castRow: { paddingHorizontal: 12, paddingBottom: 10, gap: 7 },
-  castCard: { width: 90, minHeight: 93, alignItems: 'center', padding: 4, borderRadius: 13, borderColor: '#D7C9E4', borderWidth: 1, backgroundColor: '#FBF6FF' },
-  castPortrait: { width: 66, height: 66, alignItems: 'center', justifyContent: 'center', borderRadius: 8, overflow: 'hidden' },
-  castImage: { width: 66, height: 66 },
+  castCard: { width: 114, minHeight: 132, alignItems: 'center', padding: 4, borderRadius: 13, borderColor: '#D7C9E4', borderWidth: 1, backgroundColor: '#FBF6FF' },
+  castPortrait: { width: 104, height: 104, alignItems: 'center', justifyContent: 'center', borderRadius: 8, overflow: 'hidden' },
+  castImage: { width: 104, height: 104 },
   castName: { fontSize: 13, fontWeight: '800', textAlign: 'center', color: '#173C50', marginTop: 3 },
   walker: { position: 'absolute', top: 0, left: 0 },
   walkerShadow: { position: 'absolute', bottom: 0, height: 3, borderRadius: 3, backgroundColor: '#25192D66' },
