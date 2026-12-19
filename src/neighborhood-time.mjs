@@ -12,7 +12,7 @@ export function neighborhoodWelcomeTheme(date = new Date()) {
   const year = date.getFullYear();
   const today = Date.UTC(year, month, day);
   const thanksgiving = 22 + (4 - new Date(Date.UTC(year, 10, 1)).getUTCDay() + 7) % 7;
-  if ((month === 11 && day >= 30) || (month === 0 && day <= 2)) return 'new-year';
+  if ((month === 11 && day >= 26) || (month === 0 && day <= 2)) return 'new-year';
   if (neighborhoodSeasonalCameos(date, false).includes('bunny')) return 'easter';
   if (month === 6 && day <= 7) return 'independence-day';
   if (today >= Date.UTC(year, 10, thanksgiving - 5) && today <= Date.UTC(year, 10, thanksgiving + 3)) return 'thanksgiving';

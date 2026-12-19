@@ -8,12 +8,12 @@ const React=require('react');
 const {create,act}=require('react-test-renderer');
 global.IS_REACT_ACT_ENVIRONMENT=true;
 const flatten=style=>Object.assign({},...(Array.isArray(style)?style.flat(Infinity):[style]).filter(Boolean));
-function harness(hour=12, motionEnabled=false, date = new Date(2026,9,15,hour), seasonalCameos = () => []){
+function harness(hour=12, motionEnabled=false, date = new Date(2026,9,15,hour), seasonalCameos = () => [], runtime = {}){
   const animation={started:0,stopped:0};
   // Simulate the actual failure: natural source dimensions survive unless the
   // rendered Image explicitly overrides both width AND height.
   const Image=props=>React.createElement('Image',{...props,nativeBounds:flatten([{width:2048,height:1254},props.style])});
-  const ui={Image,useWindowDimensions:()=>({width:390,height:844,fontScale:1}),View:'View',TouchableOpacity:'TouchableOpacity',Pressable:'Pressable',ScrollView:'ScrollView',Text:'Text',StyleSheet:{create:s=>s,absoluteFillObject:{position:'absolute'}},
+  const ui={Image,useWindowDimensions:()=>({width:390,height:844,fontScale:1}),View:'View',Modal:'Modal',TouchableOpacity:'TouchableOpacity',Pressable:'Pressable',ScrollView:'ScrollView',Text:'Text',StyleSheet:{create:s=>s,absoluteFillObject:{position:'absolute'}},
     AppState:{currentState:'active',addEventListener:()=>({remove(){}})},
     AccessibilityInfo:{isReduceMotionEnabled:async()=>!motionEnabled,addEventListener:()=>({remove(){}})},
     Easing:{linear:'linear',sin:'sin',inOut:fn=>fn},
@@ -27,16 +27,17 @@ function harness(hour=12, motionEnabled=false, date = new Date(2026,9,15,hour), 
     const module={exports:{}};cache.set(file,module);
     const code=babel.transformSync(fs.readFileSync(file,'utf8'),{configFile:false,babelrc:false,
       plugins:['@babel/plugin-transform-react-jsx','@babel/plugin-transform-modules-commonjs']}).code;
-    vm.runInNewContext(code,{module,exports:module.exports,setTimeout,clearTimeout,setInterval,clearInterval,require:dep=>{
+    vm.runInNewContext(code,{module,exports:module.exports,setTimeout,clearTimeout,setInterval,clearInterval,...runtime,require:dep=>{
     if (dep === './MascotTouchable') return { MascotTouchable: 'TouchableOpacity', MascotPressable: 'Pressable' };
     if (dep === './Encouragement') return { EncouragementSpot: () => null };
       if(dep==='react')return React;
       if(dep==='@expo/vector-icons')return {Ionicons:'Ionicons'};
       if(dep==='react-native')return ui;
+      if(dep==='expo-video')return {VideoView:'VideoView',useVideoPlayer:()=>({status:'loading',addListener:()=>({remove(){}}),pause(){}})};
       if(dep==='./Privacy')return {Text:'Text'};
       if(dep==='./useNeighborhoodClock')return {__esModule:true,default:()=>date};
       if(dep==='./neighborhood-time.mjs')return {neighborhoodWelcomeTheme:()=> 'halloween',isNeighborhoodNight:()=>hour>=18||hour<6,neighborhoodSeasonalCameos:seasonalCameos,neighborhoodWelcomeLocations:require("../src/neighborhood-time.mjs").neighborhoodWelcomeLocations};
-      if(dep.endsWith('.png')||dep.endsWith('.jpeg')||dep.endsWith('.jpg'))return dep;
+      if(dep.endsWith('.png')||dep.endsWith('.jpeg')||dep.endsWith('.jpg')||dep.endsWith('.mp4'))return dep;
       if(dep.endsWith('.mjs'))return require(path.resolve(path.dirname(file),dep));
       if(dep.startsWith('./'))return load(dep.slice(2)+'.js');
       throw new Error('Unexpected dependency '+dep);
@@ -111,7 +112,7 @@ test('the neighborhood can pan by swipe or by its left and right controls', asyn
   } finally { if (renderer) await act(() => renderer.unmount()); }
 });
 
-test('numbered map pins and the separate location key work in both orientations', async () => {
+test('street map uses eleven non-overlapping named touch targets without a numbered key', async () => {
   const { Panorama } = harness();
   const visits = [];
   let renderer;
@@ -119,51 +120,33 @@ test('numbered map pins and the separate location key work in both orientations'
   try {
     const viewport = renderer.root.findByProps({ testID: 'neighborhood-panorama-viewport' });
     const frame = renderer.root.findAllByType('View').find(node => node.props.testID === 'neighborhood-panorama-artwork');
-    const key = renderer.root.findByProps({ testID: 'neighborhood-map-key' });
-    for (const width of [390, 844, 320]) {
-      await act(() => viewport.props.onLayout({ nativeEvent: { layout: { width } } }));
+    assert.equal(renderer.root.findAllByProps({testID:'neighborhood-map-key'}).length, 0);
+    const expected = ['Lighthouse','Spa','Billiam','Calm','Westley','Tate','Chapo','Annie','Bobbie','Cabaret','Daddy'];
+    for (const width of [320, 390, 844, 1024]) {
+      await act(() => viewport.props.onLayout({nativeEvent:{layout:{width}}}));
       const sceneWidth = flatten(frame.props.style).width;
-      assert.equal(sceneWidth, Math.max(740, width));
+      const sceneHeight = sceneWidth / 1.5;
+      await act(() => frame.props.onLayout({nativeEvent:{layout:{width:sceneWidth,height:sceneHeight}}}));
+      assert.equal(sceneWidth, Math.max(960, width));
       assert.equal(renderer.root.findByType('ScrollView').props.scrollEnabled, width < sceneWidth);
+      assert.equal(frame.findByProps({testID:'neighborhood-panorama-artwork-image'}).props.source, '../assets/characters/payplace-lane-street-map.jpg');
       const pins = frame.findAllByType('Pressable').filter(node => node.props.testID?.startsWith('map-pin-'));
-      const links = key.findAllByType('Pressable');
-      assert.equal(pins.length, 11);
-      assert.equal(links.length, pins.length);
-      assert.equal(links[1].props.testID, 'map-place-Spa');
-      assert.equal(links[1].findAllByType('Text')[1].props.children, 'Em’s Pet Spa');
-      const targets = [];
-      for (const [index, pin] of pins.entries()) {
+      assert.deepEqual(pins.map(pin=>pin.props.testID.slice(8)),expected);
+      assert.match(pins.find(pin=>pin.props.testID==='map-pin-Westley').props.accessibilityLabel, /Westley’s Den/);
+      const boxes = [];
+      for (const pin of pins) {
         const id = pin.props.testID.slice(8);
-        assert.equal(pin.findByType('Text').props.children, index + 1, 'no name covers the artwork');
-        const style = flatten(pin.props.style);
-        assert.equal(style.position, 'absolute');
-        assert.equal(style.minHeight, 44);
-        let box;
-        if (id === 'Annie') {
-          const left = sceneWidth * parseFloat(style.left) / 100;
-          const bottom = sceneWidth / 3 * (1 - parseFloat(style.bottom) / 100);
-          box = [left, bottom - sceneWidth / 3 * parseFloat(style.height) / 100,
-            left + sceneWidth * parseFloat(style.width) / 100, bottom];
-          assert.match(pin.props.accessibilityHint, /red door in her trunk/);
-          assert.equal(pin.findByType('Image').props.source, '../assets/characters/town-annie-oak.png');
-          assert.ok(box[2] < sceneWidth * 0.26, 'Annie stays just left of the mailbox');
-        } else {
-          assert.equal(style.width, 44);
-          const x = sceneWidth * parseFloat(style.left) / 100;
-          const y = sceneWidth / 3 * parseFloat(style.top) / 100;
-          box = [x - 22, y - 22, x + 22, y + 22];
-        }
-        const [l, t, r, b] = box;
-        assert.ok(l >= 0 && t >= 0 && r <= sceneWidth && b <= sceneWidth / 3);
-        assert.ok(targets.every(([pl, pt, pr, pb]) => pl >= r || pr <= l || pt >= b || pb <= t), 'map targets never overlap');
-        targets.push(box);
-        pin.props.onPress();
-        assert.equal(visits.at(-1), id);
-        assert.equal(links[index].props.testID, `map-place-${id}`);
-        assert.equal(links[index].findAllByType('Text')[0].props.children, index + 1);
-        assert.ok(links[index].findAllByType('Text')[1].props.children);
-        links[index].props.onPress();
-        assert.equal(visits.at(-1), id);
+        assert.equal(pin.findAllByType('Text').length, 0);
+        assert.match(pin.props.accessibilityLabel, /^(Visit |Tap the mailbox)/);
+        const fn=pin.props.style, style=flatten(fn({pressed:false}));
+        assert.equal(style.position,'absolute');
+        assert.equal(style.width,44); assert.equal(style.minHeight,44); assert.equal(style.marginLeft,-22); assert.equal(style.marginTop,-22);
+        const x=sceneWidth*parseFloat(style.left)/100,y=sceneHeight*parseFloat(style.top)/100;
+        const [l,t,r,b]=[x-22,y-22,x+22,y+22];
+        assert.ok(l>=0&&t>=0&&r<=sceneWidth&&b<=sceneHeight);
+        assert.ok(boxes.every(([pl,pt,pr,pb])=>pl>=r||pr<=l||pt>=b||pb<=t),'non-overlapping doors');
+        boxes.push([l,t,r,b]);
+        pin.props.onPress(); assert.equal(visits.at(-1),id);
       }
     }
   } finally { await act(() => renderer.unmount()); }
@@ -259,14 +242,14 @@ test('lake beacon is steady at night, pulses for an unread notice and respects r
         assert.equal(beacon.findByType('Image').props.source, '../assets/characters/lighthouse-lantern-beam.png');
         assert.equal(flatten(beacon.props.style).backgroundColor, undefined);
       }
-      const label=renderer.root.findAllByType('Pressable').find(n=>n.props.accessibilityLabel==='Visit Wyatt and Tomas’s Lighthouse');
+      const label=renderer.root.findAllByType('Pressable').find(n=>n.props.testID==='map-pin-Lighthouse');
       assert.equal(!!label.props.accessibilityHint,unread);
       label.props.onPress();assert.deepEqual(visited,['Lighthouse']);
     }finally{if(renderer)await act(()=>renderer.unmount());}
   }
 });
 
-test('rain uses wet paths and shelters the walking residents, including after weather or motion changes', async () => {
+test('rain preserves the street artwork and shelters the walking residents, including after weather or motion changes', async () => {
   for (const [hour, light] of [[8, 'day'], [18, 'night']]) {
     const {Panorama} = harness(hour, true, new Date(2026, 6, 13, hour, 0));
     const render = (kind, reduceAnimation = false) => React.createElement(Panorama, {
@@ -280,15 +263,15 @@ test('rain uses wet paths and shelters the walking residents, including after we
       const frame = find('neighborhood-panorama-artwork')[0];
       await act(() => frame.props.onLayout({nativeEvent: {layout: {width: 810, height: 270}}}));
       await act(async () => { await new Promise(resolve => setTimeout(resolve, 35)); });
-      assert.equal(ground(), '../assets/characters/weather/rainy-' + light + '.jpg');
+      assert.equal(ground(), '../assets/characters/payplace-lane-street-map.jpg');
       assert.equal(find('town-weather-rain').length, 1);
       assert.equal(find('town-weather-rain')[0].findAllByType('Image').length, 2);
       assert.ok(find('walker-rain-umbrella').length > 0);
       await act(() => renderer.update(render('rain', true)));
-      assert.equal(ground(), '../assets/characters/weather/rainy-' + light + '.jpg');
+      assert.equal(ground(), '../assets/characters/payplace-lane-street-map.jpg');
       assert.equal(find('town-weather-rain').length, 0);
       await act(() => renderer.update(render('clear')));
-      assert.equal(ground(), '../assets/characters/neighborhood-panorama-' + light + '.png');
+      assert.equal(ground(), '../assets/characters/payplace-lane-street-map.jpg');
       assert.equal(find('walker-rain-umbrella').length, 0);
       assert.equal(find('town-weather-rain').length, 0);
     } finally { if (renderer) await act(() => renderer.unmount()); }
@@ -332,7 +315,7 @@ test('Daddy and the full cast are visible on Home even late at night with reduce
 test('the December welcome reveals Annie and Billiam on a narrow phone unless a lighthouse alert takes priority', async () => {
   const { Panorama } = harness();
   const calls = [];
-  const props = { mapOnly: true, reduceAnimation: true, openingTheme: 'winter-holidays' };
+  const props = { mapOnly: true, reduceAnimation: true, };
   let renderer;
   const flush = () => act(() => new Promise(resolve => setTimeout(resolve, 5)));
   try {
@@ -343,10 +326,129 @@ test('the December welcome reveals Annie and Billiam on a narrow phone unless a 
       await act(() => renderer.root.findByProps({testID:'neighborhood-panorama-viewport'}).props.onLayout({nativeEvent:{layout:{width}}}));
       await flush();
       const x = calls.at(-1);
-      assert.ok(x <= 740 * .144 && x + width >= 740 * .26);
+      assert.ok(x <= 960 * .474 - 22 && x + width >= 960 * .584 + 22);
     }
     await act(() => renderer.update(React.createElement(Panorama, {...props, lighthouseUnread:true})));
     await flush();
-    assert.equal(calls.at(-1), 155);
+    assert.equal(calls.at(-1), 960*.671-430/2);
   } finally { if (renderer) await act(() => renderer.unmount()); }
+});
+
+test('the illustrated map has soft night lights, clear-sky stars and no daytime or reduced-motion twinkle', async()=>{
+  const render=async(hour,kind,opts={})=>{
+    const {Panorama}=harness(hour,true,new Date(2026,6,13,hour));
+    const element=(extra={})=>React.createElement(Panorama,{mapOnly:true,showTreehouses:true,
+      sharedWeather:{kind},onOpen(){},...opts,...extra});
+    let renderer;
+    await act(async()=>{renderer=create(element());});
+    const layer=id=>renderer.root.findAll(n=>typeof n.type==='string'&&n.props.testID===id);
+    try {
+      if(hour===12){
+        assert.equal(layer('street-night-lights').length,0);
+        assert.equal(layer('lane-night-stars-a').length,0);
+        return;
+      }
+      const night=layer('street-night-lights')[0];
+      assert.ok(night);
+      assert.equal(night.props.pointerEvents,'none');
+      const bulbs=layer('lane-night-lights')[0];
+      assert.equal(bulbs.props.pointerEvents,'none');
+      assert.notEqual(flatten(bulbs.props.style).opacity,0.87);
+      assert.equal(layer('lane-night-stars-a').length,kind==='rain'?0:1);
+      assert.equal(layer('lane-night-stars-b').length,kind==='rain'?0:1);
+      for (const setting of [{reduceAnimation:true},{paused:true}]) {
+        await act(()=>renderer.update(element(setting)));
+        assert.equal(flatten(layer('lane-night-lights')[0].props.style).opacity,0.87);
+        if(kind!=='rain')assert.equal(flatten(layer('lane-night-stars-a')[0].props.style).opacity,0.87);
+      }
+      assert.equal(layer('map-pin-Annie').length,1);
+    }finally{await act(()=>renderer.unmount());}
+  };
+  await render(12,'clear');
+  await render(22,'clear');
+  await render(22,'rain');
+});
+
+
+test('street cameos stay decorative and disappear when the map is covered', async()=>{
+  for(const [hour,id,weather] of [[20,'annie-smores-cameo','clear'],[18,'annie-holiday-carolers-cameo','clear'],[13,'santa-portraits-cameo','clear'],[14,'frosty-hat-tip-cameo','snow']]){
+    const delayed=new Map();let key=0;
+    const runtime={Math:Object.assign(Object.create(Math),{random:()=>.05}),
+      setTimeout(fn,ms){delayed.set(++key,{fn,ms});return key;},
+      clearTimeout(key){delayed.delete(key);}};
+    const {Panorama}=harness(hour,true,new Date(2026,11,20,hour),()=>[],runtime);
+    const render=extra=>React.createElement(Panorama,{mapOnly:true,showTreehouses:true,onOpen(){},
+      sharedWeather:{kind:weather},reduceAnimation:true,...extra});
+    let ui;
+    try {
+      await act(()=>{ui=create(render());});
+      const frame=ui.root.findAllByType('View').find(node=>node.props.testID==='neighborhood-panorama-artwork');
+      await act(()=>frame.props.onLayout({nativeEvent:{layout:{width:960,height:640}}}));
+      const reveal=[...delayed.values()].find(x=>x.ms>6000);
+      assert.ok(reveal,'dry eligible visit queues an occasional cameo');
+      assert.equal(ui.root.findAllByType('Image').filter(n=>n.props.testID===id).length,0);
+      await act(()=>reveal.fn());
+      const cameo=ui.root.findAllByType('Image').find(n=>n.props.testID===id);
+      assert.ok(cameo); assert.equal(cameo.props.pointerEvents,'none'); assert.equal(cameo.props.accessible,false);
+      if(weather==='snow') assert.match(cameo.props.source,/frosty-tip-cameo/,'Reduce Motion uses a still hat-tip pose');
+      await act(()=>ui.update(render({paused:true})));
+      assert.equal(ui.root.findAllByType('Image').filter(n=>n.props.testID===id).length,0);
+      assert.equal(ui.root.findAllByType('Pressable').filter(n=>n.props.testID?.startsWith('map-pin-')).length,11);
+    } finally {if(ui)await act(()=>ui.unmount());}
+  }
+});
+
+
+test('Frosty changes from ordinary snowman to hat tip only after his daytime arrival', async()=>{
+  const delayed=new Map();let key=0;
+  class LaterDate extends Date { static now() { return Date.now()+60*60*1000; } }
+  const runtime={Date:LaterDate,Math:Object.assign(Object.create(Math),{random:()=>.05}),
+    setTimeout(fn,ms){delayed.set(++key,{fn,ms});return key;},
+    clearTimeout(key){delayed.delete(key);}};
+  const {Panorama}=harness(12,true,new Date(2026,11,21,12),()=>[],runtime);
+  let ui;
+  try{
+    await act(()=>{ui=create(React.createElement(Panorama,{mapOnly:true,sharedWeather:{kind:'snow'}}));});
+    const frame=ui.root.findAllByType('View').find(n=>n.props.testID==='neighborhood-panorama-artwork');
+    await act(()=>frame.props.onLayout({nativeEvent:{layout:{width:960,height:640}}}));
+    const picture=()=>ui.root.findAllByType('Image').find(n=>n.props.testID==='frosty-hat-tip-cameo');
+    assert.equal(picture(),undefined);
+    await act(()=>[...delayed.values()].find(x=>x.ms>7000).fn());
+    assert.match(picture().props.source,/frosty-still-cameo/);
+    await act(()=>[...delayed.values()].find(x=>x.ms===1900).fn());
+    assert.match(picture().props.source,/frosty-tip-cameo/);
+  }finally{if(ui)await act(()=>ui.unmount());}
+});
+
+test('New Year starts with Tate’s basket, then shows the replay still with Reduce Motion', async()=>{
+  const delayed=new Map();let seq=0;
+  let now=new Date(2026,11,31,23,59,55).getTime();
+  class JubileeDate extends Date {static now(){return now;}}
+  const runtime={Date:JubileeDate,setTimeout(fn,ms){delayed.set(++seq,{fn,ms});return seq;},
+    clearTimeout(id){delayed.delete(id);}};
+  const {Panorama}=harness(23,false,new Date(now),()=>[],runtime);
+  let ui;
+  const find=id=>ui.root.findAll(n=>typeof n.type==='string'&&n.props.testID===id)[0];
+  try{
+    await act(()=>{ui=create(React.createElement(Panorama,{mapOnly:true,showTreehouses:true,onOpen(){},sharedWeather:{kind:'clear'}}));});
+    await act(()=>find('neighborhood-panorama-artwork').props.onLayout({nativeEvent:{layout:{width:960,height:640}}}));
+    assert.equal(find('tate-new-year-sock-drop'),undefined);
+    now+=5000;
+    await act(()=>[...delayed.values()].find(x=>x.ms===5000).fn());
+    assert.ok(find('tate-new-year-sock-drop'));
+    assert.equal(find('tate-new-year-sock-drop').props.pointerEvents,'none');
+    assert.equal(find('neighborhood-fireworks-show'),undefined);
+    await act(()=>[...delayed.values()].find(x=>x.ms===1350).fn());
+    assert.ok(find('neighborhood-fireworks-still'));
+    assert.equal(find('neighborhood-fireworks-video'),undefined);
+  }finally{if(ui)await act(()=>ui.unmount());}
+});
+
+test('New Year replay does not start when Quiet Mode is enabled', async()=>{
+  const {Panorama}=harness(0,true,new Date(2027,0,1,0,1));
+  let ui;
+  try{
+    await act(()=>{ui=create(React.createElement(Panorama,{mapOnly:true,reduceAnimation:true}));});
+    assert.equal(ui.root.findAllByProps({testID:'neighborhood-fireworks-replay'}).length,0);
+  }finally{if(ui)await act(()=>ui.unmount());}
 });

@@ -52,3 +52,10 @@ test('seasonal cameos follow local holiday windows, movable dates, and darkness'
   assert.deepEqual(cameos(2026, 10, 31, 21), ['witches', 'cashper']);
   assert.deepEqual(cameos(2026, 11, 1, 0), []);
 });
+
+test('New Year decorations switch after Christmas and finish after January 2',()=>{
+  assert.equal(neighborhoodWelcomeTheme(new Date(2026,11,25,23,59)),'winter-holidays');
+  assert.equal(neighborhoodWelcomeTheme(new Date(2026,11,26,0,0)),'new-year');
+  assert.equal(neighborhoodWelcomeTheme(new Date(2027,0,2,23,59)),'new-year');
+  assert.equal(neighborhoodWelcomeTheme(new Date(2027,0,3,0,0)),'winter');
+});

@@ -1286,7 +1286,7 @@ test('compact money pages keep entries visible and open forms and neighborhood e
     assert.ok(renderer.root.find(node => node.type?.name === 'BilliamHome'));
     assert.equal(button('Open Home').props.accessibilityState.selected, true);
     await press('Back to Neighborhood');
-    await press('Tap the bridge to visit Calm Garden');
+    await press('Visit Calm Garden from the map');
     const calm = renderer.root.find(node => node.type?.name === 'CalmScreen');
     await press('Open Annie stories');
     await press('Show me another story');

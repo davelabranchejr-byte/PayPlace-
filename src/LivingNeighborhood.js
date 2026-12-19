@@ -1,14 +1,18 @@
 import { EncouragementSpot } from './Encouragement';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Easing, Image, Pressable, ScrollView, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import FittedArtwork from './FittedArtwork';
+import NeighborhoodJubilee, { TateBasketDrop, TATE_OPENING_MS } from './NeighborhoodJubilee';
+import { neighborhoodFireworksWindow, neighborhoodMidnight, scheduleNeighborhoodMidnight } from './neighborhood-fireworks.mjs';
 import { Text } from './Privacy';
-import { isNeighborhoodNight, neighborhoodSeasonalCameos, neighborhoodWelcomeTheme, neighborhoodWelcomeLocations } from './neighborhood-time.mjs';
+import { isNeighborhoodNight, neighborhoodSeasonalCameos, neighborhoodWelcomeTheme } from './neighborhood-time.mjs';
+import { eveningCameoChance, SMORES_DISPLAY_MS, santaPortraitChance, SANTA_PORTRAITS_DISPLAY_MS, frostyChance } from './neighborhood-street-cameos.mjs';
 import useNeighborhoodClock from './useNeighborhoodClock';
 import useNeighborhoodWeather from './useNeighborhoodWeather';
 import { NeighborhoodCast, NeighborhoodEffects, NeighborhoodWalkers, TownLife } from './NeighborhoodWorld';
 import { isNeighborhoodLeafSeason, neighborhoodResidents, neighborhoodWalkers, neighborhoodWeatherNames, seasonalNeighborhoodWeather } from './neighborhood-world.mjs';
+const streetMap = require('../assets/characters/payplace-lane-street-map.jpg');
 const day=require('../assets/characters/neighborhood-panorama-day.png');
 const night=require('../assets/characters/neighborhood-panorama-night.png');
 const rainyDay = require('../assets/characters/weather/rainy-day.jpg');
@@ -23,22 +27,110 @@ const decorations = {
   'independence-day': require('../assets/characters/seasonal/decor-independence-day.png'),
   halloween: require('../assets/characters/seasonal/decor-halloween.png'),
   'winter-holidays': require('../assets/characters/seasonal/decor-winter-holidays.png'),
+  'new-year': require('../assets/characters/seasonal/decor-new-year.png'),
 };
 const seasonDecor = { easter: 'spring', 'independence-day': 'summer', thanksgiving: 'autumn',
   halloween: 'autumn', 'winter-holidays': 'winter', 'new-year': 'winter' };
-const holidayDecor = { 'new-year': 'winter-holidays' };
+const holidayDecor = { 'new-year': 'new-year' };
 
-function MapDecorations({ theme, dark }) {
+function MapDecorations({ theme, dark, street }) {
   const seasonal = seasonDecor[theme] ?? theme;
   return <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants"
     style={[StyleSheet.absoluteFillObject, { opacity: dark ? 0.84 : 1 }]}>
-    {[[3, 75], [30, 79], [50, 81], [89, 77]].map(([left, top]) =>
+    {(street ? [[1, 79], [25, 83], [66, 83], [90, 76]] : [[3, 75], [30, 79], [50, 81], [89, 77]]).map(([left, top]) =>
       <Image key={left} source={decorations[seasonal]} resizeMode="contain" style={[s.decor, { left: `${left}%`, top: `${top}%` }]} />)}
-    {seasonDecor[theme] && [13, 45, 87].map(left =>
+    {seasonDecor[theme] && (street ? [8, 38, 78] : [13, 45, 87]).map(left =>
       <Image key={left} source={decorations[holidayDecor[theme] ?? theme] ?? decorations[seasonal]}
         resizeMode="contain" style={[s.decor, { left: `${left}%`, top: '75%' }]} />)}
   </View>;
 }
+// Anchors are normalized to the street illustration. The clear-sky pockets
+// sit between the oak canopy and mountain ridge, never over the labels or homes.
+const laneStars = [
+  [[57.9,18.0],[60.4,15.6],[65.1,13.0],[68.2,12.3],[73.7,10.7],[80.4,8.3],[85.6,8.9],[92.7,11.5]],
+  [[59.1,16.3],[63.3,15.2],[66.5,13.7],[69.3,15.1],[75.0,8.3],[78.7,11.9],[84.7,12.5],[89.5,10.2],[95.4,13.9]],
+];
+const laneLanterns = [[13.7,38.1],[19.5,11.7],[25.9,11.9],[42.3,49.5],[52.0,49.5],[79.7,32.8],[91.0,32.9],[75.5,54.2],[90.9,55.8]];
+const laneFairyLights = [[76.0,48.7],[77.5,47.7],[79.4,46.9],[81.2,46.3],[83.3,46.1],[85.2,46.5],[87.0,47.2],[88.9,48.1]];
+
+function LaneShimmer({ kind, points, playing, duration, delay = 0 }) {
+  const lit = useRef(new Animated.Value(0.80)).current;
+  useEffect(() => {
+    lit.setValue(0.8);
+    if (!playing) return;
+    const cycle = Animated.loop(Animated.sequence([
+      Animated.timing(lit, { toValue: 0.32, duration, delay, useNativeDriver: true, isInteraction: false }),
+      Animated.timing(lit, { toValue: 1, duration: duration + 450, useNativeDriver: true, isInteraction: false }),
+    ]));
+    cycle.start();
+    return () => { cycle.stop(); lit.setValue(0.8); };
+  }, [delay, duration, lit, playing]);
+  const stars = kind !== 'lights';
+  return <Animated.View testID={`lane-night-${kind}`} pointerEvents="none" importantForAccessibility="no-hide-descendants"
+    accessible={false} style={[StyleSheet.absoluteFillObject, { opacity: playing ? lit : 0.87 }]}>
+    {points.map(([x,y],index) => <View key={x} style={[stars ? s.laneStar : s.laneFairy,
+      { left: `${x}%`, top: `${y}%` }, stars && index % 4 === 0 && s.laneBrightStar]} />)}
+  </Animated.View>;
+}
+
+function StreetNightLights({ clearSky, playing }) {
+  return <View testID="street-night-lights" pointerEvents="none" importantForAccessibility="no-hide-descendants"
+    accessible={false} style={StyleSheet.absoluteFillObject}>
+    {clearSky && <><LaneShimmer kind="stars-a" points={laneStars[0]} playing={playing} duration={2050} />
+      <LaneShimmer kind="stars-b" points={laneStars[1]} playing={playing} duration={2700} delay={350} /></>}
+    {laneLanterns.map(([x,y]) => <View key={x} style={[s.laneLantern, { left: `${x}%`, top: `${y}%` }]}>
+      <View style={s.laneLanternMiddle} /><View style={s.laneLanternCore} />
+    </View>)}
+    <LaneShimmer kind="lights" points={laneFairyLights} playing={playing} duration={2300} delay={500} />
+  </View>;
+}
+
+const lastStreetCameo = { evening: -Infinity, santaPortraits: -Infinity, frosty: -Infinity };
+const streetCameos = {
+  evening: { choose:eveningCameoChance },
+  caroling: { display:8400, testID:'annie-holiday-carolers-cameo',
+    source:require('../assets/characters/annie-holiday-carolers-cameo.png') },
+  smores: { display:SMORES_DISPLAY_MS, testID:'annie-smores-cameo',
+    source:require('../assets/characters/annie-smores-cameo.png') },
+  santaPortraits: { choose:santaPortraitChance, display:SANTA_PORTRAITS_DISPLAY_MS, testID:'santa-portraits-cameo',
+    source:require('../assets/characters/santa-portraits-cameo.png') },
+  frosty: { choose:frostyChance, display:8000, testID:'frosty-hat-tip-cameo',
+    source:require('../assets/characters/frosty-still-cameo.png'),
+    activeSource:require('../assets/characters/frosty-tip-cameo.png') },
+};
+
+function StreetCameo({ kind, month, day, hour, dark, dry, snowy, eligible, motion }) {
+  const [visibleKind, setVisibleKind] = useState(null);
+  const [tipped, setTipped] = useState(false);
+  const cameo = streetCameos[kind];
+  useEffect(() => {
+    if (!eligible) return;
+    const result = cameo.choose({month, day, hour, night:dark, dry, snowy, now:Date.now(),
+      lastOpportunity:lastStreetCameo[kind], roll:Math.random(), delayRoll:Math.random(), choiceRoll:Math.random()});
+    if (!result) return;
+    lastStreetCameo[kind] = result.at;
+    if (result.delayMs === null) return;
+    let hide;
+    const selectedKind = result.kind ?? kind;
+    const reveal = setTimeout(() => {
+      setVisibleKind(selectedKind);
+      hide = setTimeout(() => setVisibleKind(null), streetCameos[selectedKind].display);
+    }, result.delayMs);
+    return () => { clearTimeout(reveal); clearTimeout(hide); setVisibleKind(null); };
+  }, [cameo, day, dark, dry, eligible, hour, kind, month, snowy]);
+  useEffect(() => {
+    if (visibleKind !== 'frosty' || !motion) return;
+    const tip = setTimeout(() => setTipped(true), 1900);
+    return () => { clearTimeout(tip); setTipped(false); };
+  }, [motion, visibleKind]);
+  if (!visibleKind || !eligible || !dry || (kind === 'evening' ? !dark : dark)) return null;
+  const visibleCameo = streetCameos[visibleKind];
+  return <Image testID={visibleCameo.testID} pointerEvents="none" accessible={false}
+    importantForAccessibility="no-hide-descendants" resizeMode="contain"
+    source={visibleCameo.activeSource && (!motion || tipped) ? visibleCameo.activeSource : visibleCameo.source}
+    style={visibleKind === 'caroling' ? s.annieCarolers : visibleKind === 'smores' ? s.annieSmores : visibleKind === 'frosty' ? s.frosty : s.santaPortraits} />;
+}
+
 const lamps=[[3,32],[10.4,25],[30.6,24],[48.6,34],[65.2,31],[80.2,17],[95.4,36]];
 const flies=[[19,61],[28,72],[36,51],[44,77],[54,66],[61,55],[70,76],[80,61]];
 function Glow({x,y,index,playing,firefly=false}) {
@@ -193,9 +285,17 @@ const treehouses = [
   { id: 'Daddy', caption: 'Daddy’s House', x: 39, y: 81 },
 ];
 const spa = { id: 'Spa', caption: 'Em’s Pet Spa', x: 66.5, y: 86 };
+// Centers in the exact 1536 × 1024 approved street artwork; anchored to entrances
+// or the physical mailbox. The compact panorama retains its own positions.
+const streetEntrances = {
+  Lighthouse: [67.1, 23.5], Spa: [84.5, 35.5], Billiam: [58.4, 55.8],
+  Calm: [65.4, 55.9], Westley: [29, 46.3], Tate: [22.8, 13.9],
+  Chapo: [34.4, 47.8], Annie: [47.4, 54.0], Bobbie: [93.5, 65.6],
+  Cabaret: [82.8, 62.9], Daddy: [12, 60.3],
+};
 
 // Anchor the base to the distant lake, behind the bridge in both panoramas.
-function LakeLighthouse({ night, unread, animate }) {
+function LakeLighthouse({ night, unread, animate, street }) {
   const pulse = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (!unread || !animate) return;
@@ -207,13 +307,13 @@ function LakeLighthouse({ night, unread, animate }) {
     return () => { cycle.stop(); pulse.setValue(1); };
   }, [unread, animate, pulse]);
 
-  return <View pointerEvents="none" accessible={false} style={s.islet}>
+  return <View pointerEvents="none" accessible={false} style={[s.islet, street && s.streetIslet]}>
       {(night || unread) && <Animated.View testID="lighthouse-beacon"
         style={[s.beam, { opacity: unread && animate ? pulse : 1 }]}>
         <Image source={require('../assets/characters/lighthouse-lantern-beam.png')}
           resizeMode="stretch" accessible={false} style={s.tower} />
       </Animated.View>}
-      <Image source={require('../assets/characters/lighthouse-islet.png')} style={s.tower} resizeMode="contain" accessible={false} />
+      {!street && <Image source={require('../assets/characters/lighthouse-islet.png')} style={s.tower} resizeMode="contain" accessible={false} />}
     </View>;
 }
 
@@ -224,7 +324,9 @@ export function NeighborhoodTownLife({ weatherZip, weather, onWeatherZip, onOpen
     onOpen={onOpen} onWeatherZip={onWeatherZip} />;
 }
 
-export default function LivingNeighborhood({ reduceAnimation = false, paused = false, onOpen, weatherZip, sharedWeather, showTreehouses = false, mapOnly = false, lighthouseUnread = false, onMeet, openingTheme }) {
+let lastCelebratedMidnight = null;
+
+export default function LivingNeighborhood({ reduceAnimation = false, paused = false, onOpen, weatherZip, sharedWeather, showTreehouses = false, mapOnly = false, lighthouseUnread = false, onMeet }) {
   const { width: windowWidth } = useWindowDimensions();
   const now = useNeighborhoodClock();
   const localWeather = useNeighborhoodWeather(mapOnly ? undefined : weatherZip);
@@ -234,6 +336,17 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   const residents = neighborhoodResidents(now);
   const [reduce,setReduce]=useState(true);
   const [active,setActive]=useState(AppState.currentState==='active');
+  const [jubilee,setJubilee]=useState(null);
+  const [jubileeMusic,setJubileeMusic]=useState(false);
+  const musicPreference=useRef(false);
+  musicPreference.current=jubileeMusic;
+  const [jubileeError,setJubileeError]=useState(false);
+  const stopJubilee=useCallback(()=>setJubilee(null),[]);
+  const failJubilee=useCallback(()=>{setJubileeError(true);stopJubilee();},[stopJubilee]);
+  const startJubilee=useCallback((music)=>{
+    setJubileeError(false);
+    setJubilee({stage:'basket',music});
+  },[]);
   const scroll = useRef(null);
   const [viewportWidth, setViewportWidth] = useState(0);
   const offset = useRef(0);
@@ -249,26 +362,52 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   },[]);
   const dark=isNeighborhoodNight(now);
   const raining = weatherKind === 'rain';
-  const panorama = raining ? (dark ? rainyNight : rainyDay) : (dark ? night : day);
+  const panorama = mapOnly ? streetMap : raining ? (dark ? rainyNight : rainyDay) : (dark ? night : day);
   const theme = neighborhoodWelcomeTheme(now);
   const hour = now.getHours();
   const lateNight = dark && (hour >= 23 || hour < 5);
   const seasonalCameos = neighborhoodSeasonalCameos(now, dark);
   const walkers = neighborhoodWalkers(residents, now);
-  const playing=active&&!reduce&&!reduceAnimation&&!paused;
+  const jubileeWindow = neighborhoodFireworksWindow(now, dark);
+  const jubileeAllowed = mapOnly && active && !paused && !reduceAnimation;
+  const midnight = jubileeAllowed && jubileeWindow === 'midnight' ? neighborhoodMidnight(now) : null;
+  useEffect(()=>{
+    if(!jubileeAllowed)stopJubilee();
+  },[jubileeAllowed,stopJubilee]);
+  useEffect(()=>{
+    if(midnight===null)return;
+    return scheduleNeighborhoodMidnight(midnight, timestamp=>{
+      if(AppState.currentState!=='active'||lastCelebratedMidnight===timestamp)return;
+      lastCelebratedMidnight=timestamp;
+      startJubilee(musicPreference.current);
+    }, {now:Date.now,schedule:setTimeout,cancel:clearTimeout});
+  },[midnight,startJubilee]);
+  useEffect(()=>{
+    if(!jubileeAllowed||jubilee?.stage!=='basket')return;
+    const later=setTimeout(()=>setJubilee(value=>value?.stage==='basket'?{...value,stage:'fireworks'}:value),
+      reduce ? 1350 : TATE_OPENING_MS+150);
+    return ()=>clearTimeout(later);
+  },[jubilee?.stage,jubileeAllowed,reduce]);
+  const playing=active&&!reduce&&!reduceAnimation&&!paused&&!jubilee;
   // Leave room for the 44-point map targets, without tying artwork size to text settings.
   const sceneWidth = mapOnly
-    ? Math.max(viewportWidth || windowWidth, 740)
+    ? Math.max(viewportWidth || windowWidth, 960)
     : Math.max(viewportWidth, Math.min(viewportWidth * 1.85, 960));
+  const aspect = mapOnly ? 1.5 : 3;
   const scrollEnd = Math.max(0, sceneWidth - viewportWidth);
   useEffect(() => {
     if (!mapOnly) return;
     // On a narrow phone, start where Annie and Billiam can both be seen.
-    const focus = lighthouseUnread ? 0.5 : (openingTheme && neighborhoodWelcomeLocations[openingTheme]) || 0.36;
+    const focus = lighthouseUnread ? 0.671 : 0.526;
     const x = Math.max(0, Math.min(scrollEnd, sceneWidth * focus - viewportWidth / 2));
     const frame = setTimeout(() => scroll.current?.scrollTo({ x, animated: false }), 0);
     return () => clearTimeout(frame);
-  }, [mapOnly, openingTheme, lighthouseUnread, scrollEnd, sceneWidth, viewportWidth]);
+  }, [mapOnly, lighthouseUnread, scrollEnd, sceneWidth, viewportWidth]);
+  useEffect(()=>{
+    if(jubileeAllowed&&jubilee?.stage==='basket'&&viewportWidth>0){
+      scroll.current?.scrollTo({x:Math.max(0,Math.min(scrollEnd,sceneWidth*.326-viewportWidth/2)),animated:false});
+    }
+  },[jubilee?.stage,jubileeAllowed,sceneWidth,scrollEnd,viewportWidth]);
   // Full-screen map has no pan buttons, so native scrolling needs no JS event.
   // The compact view tracks position without rendering until a button changes.
   const updatePanEdges = x => {
@@ -289,11 +428,11 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   });
   const timeDescription = raining ? (dark ? 'Rain on the lantern-lit neighborhood.' : 'Rain on the neighborhood stone paths.') : dark ? 'PayPlace at night with lanterns and fireflies.' : 'PayPlace by day with butterflies.';
   const santaVisible = active && !paused && !reduceAnimation && seasonalCameos.includes('santa');
-  const description = `${timeDescription} ${neighborhoodWeatherNames[weatherKind]}${weather?.label ? ` in ${weather.label}` : ''}.${santaVisible ? ' Santa’s sleigh is in the night sky, led by Rudolph.' : ''}`;
+  const description = `${mapOnly ? (dark ? 'PayPlace Lane after dark, with glowing lanterns and lights. Swipe to explore and tap doors or signs.' : 'PayPlace Lane. Swipe to explore and tap doors or signs.') : timeDescription} ${neighborhoodWeatherNames[weatherKind]}${weather?.label ? ` in ${weather.label}` : ''}.${santaVisible ? ' Santa’s sleigh is in the night sky, led by Rudolph.' : ''}`;
   const [lighthouse, ...otherLandmarks] = landmarks;
   const destinations = showTreehouses ? [lighthouse, spa, ...otherLandmarks, ...treehouses] : landmarks;
   return <>
-  <View style={[s.viewport, mapOnly && { borderRadius: 0, height: sceneWidth / 3 }]}
+  <View style={[s.viewport, mapOnly && { borderRadius: 0, height: sceneWidth / aspect }]}
     onLayout={({ nativeEvent: { layout } }) => setViewportWidth(layout.width)} testID="neighborhood-panorama-viewport">
   <ScrollView ref={scroll} horizontal nestedScrollEnabled directionalLockEnabled showsHorizontalScrollIndicator={false}
     scrollEnabled={scrollEnd > 0} contentContainerStyle={mapOnly ? s.mapCenter : undefined}
@@ -301,12 +440,13 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     scrollEventThrottle={mapOnly ? undefined : 32}
     onScroll={mapOnly ? undefined : event => updatePanEdges(event.nativeEvent.contentOffset.x)}
     testID="neighborhood-panorama-scroll">
-  <FittedArtwork accessible={false} source={panorama} style={[s.scene, sceneWidth > 0 && { width: sceneWidth }]} aspectRatio={3} testID="neighborhood-panorama-artwork" onLayout={({ nativeEvent: { layout } }) => setBounds(previous => previous.width === layout.width && previous.height === layout.height
+  <FittedArtwork accessible={false} source={panorama} style={[s.scene, sceneWidth > 0 && { width: sceneWidth }]} aspectRatio={aspect} testID="neighborhood-panorama-artwork" onLayout={({ nativeEvent: { layout } }) => setBounds(previous => previous.width === layout.width && previous.height === layout.height
       ? previous : { width: layout.width, height: layout.height })}
     accessibilityLabel={description}>
-    {mapOnly && <MapDecorations theme={theme} dark={dark} />}
+    {mapOnly && dark && <View pointerEvents="none" accessible={false} style={[StyleSheet.absoluteFillObject, s.streetNight]} />}
+    {mapOnly && <MapDecorations theme={theme} dark={dark} street />}
     <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
-      <Waterfall playing={playing} />
+      {!mapOnly && <Waterfall playing={playing} />}
       {playing && width > 0 && <>
         {!raining && <ScenePass key={dark ? 'night' : 'day'} kind={dark ? 'shooting-star' : 'airplane'} width={width} />}
         {lateNight && <ScenePass kind="saucer" width={width} />}
@@ -318,16 +458,32 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
         <SantaNose />
       </View>}
       {dark?<>
-        {lamps.map(([x,y],index)=><Glow key={`lamp-${index}`} x={x} y={y} index={index} playing={playing}/>)}
+        {mapOnly ? <StreetNightLights clearSky={!raining && weatherKind !== 'snow'} playing={playing} />
+          : lamps.map(([x,y],index)=><Glow key={`lamp-${index}`} x={x} y={y} index={index} playing={playing}/>)}
         {!raining && flies.map(([x,y],index)=><Glow key={`fly-${index}`} x={x} y={y} index={index} playing={playing} firefly/>)}
       </>:!raining && [0,1].map(index=><Butterfly key={index} index={index} width={width} playing={playing}/>)}
       <NeighborhoodEffects weather={weatherKind} {...{leaves, dark, playing, width, height}} />
     </View>
-    <LakeLighthouse night={dark} unread={lighthouseUnread} animate={playing} />
-    <EncouragementSpot place="town" style={{ left: '73%' }} />
-    <NeighborhoodWalkers {...{ walkers, playing, width, height, onMeet, raining }} />
+    {mapOnly && (dark ? ['evening'] : [weatherKind === 'snow' ? 'frosty' : 'santaPortraits']).map(kind =>
+      <StreetCameo key={kind} kind={kind} month={now.getMonth()} day={now.getDate()} hour={hour} dark={dark}
+        dry={weatherKind !== 'rain' && (kind === 'frosty' || weatherKind !== 'snow')}
+        snowy={weatherKind === 'snow'} eligible={active && !paused && !jubilee && width > 0} motion={playing} />)}
+    {jubileeAllowed && jubilee?.stage==='basket' && width>0 && height>0 && <TateBasketDrop {...{width,height}} motion={!reduce}/>}
+    <LakeLighthouse night={dark} unread={lighthouseUnread} animate={playing} street={mapOnly} />
+    <EncouragementSpot place="town" style={mapOnly ? { left: '69%', top: '72%' } : { left: '73%' }} />
+    <NeighborhoodWalkers {...{ walkers, playing, width, height, onMeet, raining }} street={mapOnly} />
     {onOpen && destinations.map(({ id, caption, label, x, y }, index) => {
       const unread = id === 'Lighthouse' && lighthouseUnread;
+      if (mapOnly) {
+        const [left, top] = streetEntrances[id];
+        return <Pressable key={id} testID={`map-pin-${id}`} accessibilityRole="button"
+          accessibilityLabel={id === 'Calm' ? 'Visit Calm Garden from the map' : label || `Visit ${caption} from the map`}
+          accessibilityHint={id === 'Annie' ? 'Enter through the red door in her trunk' : unread ? 'New message from Wyatt and Tomas' : undefined}
+          onPress={() => onOpen(id)} style={({ pressed }) => [s.pinTarget,
+            { left: `${left}%`, top: `${top}%` }, pressed && s.streetPressed]}>
+          {unread && <View pointerEvents="none" accessible={false} style={s.unreadDot} />}
+        </Pressable>;
+      }
       if (id === 'Annie') return <Pressable key={id} testID="map-pin-Annie"
         accessibilityRole="button" accessibilityLabel="Visit Annie’s House from the map"
         accessibilityHint="Enter through the red door in her trunk"
@@ -348,8 +504,23 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   </FittedArtwork>
   </ScrollView>
   </View>
+  {jubileeAllowed && jubilee?.stage==='fireworks' &&
+    <NeighborhoodJubilee motion={!reduce} withMusic={jubilee.music} onStop={stopJubilee} onError={failJubilee} />}
+  {jubileeAllowed && jubileeWindow && <View style={s.jubileeControls}>
+    <Text style={s.jubileeHint}>{jubileeWindow==='midnight'
+      ? 'Tate drops his sock basket at midnight. Keep the map open.' : 'Happy New Year from PayPlace Lane.'}</Text>
+    {!reduce && <Pressable accessibilityRole="switch" accessibilityState={{checked:jubileeMusic}}
+      accessibilityLabel="New Year fireworks music" onPress={()=>setJubileeMusic(value=>!value)} style={s.jubileeButton}>
+      <Text style={s.jubileeLabel}>{jubileeMusic?'Fireworks music: on':'Fireworks music: off'}</Text>
+    </Pressable>}
+    {jubileeWindow==='replay' && <Pressable accessibilityRole="button" testID="neighborhood-fireworks-replay"
+      onPress={()=>startJubilee(jubileeMusic)} style={s.jubileeButton}>
+      <Text style={s.jubileeLabel}>Replay Tate’s countdown and fireworks</Text>
+    </Pressable>}
+    {jubileeError && <Text style={s.jubileeHint} accessibilityLiveRegion="polite">The fireworks couldn’t play. You can retry before dawn.</Text>}
+  </View>}
   {mapOnly && onMeet && onOpen && <NeighborhoodCast {...{residents, onMeet, onOpen}} />}
-  {onOpen && <View style={s.mapKey} testID="neighborhood-map-key">
+  {!mapOnly && onOpen && <View style={s.mapKey} testID="neighborhood-map-key">
     <Text accessibilityRole="header" style={s.keyTitle}>Places to visit</Text>
     <View style={s.keyList}>
       {destinations.map(({ id, caption }, index) => {
@@ -393,6 +564,23 @@ function PanButton({ direction, disabled, onPress }) {
 const s=StyleSheet.create({
   viewport: { borderRadius: 18, overflow: 'hidden', backgroundColor: '#173C50' },
   islet: { position: 'absolute', left: '47.6%', top: '54.9%', width: '5%', aspectRatio: 219 / 240 },
+  streetIslet: { left: '65.0%', top: '19.1%', width: '3.9%' },
+  streetNight: { backgroundColor: 'rgba(8,19,56,0.52)' },
+  frosty: { position: 'absolute', left: '35%', top: '60%', width: '8%', aspectRatio: 0.75 },
+  santaPortraits: { position: 'absolute', left: '37.8%', top: '64%', width: '20%', aspectRatio: 1.65 },
+  annieCarolers: { position: 'absolute', left: '37%', top: '63%', width: '19%', aspectRatio: 1.7 },
+  annieSmores: { position: 'absolute', left: '60%', top: '60%', width: '14%', aspectRatio: 1.7 },
+  laneStar: { position: 'absolute', width: 1.8, height: 1.8, borderRadius: 2, backgroundColor: '#F0F7FF',
+    marginLeft: -1, marginTop: -1, shadowColor: '#B9DAFF', shadowOpacity: 0.90, shadowRadius: 3, shadowOffset: {width:0,height:0} },
+  laneBrightStar: { width: 3, height: 3 },
+  laneFairy: { position: 'absolute', width: 3, height: 3, borderRadius: 2, marginLeft: -1.5, marginTop: -1.5,
+    backgroundColor: '#FFF4CB', shadowColor: '#FFCB6F', shadowOpacity: 1, shadowRadius: 5, shadowOffset: {width:0,height:0} },
+  laneLantern: { position:'absolute', width:24, height:24, borderRadius:12, marginLeft:-12, marginTop:-12,
+    backgroundColor:'#FFC06433', justifyContent:'center', alignItems:'center' },
+  laneLanternMiddle: { position:'absolute', width:14, height:14, borderRadius:7, backgroundColor:'#FFDB8655' },
+  laneLanternCore: { width:6, height:6, borderRadius:3, backgroundColor:'#FFF1C9',
+    shadowColor:'#FFD27B', shadowOpacity:1, shadowRadius:7, shadowOffset:{width:0,height:0} },
+  streetPressed: { borderColor: '#FFE4A1', borderWidth: 2, borderRadius: 14, backgroundColor: '#FFE4A14D' },
   tower: { width: '100%', height: '100%' },
   // Align the beam texture's origin (515, 44) with the glass at (92, 57)
   // in the 219 × 240 islet artwork. The painted lantern sits in front of it.
@@ -420,6 +608,10 @@ const s=StyleSheet.create({
     borderRadius: 10, borderWidth: 1, borderColor: '#D5C7AC', backgroundColor: '#FFFCF5', paddingHorizontal: 8, paddingVertical: 5 },
   spaKey: { borderColor: '#A52167', backgroundColor: '#FFF1F7' },
   keyLabel: { flexShrink: 1, color: '#173C50', fontSize: 13, fontWeight: '700' },
+  jubileeControls:{padding:12,gap:7,backgroundColor:'#FFF8EA'},
+  jubileeHint:{color:'#173C50',fontSize:14,fontWeight:'700'},
+  jubileeButton:{minHeight:44,alignSelf:'flex-start',justifyContent:'center',paddingHorizontal:12,borderRadius:10,backgroundColor:'#3D2A58'},
+  jubileeLabel:{color:'#FFF8EA',fontSize:14,fontWeight:'800'},
   mapCenter: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
   scene: { backgroundColor: '#173C50' },
   decor: { position: 'absolute', width: '9%', height: '24%' },

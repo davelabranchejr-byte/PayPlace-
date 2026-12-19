@@ -2834,7 +2834,6 @@ function NeighborhoodMapScreen({ lighthouseUnread, reduceAnimation, paused, onOp
   const [resident, setResident] = useState(null);
   const weather = useNeighborhoodWeather(weatherZip);
   const season = neighborhoodWelcomeTheme(useNeighborhoodClock());
-  const [openingTheme] = useState(() => showWelcome ? season : null);
   const landscape = width > height;
   const choose = action => { onWelcomeSeen(); setMenu(false); setResident(null); action(); };
   return <View style={{ flex: 1, backgroundColor: "#173C50" }} testID="neighborhood-map-screen">
@@ -2846,14 +2845,14 @@ function NeighborhoodMapScreen({ lighthouseUnread, reduceAnimation, paused, onOp
         <Ionicons name={menu ? "chevron-back" : "menu-outline"} size={25} color={palette.ink} />
         <Text style={{ fontWeight: "800", color: palette.ink }}>{menu ? "Back to map" : "Menu"}</Text>
       </TouchableOpacity>
-      {!landscape && !menu && !resident && <Text style={{ marginLeft: 'auto', color: '#41535A', fontSize: 13 }}>Swipe to explore</Text>}
+      {!landscape && !menu && !resident && <Text style={{ marginLeft: 'auto', color: '#41535A', fontSize: 13 }}>Swipe to explore · Tap a place</Text>}
     </View>
     <ScrollView style={menu || resident ? { display: "none" } : styles.flexOne}
       contentContainerStyle={{ flexGrow: 1 }} nestedScrollEnabled directionalLockEnabled
       accessibilityElementsHidden={menu || !!resident} importantForAccessibility={menu || resident ? "no-hide-descendants" : "auto"}>
     <View>
       <LivingNeighborhood lighthouseUnread={lighthouseUnread} showTreehouses mapOnly reduceAnimation={reduceAnimation} paused={paused || menu || !!resident || showWelcome}
-        onOpen={next => choose(() => onOpen(next))} sharedWeather={weather} onMeet={setResident} openingTheme={openingTheme} />
+        onOpen={next => choose(() => onOpen(next))} sharedWeather={weather} onMeet={setResident} />
       {showWelcome && !menu && !resident && <NeighborhoodOpening theme={season} reduceAnimation={reduceAnimation} onFinish={onWelcomeSeen} />}
     </View>
     {!landscape && !menu && !resident && <TouchableOpacity artworkMode="integrated" accessibilityRole="button"

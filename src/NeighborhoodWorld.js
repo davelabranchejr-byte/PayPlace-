@@ -159,11 +159,29 @@ function Walker({ resident, route, sprite, width, height, index, onMeet, raining
   </Animated.View>;
 }
 
-export function NeighborhoodWalkers({ walkers, playing, width, height, onMeet, raining }) {
+const streetWalks = {
+  Billiam: [[.52,.78],[.535,.717],[.57,.657],[.58,.632]],
+  Annie: [[.49,.81],[.495,.751],[.485,.691],[.473,.651]],
+  Calm: [[.59,.775],[.61,.73],[.638,.68],[.653,.617]],
+  Daddy: [[.31,.94],[.275,.84],[.237,.787],[.213,.761]],
+  Chapo: [[.40,.795],[.378,.731],[.353,.652],[.347,.543]],
+  Westley: [[.39,.80],[.36,.68],[.331,.577],[.304,.547]],
+  Tate: [[.39,.80],[.363,.69],[.336,.61],[.316,.59]],
+  Bobbie: [[.64,.77],[.744,.784],[.842,.786],[.928,.771]],
+  Cabaret: [[.62,.823],[.697,.787],[.783,.747],[.822,.709]],
+  Spa: [[.64,.731],[.655,.641],[.669,.549],[.705,.449],[.78,.415],[.845,.405]],
+  Lighthouse: [[.646,.727],[.671,.592],[.706,.482],[.75,.427]],
+};
+
+export function NeighborhoodWalkers({ walkers, playing, width, height, onMeet, raining, street }) {
   if (!playing || width <= 0 || height <= 0) return null;
   return walkers.map((resident, index) => {
     const sprite = sprites[resident.id];
-    const route = neighborhoodWalkRoute(resident);
+    const oldRoute = neighborhoodWalkRoute(resident);
+    const streetRoute = streetWalks[resident.destination];
+    const route = street && oldRoute && streetRoute
+      ? resident.path === 'mail-out' ? [...streetRoute].reverse() : streetRoute
+      : oldRoute;
     return sprite && route && <Walker key={`${resident.id}-${resident.destination}-${resident.path}`}
       {...{ resident, route, sprite, width, height, index, onMeet, raining }} />;
   });
