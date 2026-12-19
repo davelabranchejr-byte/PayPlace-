@@ -44,3 +44,14 @@ unless the visitor enables music. The show can be replayed before dawn January
 1, does not start in the background, and respects Quiet Mode and Reduce Motion.
 Before shipping, exercise the local midnight transition, video playback and
 sound toggle in TestFlight on a real iPhone. No release settings were changed.
+
+## Build 94 iPhone feedback
+
+Physical art locations, not numbered markers, define the Home touch areas.
+Daddy opens from the yellow front door or his mailbox, the boutique from its
+door or sign, and Calm Garden from its gate or wooden sign. Separate hits still
+reach the same underlying app destination. VoiceOver sees one control per place.
+On Christmas days the street no longer has standalone garland in the road:
+small multicolored strands follow Annie's oak branches, and an evergreen wreath
+with a red bow hangs on the red door. The overlays never intercept touches.
+The next candidate also carries forward the verified smaller bundled video files.

@@ -2095,3 +2095,25 @@ test('compact map still pans from the current offset and only renders at its edg
     assert.equal(arrow('left').props.disabled,true);
   } finally { if(renderer) await act(()=>renderer.unmount()); }
 });
+
+
+test('the street illustration opens Daddy’s room, Bobbie’s boutique and Calm Garden from their physical targets',async()=>{
+  const harness=appHarness({bills:[],debts:[]});let ui,pending;
+  const find=id=>ui.root.findAll(n=>typeof n.type==='string'&&n.props.testID===id)[0];
+  const button=label=>ui.root.findAll(n=>['Pressable','TouchableOpacity'].includes(n.type)).find(n=>n.props.accessibilityLabel===label);
+  try{
+    await act(async()=>{ui=create(React.createElement(harness.App));});
+    await act(()=>{pending=button('Unlock PayPlace').props.onPress();});
+    await act(async()=>{harness.completeAuthentication({success:true});await pending;});
+    for(const [target,screen,destination] of [['map-pin-Daddy','NeighborRoom','Daddy'],['map-entrance-Bobbie-1','NeighborRoom','Bobbie'],['map-entrance-Calm-1','CalmScreen',null]]){
+      await act(()=>find(target).props.onPress());
+      const room=ui.root.find(n=>n.type?.name===screen);
+      if(destination)assert.equal(room.props.destination,destination);
+      const back=ui.root.findAll(n=>['Pressable','TouchableOpacity'].includes(n.type)).find(n=>
+        /^Back to (the )?Neighborhood$/i.test(n.props.accessibilityLabel||'') ||
+        /^Back to (the )?Neighborhood$/i.test(textContent(n.props.children)||''));
+      assert.ok(back,'back to Home from '+screen);
+      await act(()=>back.props.onPress());
+    }
+  }finally{if(ui)await act(()=>ui.unmount());}
+});

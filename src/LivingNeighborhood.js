@@ -8,6 +8,7 @@ import { neighborhoodFireworksWindow, neighborhoodMidnight, scheduleNeighborhood
 import { Text } from './Privacy';
 import { isNeighborhoodNight, neighborhoodSeasonalCameos, neighborhoodWelcomeTheme } from './neighborhood-time.mjs';
 import { eveningCameoChance, SMORES_DISPLAY_MS, santaPortraitChance, SANTA_PORTRAITS_DISPLAY_MS, frostyChance } from './neighborhood-street-cameos.mjs';
+import { streetEntranceBoxes } from './neighborhood-street-entrances.mjs';
 import useNeighborhoodClock from './useNeighborhoodClock';
 import useNeighborhoodWeather from './useNeighborhoodWeather';
 import { NeighborhoodCast, NeighborhoodEffects, NeighborhoodWalkers, TownLife } from './NeighborhoodWorld';
@@ -33,7 +34,37 @@ const seasonDecor = { easter: 'spring', 'independence-day': 'summer', thanksgivi
   halloween: 'autumn', 'winter-holidays': 'winter', 'new-year': 'winter' };
 const holidayDecor = { 'new-year': 'new-year' };
 
-function MapDecorations({ theme, dark, street }) {
+// Light strands follow the natural branches in the approved street art, not the face.
+const annieStrands = [
+  [[33.4,14.8],[36.3,16.1],[39.4,17.2],[42.6,16.4],[45.7,13.9],[48.8,12.3],[51.4,12.4],[53.8,13.1]],
+  [[46.4,19.7],[49.5,18.7],[52.7,16.6],[55.1,14.4],[58.0,13.0],[60.8,11.7],[63.4,10.3]],
+  [[37.1,36.2],[39.1,38.1],[41.4,39.0],[43.4,39.3],[45.5,38.8],[48.3,38.0],[50.3,36.8],[52.1,34.9],[54.0,33.6],[56.1,33.4],[58.5,33.1]],
+];
+const annieBulbs = ['#FF574F','#FFE180','#4BE6E1','#FF81CC','#A896FF','#98F375'];
+
+function AnnieChristmas({ dark, width, height }) {
+  return <View testID="annie-christmas-decor" pointerEvents="none" accessible={false}
+    importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
+    <Image testID="annie-door-wreath" source={require('../assets/characters/seasonal/annie-door-wreath.png')}
+      style={s.annieDoorWreath} resizeMode="contain" accessible={false} />
+    {width>0 && height>0 && annieStrands.flatMap((strand,j)=>strand.slice(1).map(([x,y],i)=>{
+      const [px,py]=strand[i];const dx=(x-px)*width/100,dy=(y-py)*height/100;
+      return <View key={`wire-${j}-${i}`} style={[s.annieWire,{left:`${(px+x)/2}%`,top:`${(py+y)/2}%`,
+        width:Math.hypot(dx,dy)+1,marginLeft:-Math.hypot(dx,dy)/2,transform:[{rotate:`${Math.atan2(dy,dx)}rad`}]}]} />;
+    }))}
+    <View testID="annie-branch-lights" pointerEvents="none" style={StyleSheet.absoluteFillObject}>
+      {annieStrands.flatMap((strand,j)=>strand.map(([x,y],i)=>{
+        const color=annieBulbs[(i+j*2)%annieBulbs.length];
+        return <View key={`bulb-${j}-${i}`} style={[s.annieBulbHalo,{left:`${x}%`,top:`${y}%`,backgroundColor:color+'35',opacity:dark ? 1 : 0.84}]}>
+          <View style={[s.annieBulb,{backgroundColor:color,shadowColor:color,shadowOpacity:dark ? 1 : 0.45}]} />
+        </View>;
+      }))}
+    </View>
+  </View>;
+}
+
+function MapDecorations({ theme, dark, street, width, height }) {
+  if (street && theme === 'winter-holidays') return <AnnieChristmas {...{dark,width,height}} />;
   const seasonal = seasonDecor[theme] ?? theme;
   return <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants"
     style={[StyleSheet.absoluteFillObject, { opacity: dark ? 0.84 : 1 }]}>
@@ -285,15 +316,6 @@ const treehouses = [
   { id: 'Daddy', caption: 'Daddy’s House', x: 39, y: 81 },
 ];
 const spa = { id: 'Spa', caption: 'Em’s Pet Spa', x: 66.5, y: 86 };
-// Centers in the exact 1536 × 1024 approved street artwork; anchored to entrances
-// or the physical mailbox. The compact panorama retains its own positions.
-const streetEntrances = {
-  Lighthouse: [67.1, 23.5], Spa: [84.5, 35.5], Billiam: [58.4, 55.8],
-  Calm: [65.4, 55.9], Westley: [29, 46.3], Tate: [22.8, 13.9],
-  Chapo: [34.4, 47.8], Annie: [47.4, 54.0], Bobbie: [93.5, 65.6],
-  Cabaret: [82.8, 62.9], Daddy: [12, 60.3],
-};
-
 // Anchor the base to the distant lake, behind the bridge in both panoramas.
 function LakeLighthouse({ night, unread, animate, street }) {
   const pulse = useRef(new Animated.Value(1)).current;
@@ -444,7 +466,7 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
       ? previous : { width: layout.width, height: layout.height })}
     accessibilityLabel={description}>
     {mapOnly && dark && <View pointerEvents="none" accessible={false} style={[StyleSheet.absoluteFillObject, s.streetNight]} />}
-    {mapOnly && <MapDecorations theme={theme} dark={dark} street />}
+    {mapOnly && <MapDecorations theme={theme} dark={dark} width={width} height={height} street />}
     <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
       {!mapOnly && <Waterfall playing={playing} />}
       {playing && width > 0 && <>
@@ -475,14 +497,15 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     {onOpen && destinations.map(({ id, caption, label, x, y }, index) => {
       const unread = id === 'Lighthouse' && lighthouseUnread;
       if (mapOnly) {
-        const [left, top] = streetEntrances[id];
-        return <Pressable key={id} testID={`map-pin-${id}`} accessibilityRole="button"
-          accessibilityLabel={id === 'Calm' ? 'Visit Calm Garden from the map' : label || `Visit ${caption} from the map`}
-          accessibilityHint={id === 'Annie' ? 'Enter through the red door in her trunk' : unread ? 'New message from Wyatt and Tomas' : undefined}
-          onPress={() => onOpen(id)} style={({ pressed }) => [s.pinTarget,
-            { left: `${left}%`, top: `${top}%` }, pressed && s.streetPressed]}>
-          {unread && <View pointerEvents="none" accessible={false} style={s.unreadDot} />}
-        </Pressable>;
+        return streetEntranceBoxes(id, sceneWidth, sceneWidth / aspect).map((box, entrance) => (
+          <Pressable key={`${id}-${entrance}`} testID={entrance ? `map-entrance-${id}-${entrance}` : `map-pin-${id}`}
+            accessible={entrance === 0} importantForAccessibility={entrance ? 'no' : 'auto'} accessibilityRole="button"
+            accessibilityLabel={entrance ? undefined : id === 'Calm' ? 'Visit Calm Garden from the map' : label || `Visit ${caption} from the map`}
+            accessibilityHint={entrance ? undefined : id === 'Annie' ? 'Enter through the red door in her trunk' : unread ? 'New message from Wyatt and Tomas' : undefined}
+            onPress={() => onOpen(id)} style={({ pressed }) => [s.streetTarget, box, pressed && s.streetPressed]}>
+            {unread && !entrance ? <View pointerEvents="none" accessible={false} style={s.unreadDot} /> : null}
+          </Pressable>
+        ));
       }
       if (id === 'Annie') return <Pressable key={id} testID="map-pin-Annie"
         accessibilityRole="button" accessibilityLabel="Visit Annie’s House from the map"
@@ -580,6 +603,13 @@ const s=StyleSheet.create({
   laneLanternMiddle: { position:'absolute', width:14, height:14, borderRadius:7, backgroundColor:'#FFDB8655' },
   laneLanternCore: { width:6, height:6, borderRadius:3, backgroundColor:'#FFF1C9',
     shadowColor:'#FFD27B', shadowOpacity:1, shadowRadius:7, shadowOffset:{width:0,height:0} },
+  streetTarget: { position:'absolute' },
+  annieDoorWreath: { position:'absolute', left:'45.85%', top:'51.0%', width:'3.1%', aspectRatio:1 },
+  annieWire: { position:'absolute', height:1.1, backgroundColor:'#24362BB0' },
+  annieBulbHalo:{position:'absolute',width:10,height:10,borderRadius:5,marginLeft:-5,marginTop:-5,
+    justifyContent:'center',alignItems:'center'},
+  annieBulb:{width:4,height:5,borderRadius:3,borderWidth:0.6,borderColor:'#FFF0BA',shadowRadius:4,
+    shadowOffset:{width:0,height:0}},
   streetPressed: { borderColor: '#FFE4A1', borderWidth: 2, borderRadius: 14, backgroundColor: '#FFE4A14D' },
   tower: { width: '100%', height: '100%' },
   // Align the beam texture's origin (515, 44) with the glass at (92, 57)

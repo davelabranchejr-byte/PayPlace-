@@ -36,7 +36,7 @@ function harness(hour=12, motionEnabled=false, date = new Date(2026,9,15,hour), 
       if(dep==='expo-video')return {VideoView:'VideoView',useVideoPlayer:()=>({status:'loading',addListener:()=>({remove(){}}),pause(){}})};
       if(dep==='./Privacy')return {Text:'Text'};
       if(dep==='./useNeighborhoodClock')return {__esModule:true,default:()=>date};
-      if(dep==='./neighborhood-time.mjs')return {neighborhoodWelcomeTheme:()=> 'halloween',isNeighborhoodNight:()=>hour>=18||hour<6,neighborhoodSeasonalCameos:seasonalCameos,neighborhoodWelcomeLocations:require("../src/neighborhood-time.mjs").neighborhoodWelcomeLocations};
+      if(dep==='./neighborhood-time.mjs')return {neighborhoodWelcomeTheme:runtime.welcomeTheme??(()=> 'halloween'),isNeighborhoodNight:()=>hour>=18||hour<6,neighborhoodSeasonalCameos:seasonalCameos,neighborhoodWelcomeLocations:require("../src/neighborhood-time.mjs").neighborhoodWelcomeLocations};
       if(dep.endsWith('.png')||dep.endsWith('.jpeg')||dep.endsWith('.jpg')||dep.endsWith('.mp4'))return dep;
       if(dep.endsWith('.mjs'))return require(path.resolve(path.dirname(file),dep));
       if(dep.startsWith('./'))return load(dep.slice(2)+'.js');
@@ -140,9 +140,8 @@ test('street map uses eleven non-overlapping named touch targets without a numbe
         assert.match(pin.props.accessibilityLabel, /^(Visit |Tap the mailbox)/);
         const fn=pin.props.style, style=flatten(fn({pressed:false}));
         assert.equal(style.position,'absolute');
-        assert.equal(style.width,44); assert.equal(style.minHeight,44); assert.equal(style.marginLeft,-22); assert.equal(style.marginTop,-22);
-        const x=sceneWidth*parseFloat(style.left)/100,y=sceneHeight*parseFloat(style.top)/100;
-        const [l,t,r,b]=[x-22,y-22,x+22,y+22];
+        assert.ok(style.width>=44); assert.ok(style.height>=44);
+        const [l,t,r,b]=[style.left,style.top,style.left+style.width,style.top+style.height];
         assert.ok(l>=0&&t>=0&&r<=sceneWidth&&b<=sceneHeight);
         assert.ok(boxes.every(([pl,pt,pr,pb])=>pl>=r||pr<=l||pt>=b||pb<=t),'non-overlapping doors');
         boxes.push([l,t,r,b]);
@@ -450,5 +449,60 @@ test('New Year replay does not start when Quiet Mode is enabled', async()=>{
   try{
     await act(()=>{ui=create(React.createElement(Panorama,{mapOnly:true,reduceAnimation:true}));});
     assert.equal(ui.root.findAllByProps({testID:'neighborhood-fireworks-replay'}).length,0);
+  }finally{if(ui)await act(()=>ui.unmount());}
+});
+
+
+test('visible front doors and separate signs resolve to the same correct destinations after panning', async()=>{
+  const { Panorama }=harness();
+  const visited=[];let ui;
+  try {
+    await act(()=>{ui=create(React.createElement(Panorama,{mapOnly:true,showTreehouses:true,onOpen:id=>visited.push(id)}));});
+    const find=id=>ui.root.findAll(n=>typeof n.type==='string'&&n.props.testID===id)[0];
+    const points=[
+      ['Daddy',186,490],['Daddy',215,685],['Daddy',475,687],
+      ['Bobbie',1434,625],['Bobbie',1410,739],['Bobbie',1483,508],
+      ['Calm',998,580],['Calm',953,452],
+      ['Cabaret',1265,508],['Billiam',895,570],['Annie',726,561],
+    ];
+    for(const viewport of [320,390,844,1120]){
+      const width=Math.max(viewport,960),height=width/1.5;
+      await act(()=>find('neighborhood-panorama-viewport').props.onLayout({nativeEvent:{layout:{width:viewport}}}));
+      await act(()=>find('neighborhood-panorama-artwork').props.onLayout({nativeEvent:{layout:{width,height}}}));
+      const targets=ui.root.findAllByType('Pressable').filter(n=>/^map-(pin|entrance)-/.test(n.props.testID||''));
+      assert.equal(targets.length,15);
+      for(const [dest,pX,pY] of points){
+        const sceneX=pX*width/1536, y=pY*height/1024;
+        const pan=Math.min(width-viewport,Math.max(0,sceneX-viewport/2));
+        const tapX=sceneX-pan;
+        assert.ok(tapX>=0 && tapX<=viewport);
+        const hits=targets.filter(n=>{
+          const b=flatten(n.props.style({pressed:false}));
+          return tapX>=b.left-pan && tapX<=b.left+b.width-pan && y>=b.top && y<=b.top+b.height;
+        });
+        assert.equal(hits.length,1,`Only one destination at ${pX},${pY} (viewport ${viewport})`);
+        hits[0].props.onPress();
+        assert.equal(visited.at(-1),dest);
+      }
+      for(const alternate of targets.filter(n=>n.props.testID.startsWith('map-entrance-')))
+        assert.equal(alternate.props.accessible,false,'VoiceOver announces each destination once');
+    }
+  } finally {if(ui)await act(()=>ui.unmount());}
+});
+
+test('Christmas puts the wreath and colorful branches on Annie, without blocking the door',async()=>{
+  const {Panorama}=harness(22,false,new Date(2026,11,19,22),()=>[],{welcomeTheme:()=> 'winter-holidays'});
+  const opened=[];let ui;
+  try{
+    await act(()=>{ui=create(React.createElement(Panorama,{mapOnly:true,showTreehouses:true,onOpen:id=>opened.push(id)}));});
+    const find=id=>ui.root.findAll(n=>typeof n.type==='string'&&n.props.testID===id)[0];
+    await act(()=>find('neighborhood-panorama-artwork').props.onLayout({nativeEvent:{layout:{width:960,height:640}}}));
+    assert.equal(find('annie-christmas-decor').props.pointerEvents,'none');
+    assert.ok(find('annie-door-wreath'));
+    assert.equal(find('annie-door-wreath').props.source,'../assets/characters/seasonal/annie-door-wreath.png');
+    assert.ok(find('annie-branch-lights').children.length>=20);
+    assert.equal(ui.root.findAllByType('Image').filter(x=>x.props.source==='../assets/characters/seasonal/decor-winter-holidays.png').length,0);
+    find('map-pin-Annie').props.onPress();
+    assert.deepEqual(opened,['Annie']);
   }finally{if(ui)await act(()=>ui.unmount());}
 });
