@@ -9,6 +9,7 @@ import PawprintMemory from "./PawprintMemory";
 import { FAMILY_PORTRAITS, FAMILY_WALL_SIZE, portraitFrameStyle, familyGallerySize } from "./family-wall-layout.mjs";
 
 const familyWallArtwork = require("../assets/characters/annie-family-wall.png");
+const familyMemorialArtwork = require("../assets/characters/annie-wyatt-tomas-memorial.jpg");
 const storyPortraits = Object.fromEntries(Object.entries(FAMILY_PORTRAITS).map(([id, detail]) => [
   id, { source: familyWallArtwork, ...FAMILY_WALL_SIZE, crop: detail.crop, label: detail.label },
 ]));
@@ -91,6 +92,12 @@ export default function FamilyWall({ onSelect }) {
       />)}
     </View>
     </View>
+    {gallerySize.width > 0 && <View testID="family-memorial-wyatt-tomas" style={[s.memorial, { width: gallerySize.width }]}>
+      <Text accessibilityRole="header" style={s.memorialTitle}>Wyatt &amp; Tomas</Text>
+      <Image testID="family-memorial-artwork" source={familyMemorialArtwork}
+        accessible accessibilityLabel="Framed portraits of Wyatt and Tomas, with their collars and leashes hanging below."
+        resizeMode="contain" style={{width: gallerySize.width, height: gallerySize.width * 2 / 3}} />
+    </View>}
     <PawprintMemory />
   </View>;
 }
@@ -157,6 +164,8 @@ const s = StyleSheet.create({
   gallery: { position: "relative", flexShrink: 0, backgroundColor: "#7D4527" },
   // Native Image otherwise keeps the asset's intrinsic dimensions despite its absolute edges.
   galleryImage: { width: "100%", height: "100%" },
+  memorial: { alignSelf: "center", backgroundColor: "#673A26" },
+  memorialTitle: { color: "#FFF0D2", fontSize: 18, textAlign: "center", padding: 10, fontWeight: "800" },
   roomPortrait: { position: "absolute", backgroundColor: "#593821" },
   portraitTarget: { position: "absolute", borderRadius: 12, borderWidth: 3, borderColor: "transparent" },
   portraitPressed: { backgroundColor: "rgba(255, 239, 166, 0.18)", borderColor: "#FFE89B" },

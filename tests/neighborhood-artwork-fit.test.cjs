@@ -353,23 +353,29 @@ test('the illustrated map has soft night lights, clear-sky stars and no daytime 
     await act(async()=>{renderer=create(element());});
     const layer=id=>renderer.root.findAll(n=>typeof n.type==='string'&&n.props.testID===id);
     try {
+      assert.equal(layer('town-weather-tint-snow').length,0);
+      assert.equal(layer('town-weather-tint-cloudy').length,0);
       if(hour===12){
+        assert.equal(layer('street-night-tone').length,0);
         assert.equal(layer('street-night-lights').length,0);
         assert.equal(layer('lane-night-stars-a').length,0);
         return;
       }
+      const tone=layer('street-night-tone')[0];
+      assert.equal(flatten(tone.props.style).backgroundColor,'rgba(8,19,56,0.24)');
+      assert.equal(tone.props.pointerEvents,'none');
       const night=layer('street-night-lights')[0];
       assert.ok(night);
       assert.equal(night.props.pointerEvents,'none');
       const bulbs=layer('lane-night-lights')[0];
       assert.equal(bulbs.props.pointerEvents,'none');
       assert.notEqual(flatten(bulbs.props.style).opacity,0.87);
-      assert.equal(layer('lane-night-stars-a').length,kind==='rain'?0:1);
-      assert.equal(layer('lane-night-stars-b').length,kind==='rain'?0:1);
+      assert.equal(layer('lane-night-stars-a').length,['rain','snow'].includes(kind)?0:1);
+      assert.equal(layer('lane-night-stars-b').length,['rain','snow'].includes(kind)?0:1);
       for (const setting of [{reduceAnimation:true},{paused:true}]) {
         await act(()=>renderer.update(element(setting)));
         assert.equal(flatten(layer('lane-night-lights')[0].props.style).opacity,0.87);
-        if(kind!=='rain')assert.equal(flatten(layer('lane-night-stars-a')[0].props.style).opacity,0.87);
+        if(!['rain','snow'].includes(kind))assert.equal(flatten(layer('lane-night-stars-a')[0].props.style).opacity,0.87);
       }
       assert.equal(layer('map-pin-Annie').length,1);
     }finally{await act(()=>renderer.unmount());}
@@ -377,6 +383,24 @@ test('the illustrated map has soft night lights, clear-sky stars and no daytime 
   await render(12,'clear');
   await render(22,'clear');
   await render(22,'rain');
+  await render(22,'snow');
+  await render(22,'cloudy');
+  await render(12,'snow');
+});
+
+
+test('fireflies stay off the winter map, returning on dry nights in spring',async()=>{
+  for (const [month,day,kind,expected] of [[11,19,'clear',false],[0,1,'clear',false],[1,28,'clear',false],[2,1,'clear',true],[2,1,'snow',false]]) {
+    const {Panorama}=harness(22,false,new Date(2026,month,day,22));
+    let renderer;
+    try {
+      await act(()=>{renderer=create(React.createElement(Panorama,{mapOnly:true,reduceAnimation:true,sharedWeather:{kind}}));});
+      const has=id=>renderer.root.findAll(n=>typeof n.type==='string'&&n.props.testID===id).length>0;
+      assert.equal(has('neighborhood-firefly'),expected);
+      assert.equal(has('street-night-lights'),true,'lanterns are independent of fireflies');
+      assert.equal(has('lane-night-stars-a'),kind==='clear','stars remain on clear winter nights');
+    } finally {if(renderer)await act(()=>renderer.unmount());}
+  }
 });
 
 
@@ -509,22 +533,64 @@ test('Christmas lights and wreaths follow buildings and trees, never the road or
     const find=id=>ui.root.findAll(n=>typeof n.type==='string'&&n.props.testID===id)[0];
     await act(()=>find('neighborhood-panorama-artwork').props.onLayout({nativeEvent:{layout:{width:960,height:640}}}));
     assert.equal(find('annie-christmas-decor').props.pointerEvents,'none');
-    assert.ok(find('annie-door-wreath'));
-    assert.equal(find('annie-door-wreath').props.source,'../assets/characters/seasonal/annie-door-wreath.png');
+    const annieWreath=find('annie-door-wreath');
+    assert.ok(annieWreath);
+    const wreathBounds=annieWreath.props.nativeBounds;
+    const wreathCenter=[wreathBounds.left+wreathBounds.width/2,wreathBounds.top+wreathBounds.height/2];
+    assert.deepEqual(wreathCenter,[727*960/1536,528*640/1024]);
+    assert.ok(wreathBounds.left>=703*960/1536 && wreathBounds.left+wreathBounds.width<=751*960/1536);
+    assert.ok(wreathBounds.top+wreathBounds.height<571*640/1024,'the entire wreath sits above the bottom door panels and steps');
+    assert.equal(annieWreath.props.source,'../assets/characters/seasonal/annie-door-wreath.png');
     assert.ok(find('annie-branch-lights').children.length>=20);
+    const chalkboard=find('em-spa-santa-paws-chalkboard');
+    assert.equal(chalkboard.props.pointerEvents,'none');
+    assert.equal(chalkboard.findByType('Text').props.children.join(''),'Photos with\nSanta Paws');
+    const chalkboardBounds=flatten(chalkboard.props.style);
+    const spaDoor=flatten(find('map-pin-Spa').props.style({pressed:false}));
+    assert.ok(chalkboardBounds.left+chalkboardBounds.width<spaDoor.left,'the sign stays to the left of the entrance');
+    const spaWindows=find('em-spa-holiday-windows');
+    assert.equal(spaWindows.props.pointerEvents,'none');
+    for(const [index,x] of [[0,1210],[1,1398]]) {
+      const w=find(`em-spa-window-wreath-${index}`).props.nativeBounds;
+      assert.equal(w.left+w.width/2,x*960/1536);
+      assert.equal(w.top+w.height/2,354*640/1024);
+    }
     const roofLights=find('street-roof-lights');
     assert.equal(roofLights.props.pointerEvents,'none');
-    assert.ok(roofLights.children.length>=25);
+    assert.ok(roofLights.children.length>=41);
+    for(const [id,ground] of [['tree-daddy',766],['tree-annie',642],['gingerbread-daddy',758],
+      ['gingerbread-chapo',636],['santa-cabaret',688],['reindeer-cabaret',738],['reindeer-annie',655]]){
+      const decoration=find(`lane-yard-${id}`);
+      assert.equal(decoration.props.accessible,false);
+      assert.equal(decoration.props.nativeBounds.top+decoration.props.nativeBounds.height,ground*640/1024);
+    }
     assert.ok(roofLights.children.every(bulb=>parseFloat(bulb.props.style[1].top)<50));
     for (const place of ['Daddy','Tate','Calm','Boutique']) {
       const wreath=find(`street-holiday-wreath-${place}`);
-      assert.ok(wreath && parseFloat(wreath.props.style.top)<60);
+      assert.ok(wreath && wreath.props.style.top<640*0.66);
       assert.equal(wreath.props.accessible,false);
     }
     assert.equal(ui.root.findAllByType('Image').filter(x=>x.props.source==='../assets/characters/seasonal/decor-winter-holidays.png').length,0);
     for (const id of ['Annie','Tate','Daddy','Calm','Bobbie','Spa']) find(`map-pin-${id}`).props.onPress();
     assert.deepEqual(opened,['Annie','Tate','Daddy','Calm','Bobbie','Spa']);
   }finally{if(ui)await act(()=>ui.unmount());}
+});
+
+test('the Christmas yard displays come down when New Year decor goes up',async()=>{
+  const date=new Date(2026,11,26,20);
+  const theme=require('../src/neighborhood-time.mjs').neighborhoodWelcomeTheme;
+  const {Panorama}=harness(20,false,date,()=>[],{welcomeTheme:theme});
+  let ui;
+  try {
+    await act(()=>{ui=create(React.createElement(Panorama,{mapOnly:true}));});
+    const find=id=>ui.root.findAll(n=>typeof n.type==='string'&&n.props.testID===id)[0];
+    await act(()=>find('neighborhood-panorama-artwork').props.onLayout({nativeEvent:{layout:{width:960,height:640}}}));
+    assert.equal(find('annie-christmas-decor'),undefined);
+    assert.equal(find('lane-yard-santa-cabaret'),undefined);
+    assert.equal(find('em-spa-holiday-windows'),undefined);
+    assert.equal(find('em-spa-santa-paws-chalkboard'),undefined);
+    assert.ok(ui.root.findAllByType('Image').some(x=>x.props.source.endsWith('/decor-new-year.png')));
+  } finally {if(ui)await act(()=>ui.unmount());}
 });
 
 test('street weather stays on measured cobblestones, lets doors work, and settles after snow', async () => {

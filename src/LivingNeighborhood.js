@@ -49,24 +49,54 @@ const porchStrands = [
   [[7.7,16.4],[9.4,18.1],[11.2,20.2],[13,22.0],[14.8,24.1],[16.6,26.0],[18.4,28.0],[20.3,30.2]], // Daddy's sloping fascia
   [[14.1,16.5],[16.6,17.2],[18.8,17.6],[21.1,18.2],[23.7,18.6],[26.4,19.0],[29.1,19.5]], // Tate's balcony railing
   [[80.9,26.6],[81.8,25.1],[82.7,23.8],[83.6,22.4],[84.6,21.3],[85.5,22.4],[86.5,23.9],[87.5,25.2],[88.5,26.5]], // Em's gable
+  [[32.6,43.9],[33.4,44],[34.3,44.2],[35.2,44.4],[36.1,44.6],[37.1,44.7]], // Chapo's awning
+  [[59.4,46.7],[60.4,45.4],[61.4,44.6],[62.4,44.5],[63.4,45.3],[64.3,46.9]], // Calm Garden arch
   [[89.2,47.0],[90.6,45.0],[92.0,42.9],[93.5,41.0],[94.9,39.2],[96.3,37.2]], // boutique roof trim
 ];
+// Wreath centers measured on the 1536 × 1024 street artwork, above the door handles.
 const laneWreaths = [
-  ['Daddy',11.9,50.3,1.65],
-  ['Tate',20.9,10.7,1.25],
-  ['Calm',64.7,55.2,1.05],
-  ['Boutique',92.9,58.3,1.40],
+  ['Annie',727,528,47],
+  ['Daddy',181,558,27],
+  ['Tate',338,109,20],
+  ['Calm',999,559,25],
+  ['Boutique',1467,656,23],
+];
+// Physical decorations: x and ground-point y in the 1536 × 1024 art.
+const yardDisplays = [
+  ['tree-daddy',78,766,86,210/147,require('../assets/characters/seasonal/lane-yard-tree.png')],
+  ['tree-annie',804,642,66,210/147,require('../assets/characters/seasonal/lane-yard-tree.png')],
+  ['gingerbread-daddy',258,758,40,210/151,require('../assets/characters/seasonal/lane-yard-gingerbread.png')],
+  ['gingerbread-chapo',576,636,34,210/151,require('../assets/characters/seasonal/lane-yard-gingerbread.png')],
+  ['santa-cabaret',1116,688,45,210/131,require('../assets/characters/seasonal/lane-yard-santa.png')],
+  ['reindeer-cabaret',1353,738,56,194/164,require('../assets/characters/seasonal/lane-yard-reindeer.png')],
+  ['reindeer-annie',825,655,41,194/164,require('../assets/characters/seasonal/lane-yard-reindeer.png')],
+];
+
+// Coordinates trace the two display windows below the pink awnings.
+const spaWindowLights = [
+  [[1188,361],[1188,350],[1188,339],[1199,339],[1210,339],[1221,339],[1232,339],[1232,350],[1232,361]],
+  [[1378,360],[1378,349],[1378,338],[1388,338],[1398,338],[1408,338],[1418,338],[1418,349],[1418,360]],
 ];
 const lightStrands = [...annieStrands,...porchStrands];
+
 
 function StreetChristmas({ dark, width, height }) {
   return <View testID="annie-christmas-decor" pointerEvents="none" accessible={false}
     importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
-    <Image testID="annie-door-wreath" source={require('../assets/characters/seasonal/annie-door-wreath.png')}
-      style={s.annieDoorWreath} resizeMode="contain" accessible={false} />
-    {laneWreaths.map(([place,x,y,size])=><Image key={place} testID={`street-holiday-wreath-${place}`}
-      source={require('../assets/characters/seasonal/annie-door-wreath.png')} resizeMode="contain" accessible={false}
-      style={{position:'absolute',left:`${x-size/2}%`,top:`${y-size*0.75}%`,width:`${size}%`,aspectRatio:1}} />)}
+    {width>0 && height>0 && yardDisplays.map(([id,x,y,artWidth,imageRatio,source])=>{
+      const w=artWidth*width/1536;
+      const h=w*imageRatio;
+      return <Image key={id} testID={`lane-yard-${id}`} {...{source}} resizeMode="contain" accessible={false}
+        style={{position:'absolute',left:x*width/1536-w/2,top:y*height/1024-h,width:w,height:h,
+          opacity:dark ? 0.96 : 1}} />;
+    })}
+    {width>0 && height>0 && laneWreaths.map(([place,x,y,size])=>{
+      const w = width*size/1536;
+      const h = w*146/160;
+      return <Image key={place} testID={place==='Annie' ? 'annie-door-wreath' : `street-holiday-wreath-${place}`}
+        source={require('../assets/characters/seasonal/annie-door-wreath.png')} resizeMode="contain" accessible={false}
+        style={{position:'absolute',left:x*width/1536-w/2,top:y*height/1024-h/2,width:w,height:h}} />;
+    })}
     {width>0 && height>0 && lightStrands.flatMap((strand,j)=>strand.slice(1).map(([x,y],i)=>{
       const [px,py]=strand[i];const dx=(x-px)*width/100,dy=(y-py)*height/100;
       return <View key={`wire-${j}-${i}`} style={[s.annieWire,{left:`${(px+x)/2}%`,top:`${(py+y)/2}%`,
@@ -80,6 +110,27 @@ function StreetChristmas({ dark, width, height }) {
         </View>;
       }))}
     </View>
+    {width>0 && height>0 && <View testID="em-spa-santa-paws-chalkboard" pointerEvents="none"
+      style={[s.spaChalkboard,{left:1170*width/1536,top:378*height/1024,width:84*width/1536,height:60*height/1024}]}>
+      <Text allowFontScaling={false} style={s.spaChalkLettering}>Photos with{'\n'}Santa Paws</Text>
+    </View>}
+    {width>0 && height>0 && <View testID="em-spa-holiday-windows" pointerEvents="none" style={StyleSheet.absoluteFillObject}>
+      {spaWindowLights.map((points,i)=>{
+        const w=width*18/1536,h=w*146/160;
+        return <React.Fragment key={i}>
+          <Image testID={`em-spa-window-wreath-${i}`}
+            source={require('../assets/characters/seasonal/annie-door-wreath.png')} resizeMode="contain" accessible={false}
+            style={{position:'absolute',left:(i===0?1210:1398)*width/1536-w/2,top:354*height/1024-h/2,width:w,height:h}} />
+          {points.map(([x,y],j)=>{
+            const color=['#FFE7AB','#FF8DB5','#B3F5C9'][j%3];
+            return <View key={j} style={[s.porchLightHalo,{left:x*width/1536,top:y*height/1024,
+              backgroundColor:color+'40',opacity:dark?1:0.76}]}>
+              <View style={[s.porchLight,{backgroundColor:color,shadowColor:color,shadowOpacity:dark?0.9:0.35}]} />
+            </View>;
+          })}
+        </React.Fragment>;
+      })}
+    </View>}
     <View testID="street-roof-lights" pointerEvents="none" style={StyleSheet.absoluteFillObject}>
       {porchStrands.flatMap((strand,j)=>strand.map(([x,y],i)=>{
         const color=j===0||j===1 ? ['#FFE7AB','#FF6D58','#8EF3AF'][(i+j)%3] : '#FFE7AB';
@@ -211,7 +262,7 @@ function Glow({x,y,index,playing,firefly=false}) {
     blink.start();if(firefly)wander.start();
     return ()=>{blink.stop();wander.stop();};
   },[playing,firefly,index,alpha,drift]);
-  return <Animated.View style={[s.glow,{left:`${x}%`,top:`${y}%`,opacity:alpha,
+  return <Animated.View testID={firefly ? 'neighborhood-firefly' : undefined} style={[s.glow,{left:`${x}%`,top:`${y}%`,opacity:alpha,
     transform:[{translateX:firefly?drift.interpolate({inputRange:[0,1],outputRange:[-5,9]}):0},
       {translateY:firefly?drift.interpolate({inputRange:[0,1],outputRange:[3,-7]}):0}]}]}>
     <View style={[s.halo,firefly&&s.flyHalo]}/>
@@ -427,6 +478,8 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     return ()=>{mounted=false;motion.remove();app.remove();};
   },[]);
   const dark=isNeighborhoodNight(now);
+  const month = now.getMonth();
+  const showFireflies = dark && month >= 2 && month <= 10 && weatherKind !== 'snow' && weatherKind !== 'rain';
   const raining = weatherKind === 'rain';
   const panorama = mapOnly ? streetMap : raining ? (dark ? rainyNight : rainyDay) : (dark ? night : day);
   const theme = neighborhoodWelcomeTheme(now);
@@ -492,9 +545,9 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
     x: Math.max(0, Math.min(scrollEnd, offset.current + direction * viewportWidth * 0.55)),
     animated: !reduce && !reduceAnimation,
   });
-  const timeDescription = raining ? (dark ? 'Rain on the lantern-lit neighborhood.' : 'Rain on the neighborhood stone paths.') : dark ? 'PayPlace at night with lanterns and fireflies.' : 'PayPlace by day with butterflies.';
+  const timeDescription = raining ? (dark ? 'Rain on the lantern-lit neighborhood.' : 'Rain on the neighborhood stone paths.') : dark ? (showFireflies ? 'PayPlace at night with lanterns and fireflies.' : 'PayPlace at night with lanterns.') : 'PayPlace by day with butterflies.';
   const santaVisible = active && !paused && !reduceAnimation && seasonalCameos.includes('santa');
-  const description = `${mapOnly ? (dark ? 'PayPlace Lane after dark, with glowing lanterns and lights. Swipe to explore and tap doors or signs.' : 'PayPlace Lane. Swipe to explore and tap doors or signs.') : timeDescription} ${neighborhoodWeatherNames[weatherKind]}${weather?.label ? ` in ${weather.label}` : ''}.${santaVisible ? ' Santa’s sleigh is in the night sky, led by Rudolph.' : ''}`;
+  const description = `${mapOnly ? (dark ? 'PayPlace Lane after dark, with glowing lanterns and lights. Swipe to explore and tap doors or signs.' : 'PayPlace Lane. Swipe to explore and tap doors or signs.') : timeDescription} ${neighborhoodWeatherNames[weatherKind]}${weather?.label ? ` in ${weather.label}` : ''}.${mapOnly && theme === 'winter-holidays' ? ' Em’s Pet Spa sign reads: Photos with Santa Paws.' : ''}${santaVisible ? ' Santa’s sleigh is in the night sky, led by Rudolph.' : ''}`;
   const [lighthouse, ...otherLandmarks] = landmarks;
   const destinations = showTreehouses ? [lighthouse, spa, ...otherLandmarks, ...treehouses] : landmarks;
   return <>
@@ -509,7 +562,7 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   <FittedArtwork accessible={false} source={panorama} style={[s.scene, sceneWidth > 0 && { width: sceneWidth }]} aspectRatio={aspect} testID="neighborhood-panorama-artwork" onLayout={({ nativeEvent: { layout } }) => setBounds(previous => previous.width === layout.width && previous.height === layout.height
       ? previous : { width: layout.width, height: layout.height })}
     accessibilityLabel={description}>
-    {mapOnly && dark && <View pointerEvents="none" accessible={false} style={[StyleSheet.absoluteFillObject, s.streetNight]} />}
+    {mapOnly && dark && <View testID="street-night-tone" pointerEvents="none" accessible={false} style={[StyleSheet.absoluteFillObject, s.streetNight]} />}
     {mapOnly && <NeighborhoodStreetWeather kind={weatherKind} locality={weather?.label || 'seasonal'}
       timestamp={now.getTime()} {...{dark, width, height}} />}
     {mapOnly && <MapDecorations theme={theme} dark={dark} width={width} height={height} street />}
@@ -527,9 +580,9 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
       {dark?<>
         {mapOnly ? <StreetNightLights clearSky={!raining && weatherKind !== 'snow'} playing={playing} />
           : lamps.map(([x,y],index)=><Glow key={`lamp-${index}`} x={x} y={y} index={index} playing={playing}/>)}
-        {!raining && flies.map(([x,y],index)=><Glow key={`fly-${index}`} x={x} y={y} index={index} playing={playing} firefly/>)}
+        {showFireflies && flies.map(([x,y],index)=><Glow key={`fly-${index}`} x={x} y={y} index={index} playing={playing} firefly/>)}
       </>:!raining && [0,1].map(index=><Butterfly key={index} index={index} width={width} playing={playing}/>)}
-      <NeighborhoodEffects weather={weatherKind} {...{leaves, dark, playing, width, height}} />
+      <NeighborhoodEffects weather={weatherKind} street={mapOnly} {...{leaves, dark, playing, width, height}} />
     </View>
     {mapOnly && (dark ? ['evening'] : [weatherKind === 'snow' ? 'frosty' : 'santaPortraits']).map(kind =>
       <StreetCameo key={kind} kind={kind} month={now.getMonth()} day={now.getDate()} hour={hour} dark={dark}
@@ -635,7 +688,7 @@ const s=StyleSheet.create({
   viewport: { borderRadius: 18, overflow: 'hidden', backgroundColor: '#173C50' },
   islet: { position: 'absolute', left: '47.6%', top: '54.9%', width: '5%', aspectRatio: 219 / 240 },
   streetIslet: { left: '65.0%', top: '19.1%', width: '3.9%' },
-  streetNight: { backgroundColor: 'rgba(8,19,56,0.52)' },
+  streetNight: { backgroundColor: 'rgba(8,19,56,0.24)' },
   frosty: { position: 'absolute', left: '35%', top: '60%', width: '8%', aspectRatio: 0.75 },
   santaPortraits: { position: 'absolute', left: '37.8%', top: '64%', width: '20%', aspectRatio: 1.65 },
   annieCarolers: { position: 'absolute', left: '37%', top: '63%', width: '19%', aspectRatio: 1.7 },
@@ -651,7 +704,9 @@ const s=StyleSheet.create({
   laneLanternCore: { width:6, height:6, borderRadius:3, backgroundColor:'#FFF1C9',
     shadowColor:'#FFD27B', shadowOpacity:1, shadowRadius:7, shadowOffset:{width:0,height:0} },
   streetTarget: { position:'absolute' },
-  annieDoorWreath: { position:'absolute', left:'45.85%', top:'51.0%', width:'3.1%', aspectRatio:1 },
+  spaChalkboard:{position:'absolute',backgroundColor:'#29332D',borderColor:'#9D754E',borderWidth:2,
+    borderBottomWidth:4,borderRadius:2,alignItems:'center',justifyContent:'center',transform:[{rotate:'-4deg'}]},
+  spaChalkLettering:{color:'#FFF1D7',fontSize:8.5,lineHeight:10,fontWeight:'700',textAlign:'center',fontStyle:'italic'},
   annieWire: { position:'absolute', height:1.1, backgroundColor:'#24362BB0' },
   annieBulbHalo:{position:'absolute',width:10,height:10,borderRadius:5,marginLeft:-5,marginTop:-5,
     justifyContent:'center',alignItems:'center'},

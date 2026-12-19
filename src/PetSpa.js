@@ -24,6 +24,44 @@ const pastArtwork = [
 ];
 const currentVisitArtwork=[require('../assets/characters/spa-slumber-party.jpg'),require('../assets/characters/spa-slumber-grooming.jpg'),require('../assets/characters/spa-slumber-fort.jpg'),require('../assets/characters/spa-slumber-ocean.jpg'),require('../assets/characters/spa-turkey-pawprint-art-pink-sign.png'),require('../assets/characters/spa-hollywood-pawprint-art.jpg'),WILD_TURKEYS_ART];
 
+const santaPawsPhotos = [
+  ['Tate and Westley', 'Tate brought a sock. Westley wore his ducky pajamas.', require('../assets/characters/santa-paws/01-Tate-and-Westley.jpg')],
+  ['Bobbie', '“I’m all the gift I need, darling. Although… is your credit card already saved at the Boutique?”', require('../assets/characters/santa-paws/02-Bobbie.jpg')],
+  ['Chapo', 'Santa had cookies. Past tense.', require('../assets/characters/santa-paws/03-Chapo.jpg')],
+  ['Remembering Wyatt and Tomas', 'Daddy holds their ornaments beside Wyatt’s favorite old plush soccer ball.', require('../assets/characters/santa-paws/04-Wyatt-and-Tomas-Keepsakes.jpg')],
+  ['Em', 'Em and Santa Paws get the first photo of the day.', require('../assets/characters/santa-paws/05-Em.jpg')],
+  ['Daddy', 'Santa kept the receipt. The whole receipt.', require('../assets/characters/santa-paws/06-Daddy.jpg')],
+  ['Billiam', 'A special delivery: everyone’s Christmas wishes.', require('../assets/characters/santa-paws/07-Billiam.jpg')],
+  ['Annie', 'Santa makes one last stop outside Annie’s red door.', require('../assets/characters/santa-paws/08-Annie.jpg')],
+];
+
+export function SantaPawsAlbum({onBack}) {
+  const [photo,setPhoto]=useState(0);
+  const [name,caption,source]=santaPawsPhotos[photo];
+  return <ScrollView testID="spa-santa-paws-album" style={s.screen} contentContainerStyle={s.content}>
+    <TouchableOpacity testID="spa-santa-paws-back" accessibilityRole="button" style={s.back} onPress={onBack}>
+      <Text style={s.backText}>‹ Back to the spa</Text>
+    </TouchableOpacity>
+    <Text accessibilityRole="header" style={s.title}>Photos with Santa Paws</Text>
+    <View style={s.card}>
+      <FittedArtwork key={name} source={source} aspectRatio={1} testID="spa-santa-paws-photo" accessibilityLabel={caption} />
+      <Text accessibilityLiveRegion="polite" style={s.sceneTitle}>{name}</Text>
+      <Text style={s.body}>{caption}</Text>
+      <Text style={s.hint}>{photo + 1} of {santaPawsPhotos.length}</Text>
+      <View style={s.controls}>
+        <TouchableOpacity testID="spa-santa-paws-prev" disabled={photo===0} accessibilityRole="button"
+          accessibilityState={{disabled:photo===0}} style={s.control} onPress={()=>setPhoto(i=>Math.max(0,i-1))}>
+          <Text style={s.controlText}>‹ Previous</Text>
+        </TouchableOpacity>
+        <TouchableOpacity testID="spa-santa-paws-next" disabled={photo===santaPawsPhotos.length-1} accessibilityRole="button"
+          accessibilityState={{disabled:photo===santaPawsPhotos.length-1}} style={s.control} onPress={()=>setPhoto(i=>Math.min(santaPawsPhotos.length-1,i+1))}>
+          <Text style={s.controlText}>Next ›</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  </ScrollView>;
+}
+
 function SpaAtmosphere({ playing, kind }) {
   const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -49,6 +87,7 @@ export default function PetSpa({ onGrooming, onFamilyWall, obscured = false, red
   const bobbieHasBook = normalizeLibrary(library).loans[LIBRARY_BOOKS[0].id]?.reader === 'bobbie';
   const [visitId,setVisitId]=useState('slumber-party');
   const [panel, setPanel] = useState('room');
+  const [albumBack, setAlbumBack]=useState('room');
   const visit=SPA_VISITS.find(item=>item.id===visitId)||SPA_VISITS[0];
   const scenes=visit.scenes;
   const artwork=visit.current?currentVisitArtwork:pastArtwork;
@@ -99,6 +138,12 @@ export default function PetSpa({ onGrooming, onFamilyWall, obscured = false, red
   const showRoom = () => { setPaused(true); setPanel('room'); };
   const bookOverlay = bookDetails && <LibraryBookDetails bookId={LIBRARY_BOOKS[0].id} value={library} onChange={onLibraryChange} onClose={() => setBookDetails(false)} backLabel="Back to Em’s Pet Spa" />;
   const roomBack = <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to the spa room" style={s.back} onPress={showRoom}><Text style={s.backText}>‹ Spa room</Text></TouchableOpacity>;
+  const today=new Date();
+  const photosButton = <TouchableOpacity testID="spa-open-santa-paws" accessibilityRole="button"
+    style={s.action} onPress={()=>{setAlbumBack(panel);setPaused(true);setPanel('santa-paws');}}>
+    <Text style={s.actionText}>Photos with Santa Paws</Text>
+  </TouchableOpacity>;
+  if (panel === 'santa-paws') return <SantaPawsAlbum onBack={()=>setPanel(albumBack)} />;
   if (panel === 'room') return <ScrollView style={s.screen} contentContainerStyle={s.content}>
     <Text accessibilityRole="header" style={s.title}>Em’s Pet Spa</Text>
     <InteractiveRoom source={spaRoom} testID="spa-room-artwork" destinations={[
@@ -111,6 +156,7 @@ export default function PetSpa({ onGrooming, onFamilyWall, obscured = false, red
     <TouchableOpacity accessibilityRole="button" accessibilityLabel="Pick up Westley and Tate" style={s.action} onPress={() => openVisit('slumber-party', SPA_SCENES.findIndex(item => item.id === 'pickup'))}>
       <Text style={s.actionText}>Pick up Westley and Tate</Text>
     </TouchableOpacity>
+    {today.getMonth()===11 && today.getDate()<=25 && photosButton}
     <RoomVisitors destination="Spa" />
     {bookOverlay}
   </ScrollView>;
@@ -121,6 +167,7 @@ export default function PetSpa({ onGrooming, onFamilyWall, obscured = false, red
   if(panel === 'scrapbook') return <ScrollView style={s.screen} contentContainerStyle={s.content}>
     {roomBack}
     <Text accessibilityRole="header" style={s.title}>Em’s scrapbook</Text><Text style={s.body}>Favorite visits stay here, ready to open again.</Text>
+    {photosButton}
     {SPA_VISITS.map(item=><TouchableOpacity key={item.id} artworkMode="integrated" accessibilityRole="button" accessibilityLabel={`Open ${item.title}`} onPress={()=>openVisit(item.id)} style={[s.card,s.visitCard]}>
       <FittedArtwork source={item.current?currentVisitArtwork[0]:pastArtwork[0]} resizeMode="contain" accessible={false}/><View style={{padding:12}}><Text style={s.sceneTitle}>{item.title}</Text><Text style={s.hint}>{item.current?'CURRENT STAY':'PAST VISIT'}</Text><Text style={s.body}>{item.description}</Text></View>
     </TouchableOpacity>)}

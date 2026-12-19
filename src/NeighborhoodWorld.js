@@ -273,8 +273,10 @@ function RainLayer({ layer, width, height }) {
       ] }} />;
 }
 
-export function NeighborhoodEffects({ weather, leaves, dark, playing, width, height }) {
-  const overcast = weather === 'snow' || weather === 'cloudy';
+export function NeighborhoodEffects({ weather, leaves, dark, playing, width, height, street = false }) {
+  // The street has its own night tone and localized weather artwork.
+  // Don't stack a second full-scene wash over its signs and storefronts.
+  const overcast = !street && (weather === 'snow' || weather === 'cloudy');
   return <>
     {overcast && <View testID={`town-weather-tint-${weather}`} style={[StyleSheet.absoluteFillObject, {
       backgroundColor: weather === 'snow' ? '#C3E5F750' : dark ? '#19233760' : '#31445A42',

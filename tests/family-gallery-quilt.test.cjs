@@ -35,6 +35,11 @@ test('gallery fits full artwork at phone and tablet widths; all six frame target
       const image=renderer.root.findByProps({testID:'family-gallery-artwork'});
       assert.equal(flatten(image.props.style).width,'100%'); assert.equal(flatten(image.props.style).height,'100%');
       assert.equal(image.props.resizeMode,'contain');
+      const memorial=renderer.root.findByProps({testID:'family-memorial-artwork'});
+      assert.equal(memorial.props.resizeMode,'contain');
+      assert.equal(memorial.props.style.width,box.width);
+      assert.equal(memorial.props.style.height,box.width*2/3);
+      assert.match(memorial.props.accessibilityLabel,/Wyatt and Tomas.*collars and leashes/);
       for(const person of FAMILY_STORIES) {
         const target=renderer.root.findByProps({testID:`family-portrait-${person.id}`});
         const bounds=flatten(target.props.style({pressed:false}));
