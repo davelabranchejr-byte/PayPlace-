@@ -1,0 +1,12 @@
+# Next build: optional Meta measurement and App Store subtitle
+
+Proposed U.S. English subtitle (exact): **Budget, Bills & Payday Planner** (30 characters, Apple maximum 30). Set in App Store Connect only during the authorized next release; it is not an app display-name change.
+
+Meta event experiment is off by default. No App ID or client token has been verified. Before enabling:
+1. Confirm PayPlace's own Meta App ID, native iOS bundle identifier, associated app ad account and client token via the authorized Meta dashboard. Disable automatic events, automatic advanced matching and automatic data collection in Meta's dashboard as well. Never use an app secret or API access token in native binaries.
+2. Review SDK privacy manifest, privacy policy and App Store privacy labels for optional ad measurement, application/device metadata and any SDK-generated attribution identifiers; fin-tech information must never be shared. Even with advertiser ID collection disabled, the third-party SDK may generate/process device and app identifiers or metadata. Do not claim no collection.
+3. A separate reviewed test build can set PAYPLACE_META_ATTRIBUTION=enabled, PAYPLACE_META_APP_ID and PAYPLACE_META_CLIENT_TOKEN. Config defaults to false; enabling with malformed/missing values fails fast. Android and web remain off. An Expo Go session is not proof of native SDK behavior.
+4. Test on a physical iPhone: no SDK traffic before explicit choice in Security & backup; denial/revocation leaves features intact. Confirm granted ATT plus app consent, and inspect network/Meta Test Events: only app activation and very recent server-issued complimentary Plus trial, no custom parameters, user/transaction/bank identifiers, bills, debt, income or budget amounts. Trial carries zero value from the SDK API default. Repeated events are locally deduplicated; do not label app activation as an independently counted install or guarantee ad attribution until verified. No purchase amount is sent; a future purchase event must use a verified StoreKit price/currency only and undergo separate testing.
+5. Test startup and existing budgeting, bill, purchase and restore flows in a signed candidate. Do not activate production attribution or release until validated. No events were sent in Linux tests.
+
+References: https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/ ; https://developer.apple.com/documentation/apptrackingtransparency ; https://github.com/thebergamo/react-native-fbsdk-next ; https://developers.facebook.com/docs/app-events/

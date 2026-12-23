@@ -6,15 +6,19 @@ on:
       validate_only:
         description: Check the native build without Apple signing or uploading
         type: boolean
-        default: false
+        default: true
       signing_only:
-        description: Sign locally and submit using Expo saved Apple credentials
+        description: Archive a signed build for optional separately approved Expo upload
         type: boolean
         default: true
       build_number:
         description: Build number for a signing-only archive
         type: string
-        default: ''
+        default: '98'
+      approve_testflight_upload:
+        description: Upload the verified signed candidate to TestFlight (not App Store review)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,6 +39,7 @@ jobs:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       PAYPLACE_SIGNING_ONLY: ${{ inputs.signing_only }}
       PAYPLACE_BUILD_NUMBER: ${{ inputs.build_number }}
+      PAYPLACE_APPROVE_UPLOAD: ${{ inputs.approve_testflight_upload }}
       APPLE_DISTRIBUTION_CERTIFICATE_BASE64: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_BASE64 }}
       APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD }}
       APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
@@ -42,6 +47,20 @@ jobs:
       APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
       APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
     steps:
+      - name: Verify explicit release mode
+        run: |
+          if [ "${{ inputs.validate_only }}" = true ] && [ "$PAYPLACE_APPROVE_UPLOAD" = true ]; then
+            echo "::error::Validation-only cannot upload."
+            exit 1
+          fi
+          if [ "$PAYPLACE_SIGNING_ONLY" != true ]; then
+            echo "::error::Direct upload is retired; use signed Expo artifact workflow."
+            exit 1
+          fi
+          if ! [[ "$PAYPLACE_BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]] || [ "$PAYPLACE_BUILD_NUMBER" -lt 98 ]; then
+            echo "::error::Build number must be confirmed unused and at least 98."
+            exit 1
+          fi
       - name: Verify Apple-required Xcode and iOS SDK
         run: |
           xcodebuild -version
@@ -65,7 +84,7 @@ jobs:
               missing=1
             fi
           done
-          if [ -z "$EXPO_TOKEN" ]; then
+          if [ "$PAYPLACE_APPROVE_UPLOAD" = true ] && [ -z "$EXPO_TOKEN" ]; then
             echo "::error::Missing encrypted repository secret EXPO_TOKEN"
             missing=1
           fi
@@ -83,6 +102,7 @@ jobs:
           npm ci
           npm run check
           npm test
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-verify-release-ipa.py
           gem install fastlane cocoapods --no-document
       - name: Validate release script syntax
         run: |
@@ -209,10 +229,10 @@ jobs:
                   export_options: { signingStyle: 'manual', signingCertificate: 'Apple Distribution', provisioningProfiles: { bundle_id => uuid }, manageAppVersionAndBuildNumber: false }
                 )
                 sh('bash', File.join(root, 'scripts/verify-ios27-build.sh'), File.join(archive, 'Products', 'Applications', 'PayPlace.app', 'Info.plist'))
-                upload_to_testflight(api_key: api_key, app_identifier: bundle_id, apple_id: '6793296732', ipa: ipa, skip_waiting_for_build_processing: true) unless signing_only
+                UI.user_error!('Direct upload is disabled; explicit Expo approval is required') unless signing_only
                 File.open(ENV.fetch('GITHUB_STEP_SUMMARY'), 'a') do |summary|
                   if signing_only
-                    summary.puts("Signed PayPlace #{version} (#{build_number}) with Xcode; Expo submission result is reported below.")
+                    summary.puts("Signed PayPlace #{version} (#{build_number}) with Xcode; no submission unless explicitly approved and verified.")
                   else
                     summary.puts("Uploaded PayPlace #{version} (#{build_number}) to Apple. Apple processing and tester availability still need checking.")
                   end
@@ -226,19 +246,33 @@ jobs:
           end
           RUBY
           fastlane ios release
-      - name: Submit signed release through Expo
-        if: ${{ !inputs.validate_only && inputs.signing_only }}
+      - name: Verify the signed candidate and record archive size
+        if: ${{ !inputs.validate_only }}
         run: |
-          npx --yes eas-cli@latest submit --platform ios --path "$RUNNER_TEMP/PayPlace.ipa" --profile production --non-interactive --wait
-          echo 'Expo submission completed. Apple processing and tester availability still need checking.' >> "$GITHUB_STEP_SUMMARY"
+          app="$RUNNER_TEMP/PayPlace.xcarchive/Products/Applications/PayPlace.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          python3 scripts/verify-release-ipa.py "$RUNNER_TEMP/PayPlace.ipa" "$PAYPLACE_BUILD_NUMBER" "$RUNNER_TEMP/payplace-size-report.json"
+          mkdir -p "$RUNNER_TEMP/payplace-export-check"
+          ditto -x -k "$RUNNER_TEMP/PayPlace.ipa" "$RUNNER_TEMP/payplace-export-check"
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/payplace-export-check/Payload/PayPlace.app"
+          rm -rf "$RUNNER_TEMP/payplace-export-check"
+          cat "$RUNNER_TEMP/payplace-size-report.json" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Universal IPA bytes only; compare Apple’s download/install figures for the same iPhone model and iOS version before public release.' >> "$GITHUB_STEP_SUMMARY"
       - name: Save signed release artifact
-        if: ${{ always() && !inputs.validate_only }}
+        if: ${{ success() && !inputs.validate_only }}
         uses: actions/upload-artifact@v4
         with:
           name: PayPlace-iPhone-release
-          path: ${{ runner.temp }}/PayPlace.ipa
+          path: |
+            ${{ runner.temp }}/PayPlace.ipa
+            ${{ runner.temp }}/payplace-size-report.json
           if-no-files-found: error
           retention-days: 7
+      - name: Submit signed release through Expo
+        if: ${{ success() && !inputs.validate_only && inputs.signing_only && inputs.approve_testflight_upload }}
+        run: |
+          npx --yes eas-cli@latest submit --platform ios --path "$RUNNER_TEMP/PayPlace.ipa" --profile production --non-interactive --wait
+          echo 'Expo submission completed. Apple processing and tester availability still need checking.' >> "$GITHUB_STEP_SUMMARY"
       - name: Save native validation log
         if: ${{ always() && inputs.validate_only }}
         uses: actions/upload-artifact@v4

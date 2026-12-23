@@ -135,7 +135,7 @@ function Walker({ resident, route, sprite, width, height, index, onMeet, raining
     function walk() {
       progress.setValue(0);
       setWalking(true);
-      travel = Animated.timing(progress, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true });
+      travel = Animated.timing(progress, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true, isInteraction: false });
       travel.start(({ finished }) => {
         if (!finished || stopped) return;
         setWalking(false);
@@ -222,7 +222,7 @@ function FallingWeather({ kind, width, height }) {
   const progress = useRef(new Animated.Value(0)).current;
   const effect = particles[kind];
   useEffect(() => {
-    const loop = Animated.loop(Animated.timing(progress, { toValue: 1, duration: effect.duration, easing: Easing.linear, useNativeDriver: true }));
+    const loop = Animated.loop(Animated.timing(progress, { toValue: 1, duration: effect.duration, easing: Easing.linear, useNativeDriver: true, isInteraction: false }));
     loop.start();
     return () => loop.stop();
   }, [effect, progress]);

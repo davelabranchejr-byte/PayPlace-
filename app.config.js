@@ -1,4 +1,5 @@
 const { withEntitlementsPlist, withInfoPlist, withAppDelegate } = require('expo/config-plugins');
+const { withMetaAttribution } = require('./scripts/meta-attribution-config.cjs');
 
 // Annie schedules reminders on this device; PayPlace does not register for APNs.
 // expo-notifications adds the push entitlement even when background remote
@@ -86,9 +87,10 @@ class PayPlaceSceneDelegate: UIResponder, UIWindowSceneDelegate {
   });
 }
 
-module.exports = ({ config }) => ({
+module.exports = ({ config }) => withMetaAttribution({
   ...config,
-  ios: { ...config.ios, buildNumber: "84" },
+  // Use the build number from app.json; the signed archive may receive an explicitly approved unused number.
+  ios: { ...config.ios },
   // Entitlement mods run in reverse registration order: register this first
   // so it removes the APNs entitlement after all package mods have finished.
   plugins: [withLocalNotificationsOnly, withPayPlaceWindowScene, ...(config.plugins || [])],

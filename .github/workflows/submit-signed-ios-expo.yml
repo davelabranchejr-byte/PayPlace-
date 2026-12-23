@@ -1,4 +1,4 @@
-name: Upload signed Build 77 to TestFlight
+name: Legacy Build 77 submission (retired)
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   submit:
-    if: ${{ inputs.approve_testflight_upload }}
+    if: ${{ false }} # Stale build 77 must never be submitted as next build.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

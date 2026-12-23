@@ -68,6 +68,8 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
       if (name.endsWith('/bill-photo')) return { supportsBillPhoto:true, scanBillPhoto:scanner.scanPhoto || (async () => null) };
       if (name === '@expo/vector-icons') return { Ionicons: 'Ionicons' };
       if (name === 'expo-status-bar') return { StatusBar: 'StatusBar' };
+      if (name === 'expo-constants') return { expoConfig: { extra: { metaAttributionEnabled: false } } };
+      if (name === 'expo-image') return { Image };
       if (name === 'expo-video') return { VideoView: 'VideoView', useVideoPlayer: (_, setup) => {
         const [player] = React.useState(() => {
           const callbacks = new Map();
@@ -91,7 +93,7 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
       if (name === 'expo-secure-store') return { getItemAsync: async key => key === 'payplace.plus.session.v1' ? (profile.email ? JSON.stringify({email:profile.email,token:'test-plus-session'}) : null) : 'enabled', setItemAsync: async () => {} };
       if (name === 'expo-local-authentication') return { SecurityLevel: { SECRET: 1 }, getEnrolledLevelAsync: async () => 2,
         authenticateAsync: () => { authCalls++; return new Promise(resolve => { resolveAuth = resolve; }); } };
-      if (/\.(png|jpg|jpeg|mp4)$/.test(name)) {
+      if (/\.(png|jpg|jpeg|webp|mp4)$/.test(name)) {
         const asset = path.resolve(path.dirname(file), name);
         if (!imageIds.has(asset)) imageIds.set(asset, imageIds.size + 1);
         return imageIds.get(asset);
@@ -1959,7 +1961,7 @@ test('early annual Plus pet form requires a private photo, name, bio and consent
     assert.equal(button('Send my pet to Dave').props.disabled,false);
     assert.equal(requested,null);
     await press('Send my pet to Dave');
-    assert.deepEqual(requested,{environment:'Production',petName:'Tate',biography:'Sleeps in a laundry basket.',photoJpeg:'/9j/2Q==',characterConsent:true,characterConsentVersion:2,annualPetConsentVersion:2,lifetimeVersion:1});
+    assert.deepEqual(requested,{environment:'Production',petName:'Tate',biography:'Sleeps in a laundry basket.',photoJpeg:'/9j/2Q==',characterConsent:true,characterConsentVersion:2,annualPetConsentVersion:2,lifetimeVersion:1,ownerAccessVersion:1});
     assert.ok(!button('Send my pet to Dave'));
     assert.ok(renderer.root.findAllByType('Text').some(n=>textContent(n.props.children).includes('Nothing is posted automatically.')));
   }finally{if(renderer)await act(()=>renderer.unmount());}
@@ -2116,4 +2118,43 @@ test('the street illustration opens Daddy’s room, Bobbie’s boutique and Calm
       await act(()=>back.props.onPress());
     }
   }finally{if(ui)await act(()=>ui.unmount());}
+});
+
+test('verified owner entitlement unlocks without a trial or purchase and does not follow another profile', async () => {
+  let renderer, plus, calls=0;
+  const start=Date.now();
+  const harness=appHarness({}, undefined, {
+    plusStatus:async()=>({status:'owner',serverTime:start,paidUntil:0,trialEndsAt:start-60000,appAccountToken:'fixture'}),
+    appleStore:{environment:async()=> 'Production', price:async()=> '$4.99', addListener:()=>({remove(){}}),
+      restore:async()=>{calls++}, purchase:async()=>{calls++}, receipts:async()=>{calls++;return []}},
+  });
+  function Screen({email}) { plus=harness.usePlus(email,true); return React.createElement(harness.PlusMembership,{plus,profile:{email}}); }
+  try {
+    await act(async()=>{renderer=create(React.createElement(Screen,{email:'d@example.test'}));});
+    assert.equal(plus.access,true);
+    assert.ok(renderer.root.findAll(n=>n.type==='Text'&&textContent(n.props.children)==='Owner access is active.').length);
+    assert.doesNotMatch(renderer.root.findAllByType('Text').map(n=>textContent(n.props.children)).join(' '),/Subscribe for|Restore purchases/);
+    await act(()=>plus.refresh('buy'));
+    await act(()=>plus.refresh('restore'));
+    assert.equal(calls,0);
+    await act(async()=>renderer.update(React.createElement(Screen,{email:'another@example.test'})));
+    assert.equal(plus.access,false);
+  } finally { if(renderer) await act(()=>renderer.unmount()); }
+});
+
+test('an early monthly Plus purchase never exposes a new annual-only pet request', async () => {
+  let renderer, plus;
+  const now=Date.now();
+  const harness=appHarness({},undefined,{
+    plusStatus:async()=>({status:'paid',serverTime:now,trialEndsAt:now+86400000,paidUntil:now+86400000,earlyUpgrade:true,planInterval:'month',annualPetOffer:'open',appAccountToken:'fixture-month'}),
+  });
+  function Screen() { plus=harness.usePlus('d@example.test',true);return React.createElement(harness.PlusMembership,{plus,profile:{}}); }
+  try {
+    await act(async()=>{renderer=create(React.createElement(Screen));});
+    assert.equal(plus.access,true);
+    const screen=renderer.root.findAllByType('Text').map(n=>textContent(n.props.children)).join(' ');
+    assert.doesNotMatch(screen,/Send my character request|Send my pet to Dave|Dave will create a permanent neighborhood character/);
+    await act(()=>plus.refresh('neighbor',{animal:'dog',humanName:'Fixture'}));
+    assert.match(plus.message,/qualifying annual Plus purchase/);
+  } finally { if(renderer)await act(()=>renderer.unmount()); }
 });

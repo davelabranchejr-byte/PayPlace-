@@ -1,4 +1,4 @@
-name: Build with Xcode and upload directly to Apple
+name: Legacy direct upload (retired for next-build branch)
 
 on:
   workflow_dispatch:
@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   release:
+    if: ${{ false }} # Retired: use validated Xcode 27 Expo candidate workflow.
     runs-on: macos-15-intel
     timeout-minutes: 90
     env:

@@ -405,9 +405,9 @@ test('fireflies stay off the winter map, returning on dry nights in spring',asyn
 
 
 test('street cameos stay decorative and disappear when the map is covered', async()=>{
-  for(const [hour,id,weather] of [[20,'annie-smores-cameo','clear'],[18,'annie-holiday-carolers-cameo','clear'],[13,'santa-portraits-cameo','clear'],[14,'frosty-hat-tip-cameo','snow']]){
-    const delayed=new Map();let key=0;
-    const runtime={Math:Object.assign(Object.create(Math),{random:()=>.05}),
+  for(const [hour,id,weather] of [[20,'annie-smores-cameo','clear'],[18,'annie-holiday-carolers-cameo','clear'],[13,'santa-portraits-cameo','clear'],[14,'frosty-hat-tip-cameo','snow'],[12,'annie-snowman-and-gifts-cameo','clear']]){
+    const delayed=new Map();let key=0,draw=0;
+    const runtime={Math:Object.assign(Object.create(Math),{random:()=> (++draw%3===0 && hour<18 && id!=='annie-snowman-and-gifts-cameo') ? .9 : .05}),
       setTimeout(fn,ms){delayed.set(++key,{fn,ms});return key;},
       clearTimeout(key){delayed.delete(key);}};
     const {Panorama}=harness(hour,true,new Date(2026,11,20,hour),()=>[],runtime);
@@ -436,7 +436,8 @@ test('street cameos stay decorative and disappear when the map is covered', asyn
 test('Frosty changes from ordinary snowman to hat tip only after his daytime arrival', async()=>{
   const delayed=new Map();let key=0;
   class LaterDate extends Date { static now() { return Date.now()+60*60*1000; } }
-  const runtime={Date:LaterDate,Math:Object.assign(Object.create(Math),{random:()=>.05}),
+  let draw=0;
+  const runtime={Date:LaterDate,Math:Object.assign(Object.create(Math),{random:()=> ++draw%3===0 ? .9 : .05}),
     setTimeout(fn,ms){delayed.set(++key,{fn,ms});return key;},
     clearTimeout(key){delayed.delete(key);}};
   const {Panorama}=harness(12,true,new Date(2026,11,21,12),()=>[],runtime);
@@ -663,4 +664,26 @@ test('Tate basket travels down and up, opens one hideout, and offers a still rou
       assert.deepEqual(visits,['Tate','Tate']);
     }finally{await act(()=>ui.unmount());}
   }
+});
+
+test('a failed offline map image can be retried without losing access to named places', async () => {
+  const {Panorama} = harness();
+  const visits = [];
+  let renderer;
+  const layout = {nativeEvent:{layout:{width:960,height:640}}};
+  try {
+    await act(()=>{renderer=create(React.createElement(Panorama,{mapOnly:true,showTreehouses:true,onOpen:id=>visits.push(id)}));});
+    await act(()=>renderer.root.findAllByType('View').find(node=>node.props.testID==='neighborhood-panorama-artwork').props.onLayout(layout));
+    const image = renderer.root.findAllByType('Image').find(node=>node.props.testID==='neighborhood-panorama-artwork-image');
+    assert.ok(image);
+    await act(()=>image.props.onError({nativeEvent:{error:'unavailable'}}));
+    assert.ok(renderer.root.findByProps({testID:'neighborhood-recovery'}));
+    for(const id of ['Daddy','Bobbie','Calm','Tate','Lighthouse','Spa','Billiam','Annie','Westley','Chapo','Cabaret']) {
+      await act(()=>renderer.root.findByProps({testID:`map-recovery-${id}`}).props.onPress());
+    }
+    assert.equal(visits.length,11);
+    await act(()=>renderer.root.findByProps({testID:'neighborhood-map-retry'}).props.onPress());
+    assert.ok(renderer.root.findByProps({testID:'neighborhood-panorama-viewport'}));
+    assert.equal(renderer.root.findAllByProps({testID:'neighborhood-recovery'}).length,0);
+  } finally { if(renderer) await act(()=>renderer.unmount()); }
 });

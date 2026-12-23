@@ -12,6 +12,7 @@ import BillReminderSettings from './BillReminderSettings';
 import { deletedItems } from './deleted-items.mjs';
 import PrivacyLinks from './PrivacyLinks';
 import DataDeletion from './DataDeletion';
+import MetaAttributionSettings from './MetaAttributionSettings';
 
 export default function SecuritySettings({ visible, onClose, finance, profile, onRestore, recovery = false, onRemindersChange, reminderStatus, onUndoDeletion, onDeleteDevice, demo = false }) {
   const security = useAppSecurity();
@@ -73,6 +74,7 @@ export default function SecuritySettings({ visible, onClose, finance, profile, o
           <Text style={s.body}>Your money. Your place. Your control.</Text>
           <Text style={s.body}>Basic security and recovery are free for everyone.</Text>
           <PrivacyLinks />
+          {!recovery && !demo && <MetaAttributionSettings styles={s} visible={visible} />}
           {!recovery && <BillReminderSettings settings={finance.billReminders} onChange={onRemindersChange} status={reminderStatus} styles={s} />}
           {!recovery && <View style={s.card}>
             <Text style={s.heading}>Recently deleted</Text>

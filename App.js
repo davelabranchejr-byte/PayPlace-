@@ -75,6 +75,8 @@ import ExtraPaycheckCalendar from "./src/ExtraPaycheckCalendar";
 import SubscriptionDetective from "./src/SubscriptionDetective";
 import PremiumResilienceHub from "./src/PremiumResilienceHub";
 import usePayPlacePlus from "./src/usePayPlacePlus";
+import { recentlyStartedTrial } from "./src/meta-attribution.mjs";
+import { recordMetaTrial, setAttributionEnabled } from "./src/meta-attribution-device";
 import usePlusTrialReminder from "./src/usePlusTrialReminder";
 import PlusTrialReminder from "./src/PlusTrialReminder";
 import PayPlacePlans, { canOpenPlanTool, plans as payPlacePlans } from "./src/PayPlacePlans";
@@ -1291,6 +1293,8 @@ function PayPlaceApp() {
     arrivalReason: "",
   });
   const plus = usePayPlacePlus(onboardingAnswers.email, loaded && onboardingComplete && !sampleFinance && !storageError && !clearingData);
+  const freshMetaTrial = !sampleFinance && plus.access && recentlyStartedTrial(plus.data?.status, plus.data?.trialEndsAt, plus.data?.serverTime);
+  useEffect(() => { if (freshMetaTrial) recordMetaTrial(); }, [freshMetaTrial, plus.data?.serverTime]);
   const plusAccess = Boolean(sampleFinance) || plus.access;
   const plusThrough = plus.data?.validUntil || 0;
   function openPlanDetails(id) { setSelectedPlan(id); setTab("PlanDetails"); }
@@ -1912,6 +1916,7 @@ Confidence: ${bill.confidence || "Confirmed"}`,
     if (sampleFinance) throw new Error('Return to your personal plan before deleting personal data.');
     dataDeletion.current = true; onboardingFinalizing.current = true; setClearingData(true);
     try {
+      await setAttributionEnabled(false);
       await clearDeviceRecords(ProtectedStorage);
       setSavedFinance(emptyPlan(starterFinance)); setSampleFinance(null);
       setExtraCalendarVisible(false); setOnboardingAnswers({}); setOnboardingComplete(false); setRevisitingAnnie(false);

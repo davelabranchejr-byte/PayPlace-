@@ -4,9 +4,9 @@ export function billDate(value = '') {
   const text = String(value).trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(text)) parts = text.split('-').map(Number);
   else {
-    const us = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-    const named = text.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
-    if (us) parts = [+us[3], +us[1], +us[2]];
+    const us = text.match(/^(\d{1,2})([/.-])(\d{1,2})\2(\d{4})$/);
+    const named = text.match(/^([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})$/);
+    if (us) parts = [+us[4], +us[1], +us[3]];
     else if (named) {
       const month = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(named[1].slice(0,3).toLowerCase()) + 1;
       if (month) parts = [+named[3], month, +named[2]];
@@ -26,27 +26,88 @@ function money(value) {
   return amount > 0 && amount <= 10000000 ? amount.toFixed(2) : '';
 }
 
+function readAccountLast4(line, next) {
+  const label = line.match(/^(?:(?:customer|billing|service)\s+)?(?:account|acct\.?)\s*(?:(?:number|no\.?)(?=\s|:|#|$)|#)?\s*/i);
+  if (!label || !/^(?:account|acct)(?=[.\s:#]|$)/i.test(line.replace(/^(?:customer|billing|service)\s+/i,''))) return '';
+  let tail = line.slice(label[0].length).trim();
+  const separated = /^[:#]/.test(tail);
+  tail = tail.replace(/^[:#]\s*/, '');
+  const explicit = separated || /(?:number|no\.?|#)\s*$/i.test(label[0]);
+  if (!tail && explicit) tail = next || '';
+  const masked = tail.match(/^(?:ending(?:\s+in)?\s*[:#]?\s*|(?:[*xX•●▪][\s-]*){2,})(\d{4})$/i);
+  if (masked) return masked[1];
+  // Never infer an account from an unlabeled string, date, or invoice number.
+  if (/^(?:\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{1,2}-\d{1,2})$/.test(tail.replace(/\s*-\s*/g, '-'))) return '';
+  if (!explicit || !/^\d(?:[ -]?\d){3,29}$/.test(tail)) return '';
+  return tail.replace(/[ -]/g, '').slice(-4);
+}
+
+function cleanBillName(value) {
+  const name = String(value || '').trim().replace(/\s+/g, ' ');
+  return name.length >= 3 && name.length <= 100
+    && /^[\p{L}\p{N}][\p{L}\p{N} &'’.,()–-]*$/u.test(name)
+    && /\p{L}/u.test(name)
+    && !/^(?:\d+\s|(?:p\.?\s*o\.?\s+)?box\s+\d|https?\b|www\.|bill to\b|sold to\b|invoice\b|statement\b|account\b|customer\b|payment\b|due\b|total\b|amount\b|balance\b|pay by\b|service address\b|billing address\b|remit to\b|past due\b|minimum\b|thank you\b)/i.test(name)
+    ? name : '';
+}
+
 export function parseBillText(raw) {
-  const lines = String(raw ?? '').slice(0, 50000).replace(/[\u0000-\u0008\u000B-\u001F]/g,'').split('\n').map(line => line.trim()).filter(Boolean);
-  const amounts = [], dates = [];
-  let name = '', accountNumberLast4 = '';
+  const lines = String(raw ?? '').slice(0, 50000)
+    .replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B-\u001F]/g, '')
+    .split('\n').map(line => line.trim()).filter(Boolean);
+  const amounts = [], dates = [], accounts = new Set();
+  const amountLabel = /^(total (?:amount )?(?:now )?due|amount (?:now )?due|balance due|current (?:amount|balance) due)\b\s*(?::|[–—-](?=\s))?\s*/i;
+  const dateLabel = /^(?:payment due date|due date|payment due(?: on)?|due on|pay(?:ment)? by|due by)\b\s*(?::|[–—-](?=\s))?\s*/i;
+  const names = new Map();
   lines.forEach((line, index) => {
-    const vendor = line.match(/^(?:bill from|vendor|company)\s*:\s*(.+)$/i);
-    if (vendor && !name) name = vendor[1].slice(0,100);
-    const amount = line.match(/\b(total amount due|total due|amount due|balance due)\b\s*[:\-]?\s*(.*)$/i);
-    if (amount) {
-      const value = money(amount[2] || lines[index + 1]);
-      if (value) amounts.push({value, rank: /^total/i.test(amount[1]) ? 0 : 1});
+    // Separate explicit adjacent labels in the same OCR row, not arbitrary numbers.
+    const firstLabel = line.match(amountLabel) || line.match(dateLabel);
+    const splitLabels = /\s+(?=(?:payment due date|due date|payment due(?: on)?|due on|pay(?:ment)? by|due by|total (?:amount )?(?:now )?due|amount (?:now )?due|balance due|current (?:amount|balance) due)\b\s*(?::|[–—-](?=\s))?\s*(?=[$\dA-Za-z]))/gi;
+    const fields = firstLabel && line.slice(firstLabel[0].length).replace(splitLabels, '\n').split('\n');
+    if (fields) {
+      if (fields.length > 1) {
+        const leading = fields[0].trim();
+        const validLeading = amountLabel.test(firstLabel[0])
+          ? money(leading.replace(/\s+USD$/i, ''))
+          : billDate(leading);
+        if (!validLeading) fields.splice(0, fields.length, line.slice(firstLabel[0].length));
+      }
+      fields[0] = firstLabel[0] + fields[0];
     }
-    const due = line.match(/\b(?:payment due date|due date|pay by|due by)\b\s*:?\s*(.*)$/i);
-    if (due) {
-      const value = billDate(due[1] || lines[index + 1]);
-      if (value) dates.push(value);
+    const vendor = line.match(/^(?:bill from|vendor(?: name)?|company(?: name)?|biller(?: name)?|service provider|payee|issued by)\s*:\s*(.*)$/i);
+    const named = vendor && cleanBillName(vendor[1] || lines[index + 1]);
+    if (named) names.set(named.toLowerCase(), named);
+    for (const field of fields || []) {
+      const fallback = fields.length === 1 ? lines[index + 1] : '';
+      const amount = field.match(amountLabel);
+      if (amount) {
+        const suffix = field.slice(amount[0].length).trim();
+        const token = suffix === '$' ? '$' + (fallback || '') : suffix || fallback;
+        const value = money(token?.replace(/\s+USD$/i, ''));
+        if (value) amounts.push({value, rank: /^total/i.test(amount[1]) ? 0 : 1});
+      }
+      const due = field.match(dateLabel);
+      if (due) {
+        const value = billDate(field.slice(due[0].length).trim() || fallback);
+        if (value) dates.push(value);
+      }
     }
-    const last4 = line.match(/\baccount\b.*?(?:ending(?:\s+in)?\s*|[*xX•]{2,}\s*)(\d{4})\b/i);
-    if (last4) accountNumberLast4 = last4[1];
+    const last4 = readAccountLast4(line, lines[index + 1]);
+    if (last4) accounts.add(last4);
   });
-  if (!name) name = (lines.slice(0,4).find(line => /^[A-Za-z][A-Za-z &'’.,-]{2,99}$/.test(line) && !/invoice|statement|bill|account|payment|customer|due|total/i.test(line)) || '');
+  const accountNumberLast4 = accounts.size === 1 ? [...accounts][0] : '';
+  const header = lines.slice(0, 4);
+  const streetAddress = /^(?:\d+\s+.+\b(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|court|ct|way|place|pl|highway|hwy|parkway|pkwy|circle|cir|terrace|ter|trail|trl)\b|p\.?\s*o\.?\s+box\s+\d+)/i;
+  const recipient = /^(?:bill to|sold to|customer name|recipient)\s*:?$/i;
+  const companyCue = /\b(?:electric|utility|utilities|power|water|energy|wireless|telecom|internet|communications|bank|credit union|mortgage|insurance|inc|llc|corp|company|services)\b/i;
+  const name = names.size === 1 ? [...names.values()][0] : names.size > 1 ? '' :
+    header.map((line, index) => {
+      const candidate = cleanBillName(line);
+      if (!candidate || (index > 0 && recipient.test(lines[index - 1]))) return '';
+      // In an unlabeled mailing block, prefer a blank to saving a recipient’s name.
+      if (header.some(value => streetAddress.test(value)) && !companyCue.test(candidate)) return '';
+      return candidate;
+    }).find(Boolean) || '';
   const rank = Math.min(...amounts.map(item => item.rank));
   const uniqueAmounts = [...new Set(amounts.filter(item => item.rank === rank).map(item => item.value))];
   const uniqueDates = [...new Set(dates)];

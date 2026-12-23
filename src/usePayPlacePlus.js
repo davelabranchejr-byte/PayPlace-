@@ -39,16 +39,18 @@ export default function usePayPlacePlus(profileEmail, enabled) {
       const environment=appleStore ? await appleStore.environment() : 'Production';
       const api = async (route, params = {}) => {
         const requestedAt = Date.now();
-        const data = await plusApi(route, session.token, {environment, ...params, annualPetConsentVersion: ANNUAL_PET_CONSENT_VERSION, lifetimeVersion:1});
-        const remaining = data.status === 'lifetime' ? LIFETIME_SESSION_MS : Math.max(data.trialEndsAt, data.paidUntil) - data.serverTime;
+        const data = await plusApi(route, session.token, {environment, ...params, annualPetConsentVersion: ANNUAL_PET_CONSENT_VERSION, lifetimeVersion:1, ownerAccessVersion:1});
+        const remaining = ['owner','lifetime'].includes(data.status) ? LIFETIME_SESSION_MS : Math.max(data.trialEndsAt, data.paidUntil) - data.serverTime;
         return {...data, validUntil: requestedAt + Math.max(0, remaining)};
       };
       let snapshot=await api('status');
       if(!fresh())return;
       const apply=data=>{if(fresh())setState({...data,identity});};
       apply(snapshot);
+      // Owner access never starts or restores a StoreKit purchase.
+      if (snapshot.status === 'owner') return;
       const record=async tx=>{snapshot=await api('purchase',{signedTransaction:tx.signedTransaction});if(fresh())apply(snapshot);await appleStore.finish(tx.id,snapshot.appAccountToken);};
-      if(action==='neighbor') { apply(await api('neighbor',params)); return; }
+      if(action==='neighbor') throw new Error('New neighborhood character requests require a qualifying annual Plus purchase.');
       if(action==='annualPet') {
         if (annualPetOffer(snapshot,snapshot.validUntil>Date.now(),false)!=='open')
           throw new Error('This perk is only available with a qualifying annual Plus purchase.');
@@ -108,7 +110,7 @@ export default function usePayPlacePlus(profileEmail, enabled) {
     return ()=>{generation.current++;active.remove();changed?.remove();clearInterval(timer);};
   },[refresh]);
   const data=state?.identity===identity && enabled ? state : null;
-  const access = !!data && ['paid', 'trial', 'lifetime'].includes(data.status) && data.validUntil > Date.now();
+  const access = !!data && ['paid', 'trial', 'lifetime', 'owner'].includes(data.status) && data.validUntil > Date.now();
   useEffect(() => {
     if (!access) return;
     // A full 30-day trial exceeds the maximum native timer delay. Re-arm until the deadline.

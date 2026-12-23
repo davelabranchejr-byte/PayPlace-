@@ -7,15 +7,18 @@ import NeighborhoodJubilee, { TateBasketDrop, TATE_OPENING_MS } from './Neighbor
 import { neighborhoodFireworksWindow, neighborhoodMidnight, scheduleNeighborhoodMidnight } from './neighborhood-fireworks.mjs';
 import { Text } from './Privacy';
 import { isNeighborhoodNight, neighborhoodSeasonalCameos, neighborhoodWelcomeTheme } from './neighborhood-time.mjs';
-import { eveningCameoChance, SMORES_DISPLAY_MS, santaPortraitChance, SANTA_PORTRAITS_DISPLAY_MS, frostyChance } from './neighborhood-street-cameos.mjs';
+import { daytimeCameoChance, eveningCameoChance, SMORES_DISPLAY_MS, SNOWMAN_BUILD_DISPLAY_MS, SANTA_PORTRAITS_DISPLAY_MS } from './neighborhood-street-cameos.mjs';
 import { reindeerMotion, strideFrameWidth, strideFrameHeight } from './neighborhood-reindeer-gait.mjs';
 import { streetEntranceBoxes } from './neighborhood-street-entrances.mjs';
 import useNeighborhoodClock from './useNeighborhoodClock';
 import useNeighborhoodWeather from './useNeighborhoodWeather';
 import TateBasketLift from './TateBasketLift';
 import NeighborhoodStreetWeather from './NeighborhoodStreetWeather';
+import { laneMoon, laneWaterBands, laneWaterSparkles, laneWarmRipples, santaReflectionOpacity } from './neighborhood-night-reflections.mjs';
 import { NeighborhoodCast, NeighborhoodEffects, NeighborhoodWalkers, TownLife } from './NeighborhoodWorld';
 import { isNeighborhoodLeafSeason, neighborhoodResidents, neighborhoodWalkers, neighborhoodWeatherNames, seasonalNeighborhoodWeather } from './neighborhood-world.mjs';
+const laneMoonArtwork = require('../assets/characters/seasonal/lane-night-moon.png');
+const laneNightArtwork = require('../assets/characters/seasonal/lane-night-sky-and-lanterns.png');
 const streetMap = require('../assets/characters/payplace-lane-street-map.jpg');
 const day=require('../assets/characters/neighborhood-panorama-day.png');
 const night=require('../assets/characters/neighborhood-panorama-night.png');
@@ -184,6 +187,39 @@ function LaneShimmer({ kind, points, playing, duration, delay = 0 }) {
   </Animated.View>;
 }
 
+// Only the painted water gets reflections. Thin, staggered bands break up
+// the mirror image like moving water without adding a timer or a video.
+function StreetWaterReflection({ clearSky, width, height, travel, still }) {
+  if (!width || !height) return null;
+  const santa = !!travel || still;
+  const ripples = clearSky ? [...laneWarmRipples, ...laneWaterSparkles] : laneWarmRipples;
+  const cx = width * 0.649, cy = height * 0.365, cw = width * 0.075, ch = height * 0.04;
+  return <View testID={santa ? 'street-water-santa-reflection' : 'street-water-night-reflections'}
+    pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants"
+    style={StyleSheet.absoluteFillObject}>
+    {!santa ? ripples.map(([x, y, span, color], index) => <View key={index}
+      style={{ position:'absolute', left:cx + cw * x / 100, top:cy + ch * y / 100,
+        width:cw * span / 100, height:Math.max(0.65, height * (index % 3 === 0 ? 0.0018 : 0.0011)),
+        borderRadius:2, backgroundColor:color }} />)
+      : laneWaterBands.map(([x,y,w,h], index) => {
+        const band = width * w / 100;
+        const imageWidth = cw * 0.62;
+        const slide = travel ? travel.interpolate({ inputRange:[0,1], outputRange:[-imageWidth,band] }) : band * 0.23;
+        return <View key={index} style={{ position:'absolute', overflow:'hidden',
+          left:width*x/100, top:height*y/100, width:band, height:height*h/100 }}>
+          <Animated.View style={{ position:'absolute', width:imageWidth, height:height*0.034,
+            top:-height*index*0.0046, opacity:travel ? travel.interpolate(santaReflectionOpacity) : 0.27,
+            transform:[{translateX:slide}] }}>
+            <Image source={skyPasses.santa.source} accessible={false} resizeMode="stretch"
+              style={{ width:'100%', height:'100%', transform:[{scaleY:-1}] }} />
+            {index < 3 && <View style={{ position:'absolute', left:'86%', top:'49%', width:'13%',
+              height:2, borderRadius:1, backgroundColor:'#FF6658CC' }} />}
+          </Animated.View>
+        </View>;
+      })}
+  </View>;
+}
+
 function StreetNightLights({ clearSky, playing }) {
   return <View testID="street-night-lights" pointerEvents="none" importantForAccessibility="no-hide-descendants"
     accessible={false} style={StyleSheet.absoluteFillObject}>
@@ -196,16 +232,19 @@ function StreetNightLights({ clearSky, playing }) {
   </View>;
 }
 
-const lastStreetCameo = { evening: -Infinity, santaPortraits: -Infinity, frosty: -Infinity };
+const lastStreetCameo = { evening: -Infinity, daytime: -Infinity };
 const streetCameos = {
   evening: { choose:eveningCameoChance },
+  daytime: { choose:daytimeCameoChance },
+  snowmanBuild: { display:SNOWMAN_BUILD_DISPLAY_MS, testID:'annie-snowman-and-gifts-cameo',
+    source:require('../assets/characters/annie-snowman-and-gifts-cameo.png') },
   caroling: { display:8400, testID:'annie-holiday-carolers-cameo',
     source:require('../assets/characters/annie-holiday-carolers-cameo.png') },
   smores: { display:SMORES_DISPLAY_MS, testID:'annie-smores-cameo',
     source:require('../assets/characters/annie-smores-cameo.png') },
-  santaPortraits: { choose:santaPortraitChance, display:SANTA_PORTRAITS_DISPLAY_MS, testID:'santa-portraits-cameo',
+  santaPortraits: { display:SANTA_PORTRAITS_DISPLAY_MS, testID:'santa-portraits-cameo',
     source:require('../assets/characters/santa-portraits-cameo.png') },
-  frosty: { choose:frostyChance, display:8000, testID:'frosty-hat-tip-cameo',
+  frosty: { display:8000, testID:'frosty-hat-tip-cameo',
     source:require('../assets/characters/frosty-still-cameo.png'),
     activeSource:require('../assets/characters/frosty-tip-cameo.png') },
 };
@@ -239,7 +278,7 @@ function StreetCameo({ kind, month, day, hour, dark, dry, snowy, eligible, motio
   return <Image testID={visibleCameo.testID} pointerEvents="none" accessible={false}
     importantForAccessibility="no-hide-descendants" resizeMode="contain"
     source={visibleCameo.activeSource && (!motion || tipped) ? visibleCameo.activeSource : visibleCameo.source}
-    style={visibleKind === 'caroling' ? s.annieCarolers : visibleKind === 'smores' ? s.annieSmores : visibleKind === 'frosty' ? s.frosty : s.santaPortraits} />;
+    style={visibleKind === 'caroling' ? s.annieCarolers : visibleKind === 'smores' ? s.annieSmores : visibleKind === 'frosty' ? s.frosty : visibleKind === 'snowmanBuild' ? s.snowmanBuild : s.santaPortraits} />;
 }
 
 const lamps=[[3,32],[10.4,25],[30.6,24],[48.6,34],[65.2,31],[80.2,17],[95.4,36]];
@@ -252,12 +291,12 @@ function Glow({x,y,index,playing,firefly=false}) {
     if(!playing)return undefined;
     const blink=Animated.loop(Animated.sequence([
       Animated.delay(index*173),
-      Animated.timing(alpha,{toValue:firefly?0.02:0.4,duration:1400+index*61,useNativeDriver:true}),
-      Animated.timing(alpha,{toValue:firefly?0.95:0.85,duration:900+index*91,useNativeDriver:true}),
+      Animated.timing(alpha,{toValue:firefly?0.02:0.4,duration:1400+index*61,useNativeDriver:true,isInteraction:false}),
+      Animated.timing(alpha,{toValue:firefly?0.95:0.85,duration:900+index*91,useNativeDriver:true,isInteraction:false}),
     ]));
     const wander=Animated.loop(Animated.sequence([
-      Animated.timing(drift,{toValue:1,duration:2700+index*83,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),
-      Animated.timing(drift,{toValue:0,duration:3100+index*71,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),
+      Animated.timing(drift,{toValue:1,duration:2700+index*83,easing:Easing.inOut(Easing.sin),useNativeDriver:true,isInteraction:false}),
+      Animated.timing(drift,{toValue:0,duration:3100+index*71,easing:Easing.inOut(Easing.sin),useNativeDriver:true,isInteraction:false}),
     ]));
     blink.start();if(firefly)wander.start();
     return ()=>{blink.stop();wander.stop();};
@@ -277,12 +316,12 @@ function Butterfly({width,index,playing}) {
     if(!playing||!width)return undefined;
     const glide=Animated.loop(Animated.sequence([
       Animated.delay(index*2100),
-      Animated.timing(flight,{toValue:1,duration:14500+index*3700,easing:Easing.linear,useNativeDriver:true}),
+      Animated.timing(flight,{toValue:1,duration:14500+index*3700,easing:Easing.linear,useNativeDriver:true,isInteraction:false}),
       Animated.delay(1100),
     ]));
     const wings=Animated.loop(Animated.sequence([
-      Animated.timing(flap,{toValue:0.22,duration:170+index*35,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),
-      Animated.timing(flap,{toValue:1,duration:200+index*30,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),
+      Animated.timing(flap,{toValue:0.22,duration:170+index*35,easing:Easing.inOut(Easing.sin),useNativeDriver:true,isInteraction:false}),
+      Animated.timing(flap,{toValue:1,duration:200+index*30,easing:Easing.inOut(Easing.sin),useNativeDriver:true,isInteraction:false}),
     ]));
     glide.start();wings.start();return ()=>{glide.stop();wings.stop();};
   },[width,index,playing,flight,flap]);
@@ -300,8 +339,8 @@ function Waterfall({ playing }) {
     shimmer.setValue(0);
     if (!playing) return;
     const flow = Animated.loop(Animated.sequence([
-      Animated.timing(shimmer, { toValue: 1, duration: 1900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      Animated.timing(shimmer, { toValue: 0, duration: 1300, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(shimmer, { toValue: 1, duration: 1900, easing: Easing.inOut(Easing.sin), useNativeDriver: true, isInteraction: false }),
+      Animated.timing(shimmer, { toValue: 0, duration: 1300, easing: Easing.inOut(Easing.sin), useNativeDriver: true, isInteraction: false }),
     ]));
     flow.start();
     return () => flow.stop();
@@ -351,14 +390,14 @@ function SantaFlight({ travel }) {
   </View>;
 }
 
-function ScenePass({ kind, width }) {
+function ScenePass({ kind, width, height, reflect }) {
   const travel = useRef(new Animated.Value(0)).current;
   const flight = skyPasses[kind];
   useEffect(() => {
     const pass = Animated.loop(Animated.sequence([
       Animated.delay(flight.wait),
       Animated.timing(travel, {
-        toValue: 1, duration: flight.duration, easing: Easing.linear, useNativeDriver: true,
+        toValue: 1, duration: flight.duration, easing: Easing.linear, useNativeDriver: true, isInteraction: false,
       }),
       Animated.delay(flight.rest),
     ]), { resetBeforeIteration: true });
@@ -371,7 +410,8 @@ function ScenePass({ kind, width }) {
     inputRange: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
     outputRange: Array.from({ length: 9 }, (_, step) => rise * step / 8 - (step % 2 ? flight.bob : 0)),
   }) : travel.interpolate({ inputRange: [0, 1], outputRange: [0, rise] });
-  return <Animated.View testID={`neighborhood-${kind}`}
+  return <>{reflect && kind === 'santa' && <StreetWaterReflection {...{ width, height, travel }} />}
+  <Animated.View testID={`neighborhood-${kind}`}
     style={[s.skyPass, s[kind], {
       opacity: travel.interpolate({ inputRange: [0, 0.2, 0.73, 1], outputRange: [0, 0.92, 0.92, 0] }),
       transform: [
@@ -392,7 +432,7 @@ function ScenePass({ kind, width }) {
         {[0, 1, 2].map(light => <View key={light} style={s.saucerLight} />)}
       </View>
     </View>}
-  </Animated.View>;
+  </Animated.View></>;
 }
 
 const landmarks = [
@@ -443,7 +483,7 @@ export function NeighborhoodTownLife({ weatherZip, weather, onWeatherZip, onOpen
 
 let lastCelebratedMidnight = null;
 
-export default function LivingNeighborhood({ reduceAnimation = false, paused = false, onOpen, weatherZip, sharedWeather, showTreehouses = false, mapOnly = false, lighthouseUnread = false, onMeet }) {
+function LivingNeighborhoodScene({ reduceAnimation = false, paused = false, onOpen, weatherZip, sharedWeather, showTreehouses = false, mapOnly = false, lighthouseUnread = false, onMeet, onMapFailure }) {
   const { width: windowWidth } = useWindowDimensions();
   const now = useNeighborhoodClock();
   const localWeather = useNeighborhoodWeather(mapOnly ? undefined : weatherZip);
@@ -552,17 +592,27 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   const destinations = showTreehouses ? [lighthouse, spa, ...otherLandmarks, ...treehouses] : landmarks;
   return <>
   <View style={[s.viewport, mapOnly && { borderRadius: 0, height: sceneWidth / aspect }]}
-    onLayout={({ nativeEvent: { layout } }) => setViewportWidth(layout.width)} testID="neighborhood-panorama-viewport">
+    onLayout={({ nativeEvent: { layout } }) => setViewportWidth(previous => previous === layout.width ? previous : layout.width)} testID="neighborhood-panorama-viewport">
   <ScrollView ref={scroll} horizontal nestedScrollEnabled directionalLockEnabled showsHorizontalScrollIndicator={false}
     scrollEnabled={scrollEnd > 0} contentContainerStyle={mapOnly ? s.mapCenter : undefined}
     accessibilityLabel={description}
     scrollEventThrottle={mapOnly ? undefined : 32}
     onScroll={mapOnly ? undefined : event => updatePanEdges(event.nativeEvent.contentOffset.x)}
     testID="neighborhood-panorama-scroll">
-  <FittedArtwork accessible={false} source={panorama} style={[s.scene, sceneWidth > 0 && { width: sceneWidth }]} aspectRatio={aspect} testID="neighborhood-panorama-artwork" onLayout={({ nativeEvent: { layout } }) => setBounds(previous => previous.width === layout.width && previous.height === layout.height
+  <FittedArtwork accessible={false} source={panorama} style={[s.scene, sceneWidth > 0 && { width: sceneWidth }]} aspectRatio={aspect} testID="neighborhood-panorama-artwork" onImageError={onMapFailure} onLayout={({ nativeEvent: { layout } }) => setBounds(previous => previous.width === layout.width && previous.height === layout.height
       ? previous : { width: layout.width, height: layout.height })}
     accessibilityLabel={description}>
     {mapOnly && dark && <View testID="street-night-tone" pointerEvents="none" accessible={false} style={[StyleSheet.absoluteFillObject, s.streetNight]} />}
+    {mapOnly && dark && <>
+      <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants"
+        style={StyleSheet.absoluteFillObject}>
+        <Image source={laneNightArtwork} style={s.streetNightArtwork} resizeMode="stretch" fadeDuration={0} />
+        {!raining && weatherKind !== 'snow' && <Image testID="street-night-moon" source={laneMoonArtwork}
+          style={[s.streetNightArtwork, {left:`${laneMoon[0] - 3.125}%`, top:`${laneMoon[1]-4.06}%`,width:'6.25%',height:'8.75%'}]}
+          resizeMode="stretch" fadeDuration={0} />}
+      </View>
+      <StreetWaterReflection clearSky={!raining && weatherKind !== 'snow'} {...{width,height}} />
+    </>}
     {mapOnly && <NeighborhoodStreetWeather kind={weatherKind} locality={weather?.label || 'seasonal'}
       timestamp={now.getTime()} {...{dark, width, height}} />}
     {mapOnly && <MapDecorations theme={theme} dark={dark} width={width} height={height} street />}
@@ -571,8 +621,10 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
       {playing && width > 0 && <>
         {!raining && <ScenePass key={dark ? 'night' : 'day'} kind={dark ? 'shooting-star' : 'airplane'} width={width} />}
         {lateNight && <ScenePass kind="saucer" width={width} />}
-        {seasonalCameos.map(kind => <ScenePass key={kind} kind={kind} width={width} />)}
+        {seasonalCameos.map(kind => <ScenePass key={kind} kind={kind} {...{width,height}} reflect={mapOnly && dark && !raining && weatherKind !== 'snow'} />)}
       </>}
+      {mapOnly && santaVisible && reduce && !raining && weatherKind !== 'snow' &&
+        <StreetWaterReflection {...{width,height}} still />}
       {santaVisible && reduce && width > 0 && <View testID="neighborhood-santa-still" style={[s.skyPass, s.santa]}>
         <Image testID="rudolph-red-nose" source={skyPasses.santa.source} accessible={false} resizeMode="contain"
           style={{width: skyPasses.santa.width, height: skyPasses.santa.height}} />
@@ -584,9 +636,9 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
       </>:!raining && [0,1].map(index=><Butterfly key={index} index={index} width={width} playing={playing}/>)}
       <NeighborhoodEffects weather={weatherKind} street={mapOnly} {...{leaves, dark, playing, width, height}} />
     </View>
-    {mapOnly && (dark ? ['evening'] : [weatherKind === 'snow' ? 'frosty' : 'santaPortraits']).map(kind =>
+    {mapOnly && (dark ? ['evening'] : ['daytime']).map(kind =>
       <StreetCameo key={kind} kind={kind} month={now.getMonth()} day={now.getDate()} hour={hour} dark={dark}
-        dry={weatherKind !== 'rain' && (kind === 'frosty' || weatherKind !== 'snow')}
+        dry={weatherKind !== 'rain' && (kind === 'daytime' || weatherKind !== 'snow')}
         snowy={weatherKind === 'snow'} eligible={active && !paused && !jubilee && width > 0} motion={playing} />)}
     {jubileeAllowed && jubilee?.stage==='basket' && width>0 && height>0 && <TateBasketDrop {...{width,height}} motion={!reduce}/>}
     <LakeLighthouse night={dark} unread={lighthouseUnread} animate={playing} street={mapOnly} />
@@ -669,6 +721,32 @@ export default function LivingNeighborhood({ reduceAnimation = false, paused = f
   </>;
 }
 
+// Only the map subtree is recovered; financial data and surrounding navigation
+// remain mounted. The named entrances still work if artwork cannot load.
+export default class LivingNeighborhood extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  fail = () => this.setState({failed: true});
+  retry = () => this.setState({failed: false});
+  render() {
+    if (!this.state.failed) return <LivingNeighborhoodScene {...this.props} onMapFailure={this.fail} />;
+    const destinations = this.props.showTreehouses
+      ? [landmarks[0], spa, ...landmarks.slice(1), ...treehouses]
+      : landmarks;
+    return <View testID="neighborhood-recovery" style={s.recovery}>
+      <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={s.recoveryHeading}>The neighborhood couldn’t load.</Text>
+      <Text style={s.recoveryText}>Your places are still here. Try the map again or visit a neighbor directly.</Text>
+      <Pressable testID="neighborhood-map-retry" accessibilityRole="button" onPress={this.retry}
+        style={s.recoveryButton}><Text style={s.recoveryLabel}>Retry map</Text></Pressable>
+      {this.props.onOpen && destinations.map(({id,caption}) =>
+        <Pressable key={id} testID={`map-recovery-${id}`} accessibilityRole="button"
+          accessibilityLabel={`Visit ${caption}`} onPress={()=>this.props.onOpen(id)} style={s.recoveryButton}>
+          <Text style={s.recoveryLabel}>{caption}</Text>
+        </Pressable>)}
+    </View>;
+  }
+}
+
 function LocationNumber({ id, index, unread }) {
   return <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
     style={[s.pin, id === 'Spa' && s.spaPin]}>
@@ -685,10 +763,18 @@ function PanButton({ direction, disabled, onPress }) {
 }
 
 const s=StyleSheet.create({
+  recovery:{padding:16,gap:8,backgroundColor:'#FFF8EA'},
+  recoveryHeading:{fontSize:20,fontWeight:'800',color:'#4F2676'},
+  recoveryText:{fontSize:15,color:'#41535A'},
+  recoveryButton:{minHeight:44,justifyContent:'center',paddingHorizontal:12,borderRadius:10,backgroundColor:'#E1D0F3'},
+  recoveryLabel:{fontWeight:'800',color:'#35214B'},
   viewport: { borderRadius: 18, overflow: 'hidden', backgroundColor: '#173C50' },
   islet: { position: 'absolute', left: '47.6%', top: '54.9%', width: '5%', aspectRatio: 219 / 240 },
   streetIslet: { left: '65.0%', top: '19.1%', width: '3.9%' },
+  streetNightArtwork: { position:'absolute', left:0, top:0, width:'100%', height:'100%' },
   streetNight: { backgroundColor: 'rgba(8,19,56,0.24)' },
+  // At the base of Annie's trunk, in front of the steps; entrances stay tappable.
+  snowmanBuild: { position: 'absolute', left: '36.5%', top: '60%', width: '19%', aspectRatio: 1.77 },
   frosty: { position: 'absolute', left: '35%', top: '60%', width: '8%', aspectRatio: 0.75 },
   santaPortraits: { position: 'absolute', left: '37.8%', top: '64%', width: '20%', aspectRatio: 1.65 },
   annieCarolers: { position: 'absolute', left: '37%', top: '63%', width: '19%', aspectRatio: 1.7 },

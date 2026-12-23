@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+<defs>
+<filter id="sky-feather" x="-.25" y="-.4" width="1.5" height="1.8"><feGaussianBlur stdDeviation="16"/></filter>
+<linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#071d5b" stop-opacity=".87"/><stop offset="1" stop-color="#1f407a" stop-opacity=".34"/></linearGradient>
+<radialGradient id="lamp"><stop offset="0" stop-color="#ffd594" stop-opacity=".27"/><stop offset=".45" stop-color="#ffc478" stop-opacity=".13"/><stop offset="1" stop-color="#ffb969" stop-opacity="0"/></radialGradient>
+<radialGradient id="moon"><stop offset="0" stop-color="#d3e8ff" stop-opacity=".62"/><stop offset="1" stop-color="#bedaff" stop-opacity="0"/></radialGradient>
+</defs>
+<path filter="url(#sky-feather)" fill="url(#sky)" d="M680 91 L700 70 719 67 704 48 716 34 752 27 768 20 802 22 821 40 837 47 846 60 862 50 874 61 892 65 911 61 913 71 899 84 889 106 884 124 862 111 843 122 823 127 810 119 802 131 790 123 777 120 763 118 754 123 743 127 728 138 719 139 706 149 693 147 679 158 669 147 656 144 659 119 641 111 630 117 638 103 662 102 Z"/>
+<ellipse cx="357" cy="445" rx="116" ry="53" fill="url(#lamp)"/>
+<ellipse cx="501" cy="435" rx="108" ry="45" fill="url(#lamp)"/>
+<ellipse cx="738" cy="460" rx="128" ry="55" fill="url(#lamp)"/>
+<ellipse cx="873" cy="504" rx="132" ry="58" fill="url(#lamp)"/>
+</svg>
