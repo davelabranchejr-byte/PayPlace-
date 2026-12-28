@@ -16,13 +16,13 @@ import { WILD_TURKEYS_ART, WILD_TURKEYS_LABEL } from './PawprintMemory';
 const spaRoom = require('../assets/characters/em-interactive-spa.jpg');
 
 const pastArtwork = [
-  require('../assets/characters/spa-welcome.png'),
-  require('../assets/characters/spa-westley-secret.png'),
-  require('../assets/characters/spa-chapo-cookie-cleanup.png'),
-  require('../assets/characters/spa-bobbie-jacuzzi.png'),
-  require('../assets/characters/spa-glamour-and-tate.png'),
+  require('../assets/characters/spa-welcome.webp'),
+  require('../assets/characters/spa-westley-secret.webp'),
+  require('../assets/characters/spa-chapo-cookie-cleanup.webp'),
+  require('../assets/characters/spa-bobbie-jacuzzi.webp'),
+  require('../assets/characters/spa-glamour-and-tate.webp'),
 ];
-const currentVisitArtwork=[require('../assets/characters/spa-slumber-party.jpg'),require('../assets/characters/spa-slumber-grooming.jpg'),require('../assets/characters/spa-slumber-fort.jpg'),require('../assets/characters/spa-slumber-ocean.jpg'),require('../assets/characters/spa-turkey-pawprint-art-pink-sign.png'),require('../assets/characters/spa-hollywood-pawprint-art.jpg'),WILD_TURKEYS_ART];
+const currentVisitArtwork=[require('../assets/characters/spa-slumber-party.jpg'),require('../assets/characters/spa-slumber-grooming.jpg'),require('../assets/characters/spa-slumber-fort.jpg'),require('../assets/characters/spa-slumber-ocean.jpg'),require('../assets/characters/spa-turkey-pawprint-art-pink-sign.webp'),require('../assets/characters/spa-hollywood-pawprint-art.jpg'),WILD_TURKEYS_ART];
 
 const santaPawsPhotos = [
   ['Tate and Westley', 'Tate brought a sock. Westley wore his ducky pajamas.', require('../assets/characters/santa-paws/01-Tate-and-Westley.jpg')],

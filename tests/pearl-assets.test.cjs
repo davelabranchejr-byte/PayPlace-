@@ -4,7 +4,8 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const crypto = require("node:crypto");
 const root = path.join(__dirname, "..");
-const manifest = JSON.parse(fs.readFileSync(path.join(root, "docs/PEARL_ASSET_LOSSLESS_MANIFEST.json"), "utf8"));
+const baseline = JSON.parse(fs.readFileSync(path.join(root, "docs/PEARL_ASSET_LOSSLESS_MANIFEST.json"), "utf8"));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "docs/PEARL_ASSET_HIGH_QUALITY_MANIFEST.json"), "utf8"));
 const scene = fs.readFileSync(path.join(root,"src/CalmGardenScene.js"),"utf8");
 
 test("all 80 Calm Garden illustrations remain unique, local static image requires", () => {
@@ -16,15 +17,24 @@ test("all 80 Calm Garden illustrations remain unique, local static image require
     for(let i=1;i<=16;i++) assert(ids.has(name+"-"+String(i).padStart(2,"0")));
   }
   assert.equal(manifest.length,80);
+  assert.equal(baseline.length,80);
   for(const [,id,asset] of matches) {
     const p=path.join(root, asset);
     const m=manifest.find(m=>m.asset===asset);
     assert(m,`Manifest missing ${asset}`);
     const bytes=fs.readFileSync(p);
-    assert.equal(bytes.length,m.new);
-    assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"),m.encoded_sha256);
-    assert(m.new <= m.old);
-    assert(/^[a-f0-9]{64}$/.test(m.rgba_sha256));
+    const original = baseline.find(m=>m.asset===asset);
+    assert(original, `Missing baseline for ${asset}`);
+    assert.equal(m.original_lossless_sha256, original.encoded_sha256);
+    assert.equal(m.original_lossless_bytes, original.new);
+    assert.deepEqual(m.dimensions, original.dimensions);
+    assert.equal(bytes.length,m.shipped_bytes);
+    assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"),m.shipped_sha256);
+    assert(m.shipped_bytes <= m.original_lossless_bytes);
+    if (m.quality !== null) {
+      assert([96,98,100].includes(m.quality));
+      assert(m.psnr_db >= 32);
+    } else assert.equal(m.shipped_sha256, m.original_lossless_sha256);
     if(asset.endsWith(".webp")) {
       assert.equal(bytes.subarray(0,4).toString(),"RIFF");
       assert.equal(bytes.subarray(8,12).toString(),"WEBP");

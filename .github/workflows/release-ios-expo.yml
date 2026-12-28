@@ -14,7 +14,7 @@ on:
       build_number:
         description: Build number for a signing-only archive
         type: string
-        default: '98'
+        default: '99'
       approve_testflight_upload:
         description: Upload the verified signed candidate to TestFlight (not App Store review)
         type: boolean
@@ -57,8 +57,8 @@ jobs:
             echo "::error::Direct upload is retired; use signed Expo artifact workflow."
             exit 1
           fi
-          if ! [[ "$PAYPLACE_BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]] || [ "$PAYPLACE_BUILD_NUMBER" -lt 98 ]; then
-            echo "::error::Build number must be confirmed unused and at least 98."
+          if ! [[ "$PAYPLACE_BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]] || [ "$PAYPLACE_BUILD_NUMBER" -lt 99 ]; then
+            echo "::error::Build number must be confirmed unused and at least 99."
             exit 1
           fi
       - name: Verify Apple-required Xcode and iOS SDK
@@ -118,6 +118,14 @@ jobs:
           npx expo prebuild --platform ios --no-install
           cd ios
           pod install
+          # The iOS scanner must use the OS framework, not Google's bundled
+          # ML models. Check the resolved native dependency graph, not just JS.
+          if grep -Eiq 'RNMLKit|GoogleMLKit|MLKitTextRecognition|MLKitVision' Podfile.lock; then
+            echo "::error::Unexpected ML Kit pod in Apple Vision candidate"
+            exit 1
+          fi
+          grep -q 'PayPlaceBillOCR' Podfile.lock
+          grep -q 'PayPlaceBillDocuments' Podfile.lock
           # Match the deployment floor declared in app.json for older Pod targets.
           ruby -rxcodeproj -rrubygems -rjson - <<'RUBY'
           plugins = JSON.parse(File.read('../app.json')).fetch('expo').fetch('plugins')

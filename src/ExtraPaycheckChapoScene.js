@@ -1,7 +1,7 @@
 import React from "react";
 import { Image, StyleSheet } from "react-native";
 
-const artwork = require("../assets/characters/extra-paycheck-chapo-bellybox.jpg");
+const artwork = require("../assets/characters/extra-paycheck-chapo-bellybox.webp");
 
 export default function ExtraPaycheckChapoScene() {
   return (

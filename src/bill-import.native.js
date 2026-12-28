@@ -3,6 +3,7 @@ import * as Documents from 'expo-document-picker';
 import * as Manipulator from 'expo-image-manipulator';
 import * as Files from 'expo-file-system/legacy';
 import { requireNativeModule } from 'expo';
+import { recognizeBillImage } from './bill-ocr';
 import { processBillAssets } from './bill-import-flow.mjs';
 export const supportsBillImport=true;
 const adapter={
@@ -19,10 +20,7 @@ const adapter={
     finally { if(info.uri!==asset.uri && info.uri!==result?.uri && info.uri.startsWith(Files.cacheDirectory))await Files.deleteAsync(info.uri,{idempotent:true}); }
 
   },
-  recognize:uri=>{
-    let recognizeText;try{({recognizeText}=require('@infinitered/react-native-mlkit-text-recognition'));}catch{throw Error('Bill reading requires the latest native PayPlace build.');}
-    return recognizeText(uri);
-  },
+  recognize:recognizeBillImage,
   remove:uri=>Files.deleteAsync(uri,{idempotent:true}),
 };
 export async function importBillDocuments(){

@@ -11,16 +11,16 @@ import BillDraftReview from './BillDraftReview';
 import HouseholdPlan from './HouseholdPlan';
 import {importBillDocuments,importBillBatch,supportsBillImport} from './bill-import';
 import {BREAKDOWN_FIELDS,compareBills,previousReading,recurringDraft,saveRecurring,vendorKey} from './billiam-tools.mjs';
-const billShortcutArtwork = require('../assets/characters/snapshot-upcoming-bills-billiam.png');
+const billShortcutArtwork = require('../assets/characters/snapshot-upcoming-bills-billiam.webp');
 const mailbox=require('../assets/characters/billiam-interactive-mailroom.jpg');
 export const BILLIAM_TASKS=[
   {id:'scan',title:'Scan a bill',caption:'Scan a bill'},
-  {id:'import',title:'Import PDFs & screenshots',caption:'Import files',image:require('../assets/characters/billiam-import.png')},
-  {id:'batch',title:'Review a stack of bills',caption:'Batch scan',image:require('../assets/characters/billiam-batch.png')},
-  {id:'compare',title:'Why did this bill go up?',caption:'Compare bills',image:require('../assets/characters/billiam-compare.png')},
-  {id:'recurring',title:'Recognize recurring bills',caption:'Recurring bills',image:require('../assets/characters/billiam-recurring.png')},
-  {id:'breakdown',title:'Understand a bill',caption:'Bill breakdown',image:require('../assets/characters/billiam-breakdown.png')},
-  {id:'household',title:'Our household plan',caption:'Household plan',image:require('../assets/characters/billiam-household.png')},
+  {id:'import',title:'Import PDFs & screenshots',caption:'Import files',image:require('../assets/characters/billiam-import.webp')},
+  {id:'batch',title:'Review a stack of bills',caption:'Batch scan',image:require('../assets/characters/billiam-batch.webp')},
+  {id:'compare',title:'Why did this bill go up?',caption:'Compare bills',image:require('../assets/characters/billiam-compare.webp')},
+  {id:'recurring',title:'Recognize recurring bills',caption:'Recurring bills',image:require('../assets/characters/billiam-recurring.webp')},
+  {id:'breakdown',title:'Understand a bill',caption:'Bill breakdown',image:require('../assets/characters/billiam-breakdown.webp')},
+  {id:'household',title:'Our household plan',caption:'Household plan',image:require('../assets/characters/billiam-household.webp')},
 ];
 const taskSpots = {
   scan: [4, 12, 28, 27], import: [36, 6, 26, 23], batch: [69, 10, 27, 28],

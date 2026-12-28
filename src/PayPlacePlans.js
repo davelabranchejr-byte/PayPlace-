@@ -12,7 +12,7 @@ export const plans = [
     color: '#08796E',
     fill: '#65EBEF',
     heading: 'Start with Daddy',
-    artwork: require('../assets/characters/plan-basic-daddy.png'),
+    artwork: require('../assets/characters/plan-basic-daddy.webp'),
     includes: 'Start wherever you are. No shame.',
     features: [
       ['Manual budget and Safe to Spend', 'Enter your balance and payday, then see what you can spend.', 'budget'],
@@ -34,7 +34,7 @@ export const plans = [
     fill: '#FFE455',
     heading: 'Build momentum with Taters',
     saying: 'Small bites. Big wins.',
-    artwork: require('../assets/characters/plan-plus-tate.png'),
+    artwork: require('../assets/characters/plan-plus-tate.webp'),
     includes: 'Explore these Plus tools during your complimentary month. The US subscription price is $4.99 per month.',
     features: [
       ['Snowball, Mixed and Avalanche', 'Choose which debt to focus on and compare payoff approaches.', 'debt'],
@@ -56,7 +56,7 @@ export const plans = [
     fill: '#DCABFF',
     heading: 'Queen Bobbie’s connected plan',
     saying: 'High maintenance, not high and mighty.',
-    artwork: require('../assets/characters/plan-premium-queen-bobbie.png'),
+    artwork: require('../assets/characters/plan-premium-queen-bobbie.webp'),
     includes: 'These connected tools are planned for a future release.',
     features: [
       ['Plaid bank sync', 'Connect supported accounts and import transactions.'],

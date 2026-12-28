@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AppState, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Text } from './Privacy';
 import { MascotTouchable } from './MascotTouchable';
 import PayPlaceBrand from './PayPlaceBrand';

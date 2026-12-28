@@ -1,7 +1,7 @@
 import { EncouragementSpot } from './Encouragement';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Easing, Image, Pressable, ScrollView, View, StyleSheet, useWindowDimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import FittedArtwork from './FittedArtwork';
 import NeighborhoodJubilee, { TateBasketDrop, TATE_OPENING_MS } from './NeighborhoodJubilee';
 import { neighborhoodFireworksWindow, neighborhoodMidnight, scheduleNeighborhoodMidnight } from './neighborhood-fireworks.mjs';
@@ -20,11 +20,11 @@ import { isNeighborhoodLeafSeason, neighborhoodResidents, neighborhoodWalkers, n
 const laneMoonArtwork = require('../assets/characters/seasonal/lane-night-moon.png');
 const laneNightArtwork = require('../assets/characters/seasonal/lane-night-sky-and-lanterns.png');
 const streetMap = require('../assets/characters/payplace-lane-street-map.jpg');
-const day=require('../assets/characters/neighborhood-panorama-day.png');
-const night=require('../assets/characters/neighborhood-panorama-night.png');
+const day=require('../assets/characters/neighborhood-panorama-day.jpg');
+const night=require('../assets/characters/neighborhood-panorama-night.jpg');
 const rainyDay = require('../assets/characters/weather/rainy-day.jpg');
 const rainyNight = require('../assets/characters/weather/rainy-night.jpg');
-const butterfly=require('../assets/characters/monarch-butterfly.png');
+const butterfly=require('../assets/characters/monarch-butterfly.webp');
 const decorations = {
   spring: require('../assets/characters/seasonal/decor-spring.png'),
   summer: require('../assets/characters/seasonal/decor-summer.png'),
@@ -470,7 +470,7 @@ function LakeLighthouse({ night, unread, animate, street }) {
         <Image source={require('../assets/characters/lighthouse-lantern-beam.png')}
           resizeMode="stretch" accessible={false} style={s.tower} />
       </Animated.View>}
-      {!street && <Image source={require('../assets/characters/lighthouse-islet.png')} style={s.tower} resizeMode="contain" accessible={false} />}
+      {!street && <Image source={require('../assets/characters/lighthouse-islet.webp')} style={s.tower} resizeMode="contain" accessible={false} />}
     </View>;
 }
 

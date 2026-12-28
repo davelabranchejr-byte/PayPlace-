@@ -1,15 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { PER_VIEW_VIDEOS, normalizePerView, togglePerViewFavorite, recordPerViewProgress, recordPerViewWatch, perViewResumeAt, perViewRows } from '../src/payplace-per-view.mjs';
 
-test('the starting collection has playable local media and natural poster frames', () => {
+test('the Facebook ads are not bundled and Daddy’s TV does not use a video player', () => {
   assert.equal(new Set(PER_VIEW_VIDEOS.map(video => video.id)).size, 7);
   for (const video of PER_VIEW_VIDEOS) {
-    assert.ok(existsSync(new URL(`../assets/per-view/${video.file}.mp4`, import.meta.url)));
-    assert.ok(existsSync(new URL(`../assets/per-view/${video.file}.jpg`, import.meta.url)));
-    assert.ok(video.ratio > 0 && video.ratio <= 1);
+    assert.equal(existsSync(new URL(`../assets/per-view/${video.file}.mp4`, import.meta.url)), false);
   }
+  const tv = readFileSync(new URL('../src/PayPlacePerView.js', import.meta.url), 'utf8');
+  assert.ok(tv.includes('https://www.facebook.com/61594879894503'));
+  assert.ok(tv.includes('Linking.openURL(PER_VIEW_FACEBOOK_URL)'));
+  assert.doesNotMatch(tv, /expo-video|PerViewMedia|\.mp4|onQuiltMilestone/);
+  const fireworks = readFileSync(new URL('../src/NeighborhoodJubilee.js', import.meta.url), 'utf8');
+  assert.ok(fireworks.includes('new-year-fireworks.mp4'));
 });
 test('favorites survive JSON storage, deduplicate, and ignore obsolete titles', () => {
   let state = togglePerViewFavorite({}, 'chapo-purple-pans');

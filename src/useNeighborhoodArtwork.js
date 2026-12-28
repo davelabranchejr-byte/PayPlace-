@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { isNeighborhoodNight } from './neighborhood-time.mjs';
 
-const day = require('../assets/characters/annie-red-door-village.png');
-const night = require('../assets/characters/annie-red-door-village-night.png');
+const day = require('../assets/characters/annie-red-door-village.jpg');
+const night = require('../assets/characters/annie-red-door-village-night.jpg');
 
 export default function useNeighborhoodArtwork() {
   const [isNight, setIsNight] = useState(isNeighborhoodNight);

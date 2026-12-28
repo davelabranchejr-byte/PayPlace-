@@ -10,17 +10,17 @@ const art = {
   Shopping: require('../assets/categories/bobbie-shopping.jpg'),
   Clothing: require('../assets/categories/bobbie-clothing.jpg'),
   Groceries: require('../assets/categories/daddy-groceries.jpg'),
-  Household: require('../assets/categories/household.png'),
-  Dining: require('../assets/categories/dining.png'),
+  Household: require('../assets/categories/household.webp'),
+  Dining: require('../assets/categories/dining.webp'),
   Transportation: require('../assets/categories/transportation.jpg'),
-  Health: require('../assets/categories/health.png'),
+  Health: require('../assets/categories/health.webp'),
   Pets: require('../assets/categories/pets.jpg'),
-  Entertainment: require('../assets/categories/entertainment.png'),
+  Entertainment: require('../assets/categories/entertainment.webp'),
   Other: require('../assets/categories/other.jpg'),
-  Water: require('../assets/categories/water.jpg'),
-  Electricity: require('../assets/categories/electricity.jpg'),
+  Water: require('../assets/categories/water.webp'),
+  Electricity: require('../assets/categories/electricity.webp'),
   'HOA Fees': require('../assets/categories/hoa-fees.jpg'),
-  'Gas Bill': require('../assets/categories/gas-bill.jpg'),
+  'Gas Bill': require('../assets/categories/gas-bill.webp'),
 };
 const colors = ['#7842D2', '#FF8479', '#14C8BD', '#FFE34F'];
 const purchaseArtwork = {
@@ -61,7 +61,7 @@ function CategoryTiles({ selected, onSelect, customCategories = [] }) {
   </>;
 }
 const budgetCategoryArtwork = require('../assets/characters/budget-entry-purchases.jpg');
-const bankingCategoryArtwork = require('../assets/characters/feature-purchase-categories-bobbie.png');
+const bankingCategoryArtwork = require('../assets/characters/feature-purchase-categories-bobbie.webp');
 export function CategoryEntry({ onOpen, inBanking = false, compact = false }) {
   if (compact && !inBanking) return <IllustratedButton artwork={budgetCategoryArtwork} label="Purchases & categories"
     accessibilityLabel="Open purchases and remembered categories" onPress={onOpen} style={s.budgetEntry} />;

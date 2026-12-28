@@ -4,12 +4,12 @@ import FittedArtwork from './FittedArtwork';
 import { neighborhoodWelcomeTheme } from './neighborhood-time.mjs';
 import useNeighborhoodClock from './useNeighborhoodClock';
 const scenes = {
-  spring:require('../assets/characters/annie-welcome-home-spring.png'),
-  summer:require('../assets/characters/annie-welcome-home-summer.png'),
-  autumn:require('../assets/characters/annie-welcome-home-autumn.png'),
-  winter:require('../assets/characters/annie-welcome-home-winter.png'),
-  halloween:require('../assets/characters/annie-welcome-home-halloween.png'),
-  'winter-holidays':require('../assets/characters/annie-welcome-home-winter-holidays.png'),
+  spring:require('../assets/characters/annie-welcome-home-spring.webp'),
+  summer:require('../assets/characters/annie-welcome-home-summer.jpg'),
+  autumn:require('../assets/characters/annie-welcome-home-autumn.webp'),
+  winter:require('../assets/characters/annie-welcome-home-winter.webp'),
+  halloween:require('../assets/characters/annie-welcome-home-halloween.jpg'),
+  'winter-holidays':require('../assets/characters/annie-welcome-home-winter-holidays.webp'),
   easter: require('../assets/characters/seasonal/welcome-easter.jpg'),
   'independence-day': require('../assets/characters/seasonal/welcome-independence-day.jpg'),
   thanksgiving: require('../assets/characters/seasonal/welcome-thanksgiving.jpg'),

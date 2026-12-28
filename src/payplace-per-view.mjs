@@ -1,3 +1,5 @@
+// Legacy episode metadata preserves previously saved favorites/watch history.
+// The seven Facebook videos are no longer bundled or played in the app.
 export const PER_VIEW_VIDEOS = [
   { id: 'daddy-episode-1', title: 'Daddy · Episode 1', category: 'series', collection: 'Daddy', duration: 66, ratio: 512 / 910, description: 'A little time with Daddy and the neighborhood.', file: 'daddy-episode-1' },
   { id: 'pawrats-money-trees', title: 'Pawrats · Money Trees', category: 'series', collection: 'Pawrats', duration: 62, ratio: 512 / 906, description: 'Episode one of Pawrats, ready for another watch.', file: 'pawrats-money-trees' },

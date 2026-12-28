@@ -1,7 +1,7 @@
 import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 import React from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Text } from './Privacy';
 import Alert from './alert';
 import FittedArtwork from './FittedArtwork';

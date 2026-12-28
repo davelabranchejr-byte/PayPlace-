@@ -2,7 +2,7 @@ import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, SafeAreaView, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from "./Privacy";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import ExtraPaycheckChapoScene from "./ExtraPaycheckChapoScene";
 import ExtraPaycheckCelebration from "./ExtraPaycheckCelebration";
 import { celebrationKey, firstUncelebratedExtra } from "./paycheck-celebration.mjs";

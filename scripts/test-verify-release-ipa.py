@@ -36,6 +36,13 @@ class Verification(unittest.TestCase):
             with self.subTest(overrides=overrides), tempfile.TemporaryDirectory() as tmp:
                 with self.assertRaises(ValueError):
                     verifier.verify_ipa(self.archive(tmp, overrides), "98", "1.0.7")
+    def test_reject_bundled_mlkit_models(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.archive(tmp)
+            with zipfile.ZipFile(path, "a") as z:
+                z.writestr("Payload/PayPlace.app/LatinOCRResources.bundle/fixture.model", b"model")
+            with self.assertRaisesRegex(ValueError, "ML Kit OCR"):
+                verifier.verify_ipa(path, "98", "1.0.7")
     def test_require_signing_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):

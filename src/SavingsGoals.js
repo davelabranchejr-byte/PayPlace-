@@ -2,7 +2,7 @@ import { MascotPressable as Pressable } from './MascotTouchable';
 import React, { useRef, useState } from 'react';
 import { Image, Modal, SafeAreaView, ScrollView, StyleSheet, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { Text, TextInput } from "./Privacy";
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Alert from './alert';
 import { contributeSavings, saveSavingsGoal, savingsProgress } from './savings-goals.mjs';
 const blank = { name: '', target: '', saved: '0' };
@@ -35,7 +35,7 @@ export default function SavingsGoals({ visible, onClose, goals, onUpdate }) {
   }
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}><SafeAreaView style={s.safe}><KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
     <Pressable accessibilityRole="button" style={s.edit} onPress={onClose}><Text style={s.editText}>← Back to the neighborhood</Text></Pressable>
-    <View style={s.heading}><View style={{ flex: 1 }}><Text style={s.eyebrow}>ONE SMALL STEP</Text><Text style={s.pageTitle}>Savings Goals</Text></View><Image source={require('../assets/characters/header-savings-westley-bobbie.png')} resizeMode="contain" style={s.headerArt} accessibilityLabel="Westley and Bobbie save coins toward a dream home" /></View>
+    <View style={s.heading}><View style={{ flex: 1 }}><Text style={s.eyebrow}>ONE SMALL STEP</Text><Text style={s.pageTitle}>Savings Goals</Text></View><Image source={require('../assets/characters/header-savings-westley-bobbie.webp')} resizeMode="contain" style={s.headerArt} accessibilityLabel="Westley and Bobbie save coins toward a dream home" /></View>
     <Text style={s.body}>Give your dreams a place to grow. Track money you have already set aside. Recording savings does not transfer money or change your bank balance.</Text>
     <View style={s.form}><Text style={s.title}>{draft.id ? 'Edit your goal' : 'Start a goal'}</Text>
       {[['name', 'Goal name', 'A trip, a buffer, something special…'], ['target', 'Target amount', '500.00'], ['saved', 'Already saved', '0.00']].map(([key, label, placeholder]) => <View key={key}><Text style={s.label}>{label}</Text><TextInput accessibilityLabel={label} value={draft[key]} onChangeText={value => setDraft(current => ({ ...current, [key]: value }))} maxLength={key === 'name' ? 100 : 16} keyboardType={key === 'name' ? 'default' : 'decimal-pad'} placeholder={placeholder} style={s.input} /></View>)}

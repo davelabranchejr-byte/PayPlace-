@@ -5,7 +5,7 @@ import FittedArtwork from './FittedArtwork';
 import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 import { micropaymentTargets, micropaymentTotal, canUndoMicropayment } from './micropayments.mjs';
 
-const westleyArtwork = require('../assets/characters/feature-micropayments-westley.png');
+const westleyArtwork = require('../assets/characters/feature-micropayments-westley.webp');
 const billiamArtwork = require('../assets/characters/bills-micropayments-billiam.jpg');
 const money = cents => `$${(cents / 100).toFixed(2)}`;
 function Button({ title, onPress, selected, disabled, testID }) {

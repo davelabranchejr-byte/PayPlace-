@@ -2,13 +2,13 @@ import { MascotPressable as Pressable, MascotTouchable as TouchableOpacity } fro
 import React, { useState } from "react";
 import { Image, Modal, SafeAreaView, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from "./Privacy";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import CharacterArtwork from "./CharacterArtwork";
 import { MASCOT_LORE } from "./data/mascotLore";
 import PawprintMemory from "./PawprintMemory";
 import { FAMILY_PORTRAITS, FAMILY_WALL_SIZE, portraitFrameStyle, familyGallerySize } from "./family-wall-layout.mjs";
 
-const familyWallArtwork = require("../assets/characters/annie-family-wall.png");
+const familyWallArtwork = require("../assets/characters/annie-family-wall.webp");
 const familyMemorialArtwork = require("../assets/characters/annie-wyatt-tomas-memorial.jpg");
 const storyPortraits = Object.fromEntries(Object.entries(FAMILY_PORTRAITS).map(([id, detail]) => [
   id, { source: familyWallArtwork, ...FAMILY_WALL_SIZE, crop: detail.crop, label: detail.label },
@@ -105,8 +105,8 @@ export default function FamilyWall({ onSelect }) {
 
 const westleyMemories = {
   1: { source: require("../assets/characters/westley-rescue-post.jpg"), ratio: 710 / 1536, caption: "Westley’s real rescue post · Westie Rescue of the Mid-Atlantic · January 8, 2023", label: "The original rescue post showing Westley before his bath and grooming, with his foster care and recovery update" },
-  2: { source: require("../assets/characters/westley-frightened-with-em.jpg"), ratio: 1122 / 1402, caption: "Learning to feel safe · An illustrated moment from Westley’s story", label: "An illustration of frightened Westley snarling as Em patiently offers a gentle hand" },
-  3: { source: require("../assets/characters/westley-trusting-em.jpg"), ratio: 1122 / 1402, caption: "A little trust, one gentle moment at a time · Illustrated", label: "An illustration of Westley accepting Em’s gentle head scratches while she carefully grooms him" },
+  2: { source: require("../assets/characters/westley-frightened-with-em.webp"), ratio: 1122 / 1402, caption: "Learning to feel safe · An illustrated moment from Westley’s story", label: "An illustration of frightened Westley snarling as Em patiently offers a gentle hand" },
+  3: { source: require("../assets/characters/westley-trusting-em.webp"), ratio: 1122 / 1402, caption: "A little trust, one gentle moment at a time · Illustrated", label: "An illustration of Westley accepting Em’s gentle head scratches while she carefully grooms him" },
 };
 
 export function CharacterStory({ person, onBack, backLabel = "Back to the family wall" }) {

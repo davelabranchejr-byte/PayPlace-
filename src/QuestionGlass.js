@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import FittedArtwork from './FittedArtwork';
-const glass = require('../assets/characters/bobbie-question-glass.png');
+const glass = require('../assets/characters/bobbie-question-glass.webp');
 export default function QuestionGlass({ api, count, visible = true, onBack, onAuthError, onDraw }) {
   const [chosen, setChosen] = useState(null), [drawing, setDrawing] = useState(false), [error, setError] = useState('');
   const requestId = useRef(null), pending = useRef(false), active = useRef(true), reveal = useRef(new Animated.Value(0)).current;

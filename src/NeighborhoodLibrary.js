@@ -10,7 +10,7 @@ import { MASCOT_BOOKS, LIBRARY_VISIBLE_HEIGHT, EM_SHELF_BOUNDS, MASCOT_SHELF_BOU
 import { libraryStocked, libraryAway, readingArtwork } from './LibraryArtwork';
 
 const emBook = LIBRARY_BOOKS[0];
-const cover = require('../assets/books/before-you-call-me-difficult.jpeg');
+const cover = require('../assets/books/before-you-call-me-difficult.webp');
 const readerFor = id => LIBRARY_READERS.find(reader => reader.id === id);
 function Button({label, onPress, secondary = false}) {
   return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[s.button, secondary && s.secondary]}>

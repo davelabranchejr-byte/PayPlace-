@@ -1,0 +1,162 @@
+[
+  {
+    "original_asset": "assets/characters/annie-red-door-village-night.webp",
+    "asset": "assets/characters/annie-red-door-village-night.jpg",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "mode": "RGB",
+    "quality": 96,
+    "chroma_subsampling": "4:4:4",
+    "original_bytes": 2506414,
+    "original_sha256": "44ef57b18172b865f8fe27a0308ec81fd4b692ccf06d62ed937bc616c4b5c285",
+    "shipped_bytes": 1421348,
+    "shipped_sha256": "b84e5521218a6f95e0ae5434050eb884e58b786ec5841c565ddf27958937adfd",
+    "psnr_db": 41.469
+  },
+  {
+    "original_asset": "assets/characters/annie-red-door-village.webp",
+    "asset": "assets/characters/annie-red-door-village.jpg",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "mode": "RGB",
+    "quality": 96,
+    "chroma_subsampling": "4:4:4",
+    "original_bytes": 2559066,
+    "original_sha256": "a72109de4ca83b14afd38d004ebbe4d42ea1aaa8852cc5c436b0e6270b406add",
+    "shipped_bytes": 1397562,
+    "shipped_sha256": "b5a8abce9f4b0389dbf985837bd0f4b2dd60f5e03bee18b4acb5b4911e2e4b51",
+    "psnr_db": 41.627
+  },
+  {
+    "original_asset": "assets/characters/annie-welcome-home-halloween.webp",
+    "asset": "assets/characters/annie-welcome-home-halloween.jpg",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "mode": "RGB",
+    "quality": 96,
+    "chroma_subsampling": "4:4:4",
+    "original_bytes": 2503170,
+    "original_sha256": "fa8009c37edbdb1ec2cca6b55ab9d76d95a250177189c28743b9f1d257f907cb",
+    "shipped_bytes": 1357033,
+    "shipped_sha256": "b26dad025623dd6c73ac258a350964b047a280b1b3ad9d4cad0f6b061972bd78",
+    "psnr_db": 41.56
+  },
+  {
+    "original_asset": "assets/characters/annie-welcome-home-summer.webp",
+    "asset": "assets/characters/annie-welcome-home-summer.jpg",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "mode": "RGB",
+    "quality": 96,
+    "chroma_subsampling": "4:4:4",
+    "original_bytes": 2582044,
+    "original_sha256": "7db91dc1e2610f6e355e737d16776399a30ca0f77ee8f64417dcfca1b9153b86",
+    "shipped_bytes": 1392491,
+    "shipped_sha256": "439c96dd1e3d65db4620414a18e323187ad88efa0b9da3c171758cb77de34638",
+    "psnr_db": 41.374
+  },
+  {
+    "original_asset": "assets/characters/neighborhood-building-tabs.webp",
+    "asset": "assets/characters/neighborhood-building-tabs.jpg",
+    "dimensions": [
+      1983,
+      793
+    ],
+    "mode": "RGB",
+    "quality": 96,
+    "chroma_subsampling": "4:4:4",
+    "original_bytes": 2720386,
+    "original_sha256": "978f461ef1d329bc1e80649798d9183a91fc1a848807897eb6b293ab1e5c45f2",
+    "shipped_bytes": 1579503,
+    "shipped_sha256": "95415f3752981ee681a42aaf3a293d855eb5bb40218d8266a3970c1fe66d2926",
+    "psnr_db": 40.561
+  },
+  {
+    "original_asset": "assets/characters/neighborhood-panorama-day.webp",
+    "asset": "assets/characters/neighborhood-panorama-day.jpg",
+    "dimensions": [
+      2172,
+      724
+    ],
+    "mode": "RGB",
+    "quality": 96,
+    "chroma_subsampling": "4:4:4",
+    "original_bytes": 2891420,
+    "original_sha256": "09a9e30a7af880f8747cf28a384e5b09d3bd244b29d765205c183d0542e2cdaf",
+    "shipped_bytes": 1771361,
+    "shipped_sha256": "39db6251b91541c4db95b211ac08004fd8749e89c7e52918ed410ebf566d830c",
+    "psnr_db": 39.901
+  },
+  {
+    "original_asset": "assets/characters/neighborhood-panorama-night.webp",
+    "asset": "assets/characters/neighborhood-panorama-night.jpg",
+    "dimensions": [
+      2172,
+      724
+    ],
+    "mode": "RGB",
+    "quality": 96,
+    "chroma_subsampling": "4:4:4",
+    "original_bytes": 2783244,
+    "original_sha256": "325b2526372608b1ba9c8e8874651f4d5493efbf900b403e90813d7a6835355b",
+    "shipped_bytes": 1680572,
+    "shipped_sha256": "4b473db040b6267c55c91e0df68956ce8d8c644f6459aff0ea04f034900a0176",
+    "psnr_db": 40.334
+  },
+  {
+    "original_asset": "assets/characters/neighborhood-tabby.webp",
+    "asset": "assets/characters/neighborhood-tabby.jpg",
+    "dimensions": [
+      1604,
+      981
+    ],
+    "mode": "RGB",
+    "quality": 96,
+    "chroma_subsampling": "4:4:4",
+    "original_bytes": 2626264,
+    "original_sha256": "6ccc309f9de405267895ba491bfe602910b50352bb9b03f36581507800b4443d",
+    "shipped_bytes": 1475544,
+    "shipped_sha256": "f7a9ba7d9aa14238c909fa5d18e4e8eb164e4ae3f5bacb6f155cd5a7f6e5d60f",
+    "psnr_db": 40.953
+  },
+  {
+    "original_asset": "assets/library/annie-library-away.webp",
+    "asset": "assets/library/annie-library-away.jpg",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "quality": 96,
+    "chroma_subsampling": "4:4:4",
+    "original_bytes": 2210922,
+    "original_sha256": "2ee7f32ae2bceac4a28d3555ecc8654201dce791a647ec2aa41e502c07d48311",
+    "shipped_bytes": 1192139,
+    "shipped_sha256": "d9a2b9f77921e985a8c4d6ba34da6730bf5346e804b84b6073dfbc44ab6e4aba",
+    "psnr_db": 42.421
+  },
+  {
+    "original_asset": "assets/library/annie-library-stocked.webp",
+    "asset": "assets/library/annie-library-stocked.jpg",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "quality": 96,
+    "chroma_subsampling": "4:4:4",
+    "original_bytes": 2327442,
+    "original_sha256": "320aeec9f658e6805185018ef8075e0fe707345c8ed41beaa6a560c7902f8535",
+    "shipped_bytes": 1274981,
+    "shipped_sha256": "389bed4b3e095c82133761d7257cc46972c9e252ee24804e3504318d10f84ec4",
+    "psnr_db": 41.962
+  }
+]

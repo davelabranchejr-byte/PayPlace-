@@ -44,7 +44,7 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
   Object.assign(ui, { Image, Modal, Platform: { OS: 'ios', select: values => values.ios ?? values.default }, AppState: appState,
     useWindowDimensions: () => viewport,
     StyleSheet: { create: value => value, flatten: function flatten(value) { return Array.isArray(value) ? Object.assign({}, ...value.map(flatten)) : value || {}; }, absoluteFillObject: { position: 'absolute' } },
-    BackHandler: { addEventListener: () => ({ remove() {} }) }, Alert: { alert: (...args) => alerts.push(args) }, Linking: { openURL: async url => openedURLs.push(url), openSettings: async () => {} },
+    BackHandler: { addEventListener: () => ({ remove() {} }) }, Alert: { alert: (...args) => alerts.push(args) }, Linking: { openURL: async url => { if (scanner.linkError) throw new Error('Link unavailable'); openedURLs.push(url); }, openSettings: async () => {} },
     AccessibilityInfo: { isReduceMotionEnabled: async () => true, addEventListener: () => ({ remove() {} }) },
     Animated: { Value: class { setValue() {} interpolate() { return 0; } }, Text: 'AnimatedText', View: 'AnimatedView', Image },
   });
@@ -66,7 +66,7 @@ function appHarness(savedFinance = {}, profile = { name: 'Dave', email: 'd@examp
       if (name.endsWith('/per-view-sharing')) return { sharePerViewVideo: async (source, id) => { videoShares.push({source,id}); return {status:'returned'}; } };
       if (name.endsWith('/monthly-calendar-print')) return { printCalendar: async () => {} };
       if (name.endsWith('/bill-photo')) return { supportsBillPhoto:true, scanBillPhoto:scanner.scanPhoto || (async () => null) };
-      if (name === '@expo/vector-icons') return { Ionicons: 'Ionicons' };
+      if (name === '@expo/vector-icons/Ionicons') return 'Ionicons';
       if (name === 'expo-status-bar') return { StatusBar: 'StatusBar' };
       if (name === 'expo-constants') return { expoConfig: { extra: { metaAttributionEnabled: false } } };
       if (name === 'expo-image') return { Image };
@@ -249,7 +249,7 @@ test('banking demo shares categories, spending, recurring detection and savings 
     assert.deepEqual(hub().props.finance.categorization.transactions.map(t=>t.id),importedIds,'viewing already loaded demo data never imports it twice');
     const bankingCategories = button('Open purchases and remembered categories')
       .find(node => node.type?.name === 'FittedArtwork');
-    assert.equal(bankingCategories.props.source, harness.artworkId('assets/characters/feature-purchase-categories-bobbie.png'));
+    assert.equal(bankingCategories.props.source, harness.artworkId('assets/characters/feature-purchase-categories-bobbie.webp'));
     await press('Open purchases and remembered categories');
     await press('Change category for Costco, Shopping, Sample checking, $130.00');
     await press('Choose Groceries'); await press('Remember for this account'); await press('Save my choice'); await press('← Back to my neighborhood');
@@ -573,7 +573,7 @@ test('a returning neighbor unlocks, enters Home and opens every Premium panel wi
     assert.equal(spaScreen.findAllByType('ScrollView').filter(view => view.props.horizontal).length, 0);
     await act(() => button('Pick up Westley and Tate').props.onPress());
     assert.ok(renderer.root.findAllByType('Text').some(node => node.props.children === 'A surprise for Daddy'));
-    const giftArt = harness.artworkId('assets/characters/em-wild-turkeys-painting.jpg');
+    const giftArt = harness.artworkId('assets/characters/em-wild-turkeys-painting.webp');
     assert.equal(renderer.root.find(node => node.type?.name === 'ContainedIllustration').props.source, giftArt);
     await act(() => button('Give Daddy the Wild Turkeys').props.onPress());
     assert.ok(renderer.root.findAllByType('Text').some(node => String(node.props.children).includes('Let’s hang it next to your paw-print garden')));
@@ -589,7 +589,7 @@ test('a returning neighbor unlocks, enters Home and opens every Premium panel wi
     for (let scene = 0; scene < 7; scene++) {
       if (scene === 4 || scene === 5) {
         const artwork = renderer.root.find(node => node.type?.name === 'ContainedIllustration');
-        assert.equal(artwork.props.source, harness.artworkId(`assets/characters/${scene === 4 ? 'spa-turkey-pawprint-art-pink-sign.png' : 'spa-hollywood-pawprint-art.jpg'}`));
+        assert.equal(artwork.props.source, harness.artworkId(`assets/characters/${scene === 4 ? 'spa-turkey-pawprint-art-pink-sign.webp' : 'spa-hollywood-pawprint-art.jpg'}`));
         assert.equal(artwork.props.aspectRatio, 1, 'new square paintings retain their full frame');
       }
       assertIllustrationFits(renderer.root.find(node => node.type?.name === 'ContainedIllustration'));
@@ -885,7 +885,7 @@ test('the plan picker opens dedicated artwork-free details and Plus tools during
       assert.equal(art.findAllByProps({testID:'payplace-artwork-mark'}).length,0,'no badge obscures the original artwork');
     }
     const billsArt = button('Open Bills & Banking').find(node => node.type?.name === 'FittedArtwork');
-    assert.equal(billsArt.props.source, harness.artworkId('assets/characters/billiam-canonical.png'));
+    assert.equal(billsArt.props.source, harness.artworkId('assets/characters/billiam-canonical.webp'));
     assert.equal(billsArt.props.resizeMode, 'contain');
     assert.ok(button('Open Chapo’s Kitchen').findAllByType('Text').every(node => node.props.numberOfLines === undefined));
     await press('Open Chapo’s Kitchen');
@@ -907,8 +907,8 @@ test('the plan picker opens dedicated artwork-free details and Plus tools during
     }
     assert.equal(button('Basic').props.accessibilityState.selected, true);
     for (const [tier, artwork] of [
-      ['Basic', 'plan-basic-daddy.png'], ['Plus', 'plan-plus-tate.png'],
-      ['Premium', 'plan-premium-queen-bobbie.png'],
+      ['Basic', 'plan-basic-daddy.webp'], ['Plus', 'plan-plus-tate.webp'],
+      ['Premium', 'plan-premium-queen-bobbie.webp'],
     ]) {
       const image = button(tier).findByType('Image');
       assert.equal(image.props.source, harness.artworkId(`assets/characters/${artwork}`));
@@ -1096,7 +1096,7 @@ test('compact money pages keep entries visible and open forms and neighborhood e
     await press('Open neighborhood menu');
     await press('Open My Finances');
     const helpArt = button('How My Finances works').find(node => node.type?.name === 'FittedArtwork');
-    assert.equal(helpArt.props.source, harness.artworkId('assets/characters/feature-how-home-works-daddy.png'));
+    assert.equal(helpArt.props.source, harness.artworkId('assets/characters/feature-how-home-works-daddy.webp'));
     assert.equal(helpArt.props.resizeMode, 'contain');
     for (const [title, file] of [
       ['Review my bills', 'finances-bills-westley.jpg'],
@@ -1180,9 +1180,9 @@ test('compact money pages keep entries visible and open forms and neighborhood e
     const billMicro = harness.artworkId('assets/characters/bills-micropayments-billiam.jpg');
     assert.equal(await measureArt(micropaymentShortcut()), billMicro);
     for (const [label, file] of [
-      ['Open Billiam’s bill tools', 'billiam-canonical.png'],
-      ['Open My debt plan', 'snapshot-debt-plan.png'],
-      ['Open Undo & payment history', 'feature-payment-history.png'],
+      ['Open Billiam’s bill tools', 'billiam-canonical.webp'],
+      ['Open My debt plan', 'snapshot-debt-plan.webp'],
+      ['Open Undo & payment history', 'feature-payment-history.webp'],
     ]) assert.equal(await measureArt(button(label), 164), harness.artworkId(`assets/characters/${file}`));
     await press('Banking & subscriptions');
     for (const [label, file] of [
@@ -1202,7 +1202,7 @@ test('compact money pages keep entries visible and open forms and neighborhood e
     const westleyIndex = methodNodes.findIndex(node => node.type === 'TouchableOpacity' && node.props.onPress?.name === 'importDemoBills');
     assert.ok(manualIndex < scanIndex && scanIndex < westleyIndex, 'Tate, Billiam, then Westley');
     assert.equal(await measureArt(button('Try sample bill review')),
-      harness.artworkId('assets/characters/sample-bills-westley-mailman.png'));
+      harness.artworkId('assets/characters/sample-bills-westley-mailman.webp'));
     await act(() => input('Bill name').props.onChangeText('Internet draft'));
     await press('Close add a bill');
     assert.equal(input('Bill name'), undefined);
@@ -1218,17 +1218,17 @@ test('compact money pages keep entries visible and open forms and neighborhood e
     assert.ok(input('Debt name'));
     await press('Close add a debt');
     await press('Payoff strategy & guidance');
-    const debtHelp = harness.artworkId('assets/characters/feature-how-debt-works.png');
+    const debtHelp = harness.artworkId('assets/characters/feature-how-debt-works.webp');
     assert.equal(button('How Debt works').find(node => node.type?.name === 'FittedArtwork').props.source, debtHelp);
-    const debtMicro = harness.artworkId('assets/characters/feature-micropayments-westley.png');
+    const debtMicro = harness.artworkId('assets/characters/feature-micropayments-westley.webp');
     assert.equal(await measureArt(micropaymentShortcut()), debtMicro);
     assert.notEqual(debtMicro,billMicro);
     assert.equal(renderer.root.find(node => node.type?.name === 'DebtBuddyScene').findAllByType('Image').length, 0);
 
     const artworkByMethod = {
-      snowball: '857054EA-5272-487D-BDD7-1F4ABE1F9DCA.png',
-      mixed: 'debt-mixed-snowplow.png',
-      avalanche: 'IMG_3610.png',
+      snowball: '857054EA-5272-487D-BDD7-1F4ABE1F9DCA.webp',
+      mixed: 'debt-mixed-snowplow.webp',
+      avalanche: 'IMG_3610.webp',
     };
     const strategy = method => renderer.root.findAllByType('TouchableOpacity')
       .find(node => node.props.testID === `payoff-method-${method}`);
@@ -1319,7 +1319,7 @@ test('compact money pages keep entries visible and open forms and neighborhood e
     const neighborhoodTab = button('Open Home');
     const neighborhoodTabArt = neighborhoodTab.find(node => node.type?.name === 'FittedArtwork').props.source;
     assert.equal(neighborhoodTabArt, harness.artworkId('assets/characters/map-menu-home.jpg'));
-    assert.notEqual(neighborhoodTabArt, harness.artworkId('assets/characters/neighborhood-panorama-day.png'));
+    assert.notEqual(neighborhoodTabArt, harness.artworkId('assets/characters/neighborhood-panorama-day.jpg'));
     assert.equal(renderer.root.findAll(node => node.type?.name === 'NeighborhoodWelcome').length, 0);
     assert.equal(renderer.root.findAll(node => node.type?.name === 'NeighborCare').length, 0);
     await press('Annie’s porch & quiet tools');
@@ -1538,8 +1538,9 @@ test('At a Glance privacy mode masks net refunds as well as positive balances', 
   }finally{if(renderer)await act(()=>renderer.unmount());}
 });
 
-test('Daddy’s TV opens PayPlacePerView, preserves favorites after relaunch, and contains video artwork', async () => {
-  const harness = appHarness({ balance: 127, bills: [], debts: [] });
+test('Daddy’s TV links to the published Facebook videos without loading ads or losing existing history', async () => {
+  const history = {version:1,favorites:['daddy-episode-1'],progress:{'daddy-episode-1':{seconds:12,duration:66,completed:false,updatedAt:10}},views:{'daddy-episode-1':1}};
+  const harness = appHarness({ balance: 127, bills: [], debts: [], quiltMilestones:['sharedPerView'], payPlacePerView:history });
   let renderer, pending;
   const button = label => renderer.root.findAll(n => ['TouchableOpacity', 'Pressable'].includes(n.type)).find(n => n.props.accessibilityLabel === label);
   const press = async label => { assert.ok(button(label), label); await act(async () => button(label).props.onPress()); };
@@ -1551,70 +1552,45 @@ test('Daddy’s TV opens PayPlacePerView, preserves favorites after relaunch, an
     await act(async () => { renderer = create(React.createElement(harness.App)); });
     await unlock();
     await press('Visit Daddy’s House from the map');
+    const videosBefore = harness.videoPlayers.length;
     await press('Open PayPlacePerView on Daddy’s TV');
     assert.ok(renderer.root.findByProps({testID:'payplace-per-view'}));
-    await press('Share Daddy · Episode 1 on social media');
-    assert.equal(button('I posted a PayPlacePerView video; add my TV quilt square'), undefined, 'opening instructions does not unlock the reward');
-    await press('Open sharing options for Daddy · Episode 1');
-    assert.equal(harness.videoShares.length, 1);
-    assert.equal(harness.finance().quiltMilestones?.includes('sharedPerView') || false, false, 'returning from a share sheet is not proof of a post');
-    await press('Close sharing instructions');
-    assert.equal(harness.finance().quiltMilestones?.includes('sharedPerView') || false, false, 'cancelling does not award a square');
-    await press('Share Daddy · Episode 1 on social media');
-    await press('Open sharing options for Daddy · Episode 1');
-    await press('I posted a PayPlacePerView video; add my TV quilt square');
+    assert.equal(harness.openedURLs.length,0,'opening the TV does not open Facebook automatically');
+    assert.equal(renderer.root.findAllByType('VideoView').length,0);
+    assert.equal(harness.videoPlayers.length,videosBefore);
+    await press('Open PayPlace videos on Facebook');
+    assert.equal(harness.openedURLs.at(-1),'https://www.facebook.com/61594879894503');
+    assert.equal(harness.videoShares.length,0);
+    assert.deepEqual(harness.finance().payPlacePerView,history);
     assert.ok(harness.finance().quiltMilestones.includes('sharedPerView'));
-    await press('Save Daddy · Episode 1 to My Favorites');
-    assert.deepEqual(harness.finance().payPlacePerView.favorites, ['daddy-episode-1']);
-    assert.equal(harness.finance().balance, 127);
-    await press('Show My Favorites in PayPlacePerView');
-    await press('Play Daddy · Episode 1 from My Favorites');
-    const player = renderer.root.findByType('VideoView');
-    assert.equal(player.props.contentFit, 'contain');
-    assert.equal(player.props.nativeControls, true);
-    const playing = harness.videoPlayers.at(-1);
-    assert.equal(playing.plays, 0, 'loading a source must not race an unready player');
-    await act(() => playing.emit('statusChange', {status:'readyToPlay'}));
-    assert.equal(playing.plays, 1);
-    assert.equal(harness.finance().payPlacePerView.views?.['daddy-episode-1'], undefined, 'opening and loading do not count as watching');
-    await act(() => playing.emit('timeUpdate', {currentTime:12}));
-    await act(() => playing.emit('statusChange', {status:'readyToPlay'}));
-    await act(() => playing.emit('timeUpdate', {currentTime:12}));
-    assert.equal(harness.finance().payPlacePerView.views['daddy-episode-1'], 1, 'buffering and repeated time events count once per session');
-    assert.equal(harness.finance().payPlacePerView.progress['daddy-episode-1'].seconds, 12);
-    await act(() => harness.setAppState('background'));
-    assert.ok(playing.pauses > 0, 'backgrounding pauses the video');
-    await act(() => harness.setAppState('active'));
-    await press('Close video and return to PayPlacePerView');
-    await press('Show All in PayPlacePerView');
-    assert.ok(button('Play Daddy · Episode 1 from Continue Watching'));
-    await press('Play Daddy · Episode 1 from Continue Watching');
-    const resumed = harness.videoPlayers.at(-1);
-    await act(() => resumed.emit('statusChange', {status:'readyToPlay'}));
-    assert.equal(resumed.currentTime, 12, 'resume seeks to the saved position after readiness');
-    await act(() => resumed.emit('playToEnd'));
-    await press('Close video and return to PayPlacePerView');
-    assert.equal(button('Play Daddy · Episode 1 from Continue Watching'), undefined, 'finished videos leave Continue Watching');
+    assert.equal(harness.finance().balance,127);
     await press('Close PayPlacePerView and return to Daddy’s house');
     assert.ok(button('Open PayPlacePerView on Daddy’s TV'));
     await act(() => renderer.unmount());
     await act(async () => { renderer = create(React.createElement(harness.App)); });
     await unlock();
+    assert.deepEqual(harness.finance().payPlacePerView,history);
+    assert.ok(harness.finance().quiltMilestones.includes('sharedPerView'));
+  } finally { if (renderer) await act(() => renderer.unmount()); }
+});
+
+test('Daddy’s TV handles a failed Facebook link and does not award a TV quilt square', async () => {
+  const harness=appHarness({balance:127,bills:[],debts:[]},undefined,{linkError:true});
+  let renderer,pending;
+  const button = label => renderer.root.findAll(n => ['TouchableOpacity', 'Pressable'].includes(n.type)).find(n => n.props.accessibilityLabel === label);
+  const press=async label=>{assert.ok(button(label),label);await act(async()=>button(label).props.onPress());};
+  try {
+    await act(async()=>{renderer=create(React.createElement(harness.App));});
+    await act(()=>{pending=button('Unlock PayPlace').props.onPress();});
+    await act(async()=>{harness.completeAuthentication({success:true});await pending;});
     await press('Visit Daddy’s House from the map');
     await press('Open PayPlacePerView on Daddy’s TV');
-    await press('Show My Favorites in PayPlacePerView');
-    assert.ok(button('Play Daddy · Episode 1 from My Favorites'));
-    await press('Remove Daddy · Episode 1 from My Favorites');
-    assert.deepEqual(harness.finance().payPlacePerView.favorites, []);
-    await press('Show TV Shows in PayPlacePerView');
-    await press('Play Westley’s Modern Life · Episode 1 from TV Shows');
-    const westleyPlayer = renderer.root.findByType('VideoView');
-    assert.equal(westleyPlayer.props.contentFit, 'contain');
-    assert.ok(westleyPlayer.props.accessibilityLabel.includes('Westley’s Modern Life'));
-    await press('Close video and return to PayPlacePerView');
-    await press('Save Westley’s Modern Life · Episode 1 to My Favorites');
-    assert.deepEqual(harness.finance().payPlacePerView.favorites, ['westleys-modern-life-episode-1']);
-  } finally { if (renderer) await act(() => renderer.unmount()); }
+    await press('Open PayPlace videos on Facebook');
+    assert.ok(renderer.root.findAllByType('Text').some(n=>textContent(n.props.children).includes('Facebook could not open')));
+    assert.equal(harness.finance().quiltMilestones?.includes('sharedPerView')||false,false);
+    await press('Close PayPlacePerView and return to Daddy’s house');
+    assert.ok(button('Open PayPlacePerView on Daddy’s TV'));
+  } finally {if(renderer)await act(()=>renderer.unmount());}
 });
 
 test('Smart Mirror records an already reflected purchase once without another balance deduction', async () => {
@@ -1651,8 +1627,8 @@ test('lighthouse opens from the map, preserves the plan, saves its opt-in and re
     assert.ok(renderer.root.findByProps({testID:'lighthouse-screen'}));
     assert.ok(button('Set my payday in Budget'));
     const art=renderer.root.findAll(n=>n.type?.name==='FittedArtwork');
-    assert.ok(art.some(n=>n.props.source===harness.artworkId('assets/characters/lighthouse-wyatt.png')));
-    assert.ok(art.some(n=>n.props.source===harness.artworkId('assets/characters/lighthouse-tomas.png')));
+    assert.ok(art.some(n=>n.props.source===harness.artworkId('assets/characters/lighthouse-wyatt.webp')));
+    assert.ok(art.some(n=>n.props.source===harness.artworkId('assets/characters/lighthouse-tomas.webp')));
     await press('Bill Shock notifications');
     assert.equal(harness.finance().billShock.enabled,true);
     assert.equal(harness.finance().balance,87);
@@ -2111,6 +2087,33 @@ test('the street illustration opens Daddy’s room, Bobbie’s boutique and Calm
       await act(()=>find(target).props.onPress());
       const room=ui.root.find(n=>n.type?.name===screen);
       if(destination)assert.equal(room.props.destination,destination);
+      const jars = ui.root.findAll(n => n.type === 'View' && n.props.testID === 'daddy-desk-candy-jar');
+      if (destination === 'Daddy') {
+        assert.equal(jars.length, 1, 'one decorative candy jar on Daddy’s desk');
+        const jar = jars[0];
+        assert.equal(jar.props.pointerEvents, 'none');
+        assert.equal(jar.props.accessible, false);
+        assert.equal(jar.props.importantForAccessibility, 'no-hide-descendants');
+        assert.equal(jar.props.onPress, undefined);
+        const image = jar.findByType('Image');
+        assert.equal(image.props.accessible, false);
+        assert.equal(image.props.resizeMode, 'contain');
+        assert.equal(image.props.style.width, '100%');
+        assert.equal(image.props.style.height, '100%');
+        const expected = [
+          'Open Daddy’s laptop to email him',
+          'Open Daddy’s budget notebook',
+          'Open Daddy’s suggestion box',
+        ];
+        for (const label of expected) {
+          const targets = room.findAll(n => n.type === 'Pressable' && n.props.accessibilityLabel === label);
+          assert.equal(targets.length, 2, label + ' keeps its artwork target and accessible shortcut');
+          assert.ok(targets.every(target => typeof target.props.onPress === 'function'));
+        }
+        assert.ok(fs.statSync(path.join(root, 'assets/characters/taters-candy-jar-desk-prop.png')).size < 100000);
+      } else {
+        assert.equal(jars.length, 0, 'candy jar does not appear in other rooms');
+      }
       const back=ui.root.findAll(n=>['Pressable','TouchableOpacity'].includes(n.type)).find(n=>
         /^Back to (the )?Neighborhood$/i.test(n.props.accessibilityLabel||'') ||
         /^Back to (the )?Neighborhood$/i.test(textContent(n.props.children)||''));

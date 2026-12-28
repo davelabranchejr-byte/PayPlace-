@@ -3,14 +3,14 @@ import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 import React, { useMemo, useRef, useState } from 'react';
 import { Image, KeyboardAvoidingView, Linking, Modal, Platform, SafeAreaView, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from "./Privacy";
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import CharacterArtwork from './CharacterArtwork';
 import Alert from './alert';
 import { CASE_STATES, FREQUENCIES, caseSummary, subscriptionCases, recurringCandidates } from './subscription-detective.mjs';
 import { parseAmount } from './smart-mirror.mjs';
 import { requestBillReminderPermission } from './useBillReminders';
 
-const artwork = require('../assets/characters/bobbie-premium-clubhouse.png');
+const artwork = require('../assets/characters/bobbie-premium-clubhouse.webp');
 const money = amount => `$${Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const newCase = () => ({ id: `subscription-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: '', amount: '', frequency: 'Monthly', renewalDate: '', trialEnds: '', manageUrl: '', billId: '', status: 'Keep' });
 function Art() {

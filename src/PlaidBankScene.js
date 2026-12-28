@@ -3,8 +3,8 @@ import { StyleSheet } from 'react-native';
 import FittedArtwork from './FittedArtwork';
 import PayPlaceBadge from './PayPlaceBadge';
 
-const bankScene = require('../assets/characters/plaid-bank-neighborhood.png');
-const bankIcon = require('../assets/characters/nav-plaid-bank-blank-sign.png');
+const bankScene = require('../assets/characters/plaid-bank-neighborhood.webp');
+const bankIcon = require('../assets/characters/nav-plaid-bank-blank-sign.webp');
 
 export function BankBuildingMark({ style }) {
   const [frame, setFrame] = useState({ width: 0, height: 0 });

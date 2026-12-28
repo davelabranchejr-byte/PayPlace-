@@ -2,7 +2,7 @@ import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 import React, { useState } from "react";
 import { Platform, StyleSheet, View } from 'react-native';
 import { Text } from "./Privacy";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Alert from "./alert";
 
 async function shareNeighborhood() {

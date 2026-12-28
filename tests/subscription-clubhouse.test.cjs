@@ -21,12 +21,12 @@ test('Clubhouse supports add/edit cents, review decisions and sample-data disclo
     if (name === 'react-native') return ui;
     if (name === './artwork-ratio') return { artworkDimensions: ui.Image.resolveAssetSource };
     if (name === './Privacy') return { Text: ui.Text, TextInput: ui.TextInput };
-    if (name === '@expo/vector-icons') return { Ionicons: 'Ionicons' };
+    if (name === '@expo/vector-icons/Ionicons') return 'Ionicons';
     if (name.endsWith('subscription-detective.mjs')) return model;
     if (name.endsWith('smart-mirror.mjs')) return { parseAmount };
     if (name.endsWith('useBillReminders')) return { requestBillReminderPermission: async () => true };
     if (name.endsWith('alert')) return { alert: () => {} };
-    if (name.endsWith('.png')) return 1;
+    if ((name.endsWith('.png')||name.endsWith('.webp'))) return 1;
     return 'CharacterArtwork';
   } };
   vm.runInNewContext(code, sandbox);

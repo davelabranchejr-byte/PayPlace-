@@ -2,34 +2,34 @@ import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 import React, { useState } from "react";
 import { Image, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { Text } from "./Privacy";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import CharacterArtwork from "./CharacterArtwork";
 import Alert from "./alert";
 import { FACEBOOK_NEIGHBORHOOD_URL } from "./FacebookNeighborhood";
 import { quiltMilestones } from "./quilt-milestones.mjs";
 
 // Extract views of the approved mockup without changing its fabric or artwork.
-const approvedQuilt = require("../assets/characters/belonging-quilt-approved.png");
+const approvedQuilt = require("../assets/characters/belonging-quilt-approved.webp");
 const artwork = (crop, label) => ({ source: approvedQuilt, width: 851, height: 1847, crop, label });
 const acorn = artwork([258, 249, 335, 337], "An embroidered golden acorn on a padded cream quilt square with floral patchwork and hand stitching");
 const quiltRoom = artwork([83, 1069, 690, 327], "Annie's warm room with the colorful Belonging Quilt hanging on a wooden rail");
 const patches = {
   acorn: [artwork([264, 254, 323, 323], acorn.label), "Your first acorn square"],
-  firstBill: [require("../assets/characters/quilt-first-bill.png"), "Saved your first bill"],
-  paidBill: [require("../assets/characters/quilt-paid-bill.png"), "Recorded your first bill payment"],
-  foundNote: [require("../assets/characters/quilt-found-note.png"), "Found your first hidden note"],
-  sentNote: [require("../assets/characters/quilt-sent-note.png"), "Sent encouragement for review"],
-  savingsGoal: [require("../assets/characters/quilt-savings-goal.png"), "Set your first savings goal"],
-  micropayment: [require("../assets/characters/quilt-micropayment.png"), "Logged your first extra payment"],
-  plannedPayday: [require("../assets/characters/quilt-planned-payday.png"), "Planned your first payday"],
-  addedSavings: [require("../assets/characters/quilt-added-savings.png"), "Added to savings"],
-  paidDebt: [require("../assets/characters/quilt-paid-debt.png"), "Paid off your first debt"],
-  trackedSubscription: [require("../assets/characters/quilt-tracked-subscription.png"), "Tracked your first subscription"],
-  savedGrooming: [require("../assets/characters/quilt-saved-grooming.png"), "Saved your first grooming appointment"],
-  borrowedBook: [require("../assets/characters/quilt-borrowed-book.png"), "Borrowed your first library book"],
-  joinedFacebook: [require("../assets/characters/quilt-joined-facebook.png"), "Joined the Facebook group"],
-  invitedFriend: [require("../assets/characters/quilt-invited-friend.png"), "Invited a friend"],
-  sharedPerView: [require("../assets/characters/quilt-shared-per-view.png"), "Shared your first PayPlacePerView video"],
+  firstBill: [require("../assets/characters/quilt-first-bill.webp"), "Saved your first bill"],
+  paidBill: [require("../assets/characters/quilt-paid-bill.webp"), "Recorded your first bill payment"],
+  foundNote: [require("../assets/characters/quilt-found-note.webp"), "Found your first hidden note"],
+  sentNote: [require("../assets/characters/quilt-sent-note.webp"), "Sent encouragement for review"],
+  savingsGoal: [require("../assets/characters/quilt-savings-goal.webp"), "Set your first savings goal"],
+  micropayment: [require("../assets/characters/quilt-micropayment.webp"), "Logged your first extra payment"],
+  plannedPayday: [require("../assets/characters/quilt-planned-payday.webp"), "Planned your first payday"],
+  addedSavings: [require("../assets/characters/quilt-added-savings.webp"), "Added to savings"],
+  paidDebt: [require("../assets/characters/quilt-paid-debt.webp"), "Paid off your first debt"],
+  trackedSubscription: [require("../assets/characters/quilt-tracked-subscription.webp"), "Tracked your first subscription"],
+  savedGrooming: [require("../assets/characters/quilt-saved-grooming.webp"), "Saved your first grooming appointment"],
+  borrowedBook: [require("../assets/characters/quilt-borrowed-book.webp"), "Borrowed your first library book"],
+  joinedFacebook: [require("../assets/characters/quilt-joined-facebook.webp"), "Joined the Facebook group"],
+  invitedFriend: [require("../assets/characters/quilt-invited-friend.webp"), "Invited a friend"],
+  sharedPerView: [require("../assets/characters/quilt-shared-per-view.webp"), "Shared your first PayPlacePerView video"],
 };
 
 const patchesPerRow = 3;
@@ -49,19 +49,19 @@ function QuiltPatchArtwork({ id }) {
 // Bounds are measured within that 1024 × 1024 illustration.
 const chairPatches = {
   acorn: [require("../assets/characters/quilt-chair-acorn.png"), 80, 536, 57, 34],
-  firstBill: [require("../assets/characters/quilt-chair-firstBill.png"), 117, 538, 50, 38],
+  firstBill: [require("../assets/characters/quilt-chair-firstBill.webp"), 117, 538, 50, 38],
   paidBill: [require("../assets/characters/quilt-chair-paidBill.png"), 149, 544, 34, 37],
-  foundNote: [require("../assets/characters/quilt-chair-foundNote.png"), 108, 569, 43, 60],
+  foundNote: [require("../assets/characters/quilt-chair-foundNote.webp"), 108, 569, 43, 60],
   sentNote: [require("../assets/characters/quilt-chair-sentNote.png"), 220, 776, 47, 37],
-  savingsGoal: [require("../assets/characters/quilt-chair-savingsGoal.png"), 155, 580, 49, 53],
+  savingsGoal: [require("../assets/characters/quilt-chair-savingsGoal.webp"), 155, 580, 49, 53],
   micropayment: [require("../assets/characters/quilt-chair-micropayment.png"), 91, 568, 30, 63],
-  plannedPayday: [require("../assets/characters/quilt-chair-plannedPayday.png"), 120, 630, 51, 52],
+  plannedPayday: [require("../assets/characters/quilt-chair-plannedPayday.webp"), 120, 630, 51, 52],
   addedSavings: [require("../assets/characters/quilt-chair-addedSavings.png"), 101, 629, 35, 52],
   paidDebt: [require("../assets/characters/quilt-chair-paidDebt.png"), 176, 739, 32, 44],
   trackedSubscription: [require("../assets/characters/quilt-chair-trackedSubscription.png"), 180, 690, 42, 18],
   savedGrooming: [require("../assets/characters/quilt-chair-savedGrooming.png"), 116, 687, 40, 19],
   borrowedBook: [require("../assets/characters/quilt-chair-borrowedBook.png"), 174, 704, 32, 38],
-  joinedFacebook: [require("../assets/characters/quilt-chair-joinedFacebook.png"), 205, 716, 55, 72],
+  joinedFacebook: [require("../assets/characters/quilt-chair-joinedFacebook.webp"), 205, 716, 55, 72],
   invitedFriend: [require("../assets/characters/quilt-chair-invitedFriend.png"), 260, 738, 28, 61],
 };
 const chairPercent = pixels => `${pixels / 1024 * 100}%`;

@@ -5,7 +5,7 @@ import { Text } from './Privacy';
 
 import PlaidBankScene from './PlaidBankScene';
 import FittedArtwork from './FittedArtwork';
-const daddyAndTate = require('../assets/characters/plaid-bank-daddy-tate.png');
+const daddyAndTate = require('../assets/characters/plaid-bank-daddy-tate.webp');
 export default function BankWelcomeCard({ onDemo, onBanking, demoLabel = 'Try Bobbie’s banking demo', demoConnected = false }) {
   return <View style={s.card} testID="banking-welcome-card">
     <View style={s.heading}>

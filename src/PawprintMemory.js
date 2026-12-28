@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import { Image, Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from "./Privacy";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import ArtworkBrandMark from "./ArtworkBrandMark";
 
-const artwork = require("../assets/characters/em-pawprint-memory-wall.png");
+const artwork = require("../assets/characters/em-pawprint-memory-wall.webp");
 const familyKeepsakeWall = require("../assets/characters/em-family-keepsake-wall.jpg");
 const artworkLabel = "Westley and Tate’s paw-print garden beside Em with Westley, Tate, Bobbie and Chapo on Annie’s tree-bark wall. Westley has pointed ears. Westley’s paw prints are orange and Tate’s are blue, made in May 2026.";
 
-export const WILD_TURKEYS_ART = require("../assets/characters/em-wild-turkeys-painting.jpg");
+export const WILD_TURKEYS_ART = require("../assets/characters/em-wild-turkeys-painting.webp");
 export const WILD_TURKEYS_RATIO = 1448 / 1086;
 export const WILD_TURKEYS_LABEL = "Wild Turkeys. Tate and Westley painted two turkeys with their paw prints and colorful feathers. The painted note reads, ‘Twice the trouble, twice the thanks.’ November 2026.";
 

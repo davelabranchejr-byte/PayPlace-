@@ -6,8 +6,8 @@ import CaptionedArtwork from "./CaptionedArtwork";
 import FittedArtwork from "./FittedArtwork";
 import { Text } from "./Privacy";
 
-const sunset = require("../assets/characters/annie-backyard-sunset.png");
-const night = require("../assets/characters/annie-backyard-night.png");
+const sunset = require("../assets/characters/annie-backyard-sunset.webp");
+const night = require("../assets/characters/annie-backyard-night.webp");
 const isNighttime = () => {
   const hour = new Date().getHours();
   return hour >= 20 || hour < 6;

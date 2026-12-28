@@ -18,7 +18,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { AppState, Image, Modal, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, TouchableOpacity as PlainButton, View, useWindowDimensions } from 'react-native';
 import { Text, TextInput } from "./src/Privacy";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import ProtectedStorage from "./src/secure-storage";
 import AppSecurity, { useAppSecurity } from "./src/AppSecurity";
 import { lockAsync, OrientationLock } from "expo-screen-orientation";
@@ -748,23 +748,23 @@ const pearlCategoryOrder = ['westley','tate','bobbie','chapo','together'];
 
 const STORAGE_KEY = "@payplace_finance_v5_manual_mode";
 const ONBOARDING_KEY = "@payplace_onboarding_v3_annie_first";
-const neighborhoodScene = require("./assets/characters/annie-red-door-village.png");
+const neighborhoodScene = require("./assets/characters/annie-red-door-village.jpg");
 // Welcome, red door, and foyer share Dave's original canonical Annie.
 import LaunchEssentials from "./src/LaunchEssentials";
 import { PrivacyContext } from "./src/Privacy";
 import { paydaySnapshot, recordBillHistory, undoPayment, firstWinPlan, emptyPlan, samplePlan, quietSettings } from "./src/launch-essentials.mjs";
 const greatAnnieHero = annieArtwork.welcome;
-const addDebtMascotsGraphic = require("./assets/characters/add-debt-family-budget.png");
-const snowballBuddyGraphic = require("./assets/characters/857054EA-5272-487D-BDD7-1F4ABE1F9DCA.png");
-const avalancheBuddyGraphic = require("./assets/characters/IMG_3610.png");
-const mixedBuddyGraphic = require("./assets/characters/debt-mixed-snowplow.png");
+const addDebtMascotsGraphic = require("./assets/characters/add-debt-family-budget.webp");
+const snowballBuddyGraphic = require("./assets/characters/857054EA-5272-487D-BDD7-1F4ABE1F9DCA.webp");
+const avalancheBuddyGraphic = require("./assets/characters/IMG_3610.webp");
+const mixedBuddyGraphic = require("./assets/characters/debt-mixed-snowplow.webp");
 const safeSpendPetStoreGraphic = portraits.together;
 
-const addBillTateGraphic = require("./assets/characters/bills-tate-convertible.jpg");
-const importBillsWestleyGraphic = require("./assets/characters/sample-bills-westley-mailman.png");
-const manualModeDriveGraphic = require("./assets/characters/manual-mode-tate-convertible.png");
+const addBillTateGraphic = require("./assets/characters/bills-tate-convertible.webp");
+const importBillsWestleyGraphic = require("./assets/characters/sample-bills-westley-mailman.webp");
+const manualModeDriveGraphic = require("./assets/characters/manual-mode-tate-convertible.webp");
 
-const overwhelmedWestleyGraphic = require("./assets/characters/overwhelmed-westley-cozy.jpg");
+const overwhelmedWestleyGraphic = require("./assets/characters/overwhelmed-westley-cozy.webp");
 const calmPearlImage1 = portraits.together;
 const calmPearlImage2 = portraits.together;
 const calmPearlImage3 = portraits.together;
@@ -789,7 +789,7 @@ const NEIGHBORHOOD_POSTERS = [
     mascot: "Westley",
     quote: "Progress over perfection.",
     sub: "Crooked steps still move forward.",
-    image: require("./assets/characters/snapshot-calm-reset.png"),
+    image: require("./assets/characters/snapshot-calm-reset.webp"),
     accent: "#7A5CE6",
     soft: "#F0EBFF",
   },
@@ -797,7 +797,7 @@ const NEIGHBORHOOD_POSTERS = [
     mascot: "Tate",
     quote: "One small step is enough.",
     sub: "Gentle progress is real progress.",
-    image: require("./assets/characters/nav-calm-garden.png"),
+    image: require("./assets/characters/nav-calm-garden.webp"),
     accent: "#0FAF9D",
     soft: "#E3FBF6",
   },
@@ -821,7 +821,7 @@ const NEIGHBORHOOD_POSTERS = [
     mascot: "Westley & Tate",
     quote: "Showing up counts.",
     sub: "Opening the app was already a win.",
-    image: require("./assets/characters/showing-up-counts-westley-tate.jpg"),
+    image: require("./assets/characters/showing-up-counts-westley-tate.webp"),
     accent: "#FF6E83",
     soft: "#FFF0F4",
   },
@@ -829,7 +829,7 @@ const NEIGHBORHOOD_POSTERS = [
     mascot: "Bobbie",
     quote: "Confidence compounds.",
     sub: "Clarity first. Courage second.",
-    image: require("./assets/characters/nav-budget-studio.png"),
+    image: require("./assets/characters/nav-budget-studio.webp"),
     accent: "#6E56CF",
     soft: "#F1EDFF",
   },
@@ -2131,7 +2131,6 @@ Confidence: ${bill.confidence || "Confirmed"}`,
           onNavigate={next => { if (next === "Calendar") usePlusTool(() => setExtraCalendarVisible(true)); else if (next === "Savings") setSavingsVisible(true); else if (next === "Subscriptions") openSubscriptionDetective(); else if (next === "BankingDemo") openBankingDemo(); else if (next === "Billiam") openBilliam("Neighborhood"); else setTab(next); }}
           onMirrorAction={updateMirror}
           onLibraryChange={changeLibrary} onQuiltMilestone={addQuiltSquare}
-          onPerViewChange={update => setFinanceRaw(current => ({ ...current, payPlacePerView: typeof update === 'function' ? update(current.payPlacePerView) : update }))}
           onStepsChange={next => setFinanceRaw(current => ({...current, smallSteps: next}))} />}
 
         {!onTownMap && tab !== "PlanDetails" && <NeighborhoodNav compact={tab === "AtGlance"} current={tab === "Billiam" ? billiamBack : tab === "Calm" ? calmBack : tab} switchTab={next => next === "BankingDemo" ? openBankingDemo() : setTab(next)} />}
@@ -2227,7 +2226,7 @@ const ONBOARDING_STEPS = [
     role: "Confidence Queen",
     question: "Would bank linking help you later?",
     helper: "Bank linking and automatic subscription tracking are in development. Enter your balances, bills and subscriptions manually in the free app.",
-    image: require("./assets/characters/onboarding-bank-linking-bobbie.png"),
+    image: require("./assets/characters/onboarding-bank-linking-bobbie.webp"),
     type: "choice",
     options: ["I’m interested", "Maybe later", "I prefer manual mode"],
     accent: palette.coral,
@@ -2239,7 +2238,7 @@ const ONBOARDING_STEPS = [
     question: "Anything else you want us to know?",
     helper: "A hope, a worry, a promise to yourself. This can shape future letters.",
     placeholder: "I want Future Me to remember…",
-    image: require("./assets/characters/nav-post-office.png"),
+    image: require("./assets/characters/nav-post-office.webp"),
     type: "multiline",
     keyboardType: "default",
     accent: palette.blue,
@@ -2508,8 +2507,8 @@ function OnboardingFlow({ initialAnswers, onProgress, onComplete, onExit, onSamp
 function Header({ onSecurity, onHelp, onPlans, tab }) {
   const { width, height, fontScale } = useWindowDimensions();
   const actionWidth = Math.min(width - 32, Math.max(96 * (fontScale || 1), Math.min(144, (width - 48) / 3)));
-  const helpArtwork = tab === "Finances" ? require("./assets/characters/feature-how-home-works-daddy.png")
-    : tab === "Debt" ? require("./assets/characters/feature-how-debt-works.png")
+  const helpArtwork = tab === "Finances" ? require("./assets/characters/feature-how-home-works-daddy.webp")
+    : tab === "Debt" ? require("./assets/characters/feature-how-debt-works.webp")
       : require("./assets/characters/header-art-help.jpg");
   return (
     <ScrollView nestedScrollEnabled style={{ flexGrow: 0, maxHeight: height * 0.32 }} contentContainerStyle={styles.header}>
@@ -3740,7 +3739,7 @@ function DebtScreen({ debts, recovery, plusAccess, onOpenPlus, showPayoffStrateg
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <SectionTitle
         title={showPayoffStrategy ? "Payoff methods" : "Debt Plan"}
-        artwork={require("./assets/characters/header-debt-bobbie-tate.png")}
+        artwork={require("./assets/characters/header-debt-bobbie-tate.webp")}
         artworkLabel="Bobbie and Tate plan their next step up the debt climb"
         subtitle={
           !plusAccess ? "Your debt balances and minimum payments." : mode === "mixed" ? "Mixed mode: one quick win, then highest interest first."

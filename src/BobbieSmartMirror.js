@@ -2,13 +2,13 @@ import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 import React, { useEffect, useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, Modal, Platform, SafeAreaView, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Text, TextInput } from "./Privacy";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { StatusBar } from "expo-status-bar";
 import ContainedIllustration from "./ContainedIllustration";
 import { checkPurchase, mirrorBudget, parseAmount } from "./smart-mirror.mjs";
 
 // Dave locked this exact room, tabby face, outfit and rear-view reflection.
-const room = require("../assets/characters/bobbie-smart-mirror.png");
+const room = require("../assets/characters/bobbie-smart-mirror.webp");
 const inkFont = Platform.select({ ios: "Noteworthy", android: "sans-serif", web: "cursive" });
 const tabs = [
   { id: "check", label: "Can I afford this?", color: "#AC226B", tilt: "-2deg" },

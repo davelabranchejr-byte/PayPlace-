@@ -2,7 +2,7 @@ import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BackHandler, Image, Modal, SafeAreaView, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Text, TextInput } from "./Privacy";
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { DEFAULT_PREMIUM_STATE, buildBillShockPlans, buildCatchUpPlan, roundUpForPurchase, unpaidPremiumBills } from './premium-resilience.mjs';
 import { SAMPLE_FINANCE, SAMPLE_PURCHASES, normalizePremiumBeta, premiumAmount, simulatePayday, simulateRoundup } from './premium-beta.mjs';
 import { HowItWorks, PREMIUM_HELP } from './ScreenHelp';
@@ -13,15 +13,15 @@ import { bankSpending, recurringCandidates } from './bank-activity.mjs';
 import PayPlaceBrand from './PayPlaceBrand';
 import FittedArtwork from './FittedArtwork';
 
-const bobbie = require('../assets/characters/premium-bobbie-gala.png');
+const bobbie = require('../assets/characters/premium-bobbie-gala.webp');
 const featureColors=['#65EBEF','#FFE455','#FFB0A4','#DCABFF'];
 const FEATURES = [
-  { id: 'roundup', title: 'Round Up & Save', body: 'Small change. Bigger breathing room.', image: require('../assets/characters/premium-roundup.png'), badge: 'Sample automation' },
-  { id: 'fund', title: 'Life Happens Fund', body: 'A cushion for the stuff nobody planned.', image: require('../assets/characters/premium-fund.png'), badge: 'Sample automation' },
-  { id: 'shock', title: 'Bill Shock Mode', body: 'An unexpected expense. A gentler recovery plan.', image: require('../assets/characters/premium-shock.png'), badge: 'Try with your budget' },
-  { id: 'catchup', title: 'Help, I’m Falling Behind', body: 'You do not need a lecture. You need a plan.', image: require('../assets/characters/premium-catchup.png'), badge: 'Try with your bills' },
-  { id: 'watch', title: 'Automatic Money Watch', body: 'Investigate bills, subscriptions and debt changes.', image: require('../assets/characters/premium-watch.png'), badge: 'Sample monitoring' },
-  { id: 'credit', title: 'Credit Center', body: 'A calmer place to understand your credit.', image: require('../assets/characters/premium-credit.png'), badge: 'Sample score' },
+  { id: 'roundup', title: 'Round Up & Save', body: 'Small change. Bigger breathing room.', image: require('../assets/characters/premium-roundup.webp'), badge: 'Sample automation' },
+  { id: 'fund', title: 'Life Happens Fund', body: 'A cushion for the stuff nobody planned.', image: require('../assets/characters/premium-fund.webp'), badge: 'Sample automation' },
+  { id: 'shock', title: 'Bill Shock Mode', body: 'An unexpected expense. A gentler recovery plan.', image: require('../assets/characters/premium-shock.webp'), badge: 'Try with your budget' },
+  { id: 'catchup', title: 'Help, I’m Falling Behind', body: 'You do not need a lecture. You need a plan.', image: require('../assets/characters/premium-catchup.webp'), badge: 'Try with your bills' },
+  { id: 'watch', title: 'Automatic Money Watch', body: 'Investigate bills, subscriptions and debt changes.', image: require('../assets/characters/premium-watch.webp'), badge: 'Sample monitoring' },
+  { id: 'credit', title: 'Credit Center', body: 'A calmer place to understand your credit.', image: require('../assets/characters/premium-credit.webp'), badge: 'Sample score' },
 ];
 const dollars = value => `$${Number(value || 0).toFixed(2)}`;
 function Button({ label, onPress, secondary = false, disabled = false }) {

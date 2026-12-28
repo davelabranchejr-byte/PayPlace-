@@ -1,0 +1,496 @@
+[
+  {
+    "asset": "assets/characters/quilt-shared-per-view.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2749540,
+    "original_lossless_sha256": "812677c22e350ddb7739cf21b80c4c5e321ede07e4a4c6b4079623eeaa2c80f9",
+    "shipped_bytes": 939654,
+    "shipped_sha256": "6a28658a1ca77c10ce370089a698127606cdabc9d262b30eb14687df7c41698b",
+    "psnr_db": 34.455
+  },
+  {
+    "asset": "assets/characters/annie-backyard-sunset.webp",
+    "quality": 96,
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "original_lossless_bytes": 2458424,
+    "original_lossless_sha256": "cfc0429bb07f5ece5a077dd48ef395231a07146b56d4386dec21bc7895ba2fe1",
+    "shipped_bytes": 748696,
+    "shipped_sha256": "a8a0668ce0029a6bbb55ec1786628a624b66c28e0e7da7e405f968d0e7ef95f2",
+    "psnr_db": 34.573
+  },
+  {
+    "asset": "assets/characters/lock-annie-fort-knox-family.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 2425852,
+    "original_lossless_sha256": "4f657cc26fe04cb95b858c4f1799793519c8d0ce73d5e78b506a6df70e85e293",
+    "shipped_bytes": 708576,
+    "shipped_sha256": "8fb9cd93a4c9dc60df4717412ba5a59f929de228b9af78f389974b60abe8aace",
+    "psnr_db": 33.554
+  },
+  {
+    "asset": "assets/characters/nav-budget-studio.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2282480,
+    "original_lossless_sha256": "6fce21d4d25513e91f46aa0d3d68997327543a03b09b6c125767fe6a46da8fd3",
+    "shipped_bytes": 636740,
+    "shipped_sha256": "3303bc46d0fedbb8ef1411f5cc8392aea43da5c81d9b4c2e86a4bc4807aa1810",
+    "psnr_db": 36.377
+  },
+  {
+    "asset": "assets/characters/nav-calm-garden.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2288426,
+    "original_lossless_sha256": "090daf1773d6640953568113efc7edfb96b56cc901a5610f066e189ba38d2916",
+    "shipped_bytes": 621030,
+    "shipped_sha256": "f4b7ee46bac59412885dc4f6c9f6416748d3139996238c1e6b1e81e1321e7400",
+    "psnr_db": 36.508
+  },
+  {
+    "asset": "assets/characters/premium-roundup.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2262040,
+    "original_lossless_sha256": "44c269979b440302dc4bb7bf10b7c917ad983e175f16f84e3695069dd8c7ab3a",
+    "shipped_bytes": 623870,
+    "shipped_sha256": "866c96d9d36a6121edc9b70f6937981d30ac9d096a180fceda8696a5c9574cd5",
+    "psnr_db": 34.625
+  },
+  {
+    "asset": "assets/characters/billiam-breakdown.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 2232214,
+    "original_lossless_sha256": "171fea2371150e9e26caa25568dfe464f94074a9c1c495a55c76a440aa5ea013",
+    "shipped_bytes": 627206,
+    "shipped_sha256": "c876dc52b22241b1c9c70d52f36361dca0a18041dc1efc580ed68c417d8b1aaf",
+    "psnr_db": 34.961
+  },
+  {
+    "asset": "assets/characters/annie-backyard-night.webp",
+    "quality": 96,
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "original_lossless_bytes": 2359998,
+    "original_lossless_sha256": "c0e4b1d32a6ba192f0317a7e66752508fa508103ebbd725e045c95fd0b5c3fba",
+    "shipped_bytes": 696216,
+    "shipped_sha256": "719f0e6555f431f12135260b0437241dcabe1780ba37c4f572ac46590a955883",
+    "psnr_db": 34.23
+  },
+  {
+    "asset": "assets/characters/nav-post-office.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2161398,
+    "original_lossless_sha256": "d178aa19f91dac7d938ce2a71f4b75ee0fe75a430942ea5a1f5b5a146e2f6d9d",
+    "shipped_bytes": 595352,
+    "shipped_sha256": "ad345abab4dd82583d966aa1786122569511f4657dff659b742cf8bfdaa1bd9c",
+    "psnr_db": 36.649
+  },
+  {
+    "asset": "assets/characters/snapshot-debt-plan.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2159022,
+    "original_lossless_sha256": "2a602d5d49c6f0b2cbb8609fc0d3353750d4349abddb942268a03ee424724120",
+    "shipped_bytes": 591356,
+    "shipped_sha256": "56db5af003a24a8b5843af98d3112d09da94b45752ee43f8825cf269ce8d622b",
+    "psnr_db": 37.101
+  },
+  {
+    "asset": "assets/characters/billiam-mailbox.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 2212766,
+    "original_lossless_sha256": "a0683d354c9338b8bf74be4be03546cb7786148d7e00db77f7bef2f2b22a90d0",
+    "shipped_bytes": 606570,
+    "shipped_sha256": "a90ca60ed53ff2785791dce3f44101ea32ef95c757f36ff2f2e0486d140ac27a",
+    "psnr_db": 34.947
+  },
+  {
+    "asset": "assets/characters/billiam-recurring.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 2182454,
+    "original_lossless_sha256": "caecd19e2b6abf8768d251e9d9004ffc56fcb059964254d35f7044b06e3b11a3",
+    "shipped_bytes": 603610,
+    "shipped_sha256": "407773f12fd3aa23f2eeca7b6135522d3ef02d74fde94c5ea1dfdb56c4e1e251",
+    "psnr_db": 35.84
+  },
+  {
+    "asset": "assets/characters/premium-shock.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2213710,
+    "original_lossless_sha256": "22a40b6516f30ee28033fdb48144de8eacce277d19c27495da9863274bb8674a",
+    "shipped_bytes": 593606,
+    "shipped_sha256": "0c06adaa6e6ec939f675d392fac2e579d13b0fd5ec9c9b871ebf8970be329dec",
+    "psnr_db": 34.472
+  },
+  {
+    "asset": "assets/characters/snapshot-calm-reset.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2120492,
+    "original_lossless_sha256": "91cac59de25c71faed3594f3ffb30d68dcc9b9273c3c5e79c19195522b2ca944",
+    "shipped_bytes": 585614,
+    "shipped_sha256": "2b98b065ad0b12bfdf5baf6c68c9efef4d86464ea1c5b19c7d593ef64fee37e8",
+    "psnr_db": 37.272
+  },
+  {
+    "asset": "assets/categories/health.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 1958126,
+    "original_lossless_sha256": "7d49ab0f73b899881a3819f210de8cf947eb4e1643974b42c8900196ce0b503b",
+    "shipped_bytes": 515344,
+    "shipped_sha256": "91c9d0f5ddaa747b632ea05787f9df5d1d8b001a377d0e70444bb07b1e8bc9bd",
+    "psnr_db": 40.74
+  },
+  {
+    "asset": "assets/characters/billiam-batch.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 2116892,
+    "original_lossless_sha256": "ed8efdbbd2a7c5d83bc85299be9d43425601fdd39e316bd6a77cdf40bb8d7b75",
+    "shipped_bytes": 575360,
+    "shipped_sha256": "2d6eb105d48439f66211341293fa538bb692913e2d4ab9f7046eb2c1328f9fe6",
+    "psnr_db": 36.009
+  },
+  {
+    "asset": "assets/characters/billiam-import.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 2137114,
+    "original_lossless_sha256": "6239c55481313dfd1dbd75c8acc9f4b8622d7f25d450212f85ba97d229bfd5c3",
+    "shipped_bytes": 582976,
+    "shipped_sha256": "96c2a8d4703a3461d2dca509e3c1928c5e815b9b8b3eaafa52ece7e4e38f9233",
+    "psnr_db": 35.315
+  },
+  {
+    "asset": "assets/categories/entertainment.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 1993156,
+    "original_lossless_sha256": "3e9de3e0f20689ae5a49db93e294275e261317952b4b0285777b71eea6f970ce",
+    "shipped_bytes": 518316,
+    "shipped_sha256": "9ccce1667e6adfb71568baf799b16b9a5bdee73dd4c4749a5d08592264eece3a",
+    "psnr_db": 40.17
+  },
+  {
+    "asset": "assets/characters/nav-debt-climb.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2154528,
+    "original_lossless_sha256": "4e0a8caad6a07a2b55ea222ee04d612759e25606d741d298fb63e789c9a1d403",
+    "shipped_bytes": 572336,
+    "shipped_sha256": "6b9f90c2502b48277fe127c6ab1f2f1c2fc30bf0c3d791a6d64961e779e00c8f",
+    "psnr_db": 35.854
+  },
+  {
+    "asset": "assets/characters/premium-fund.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2132534,
+    "original_lossless_sha256": "d4a7a9546779147f0f185247cd64779c0d5e5e8580705ed34f68037095f6af81",
+    "shipped_bytes": 569990,
+    "shipped_sha256": "d2a3e428c7ec4a0d0347446eb9463f0a7d69cf727bf6d8507aaca011d3cdabb0",
+    "psnr_db": 36.014
+  },
+  {
+    "asset": "assets/characters/snapshot-upcoming-bills-billiam.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2097620,
+    "original_lossless_sha256": "e8e6d85f294d606b750d55161e0b9f14c18d6457b1e24f10eb911a0d3bb76914",
+    "shipped_bytes": 571746,
+    "shipped_sha256": "6605350f00b9aa9b973d4463a1ac42538b9fcc215456fb029cec825b9a43a3fb",
+    "psnr_db": 36.561
+  },
+  {
+    "asset": "assets/categories/household.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 1887734,
+    "original_lossless_sha256": "12bb54ee4c8f5b1469420dc0b1faf4e199fcb1a063f06cd5a1ec94f9dcea63fb",
+    "shipped_bytes": 496998,
+    "shipped_sha256": "5abc433703ad6d8017873168fd573745189c1c23e64871cff45583096b1a3443",
+    "psnr_db": 41.968
+  },
+  {
+    "asset": "assets/characters/feature-micropayments-westley.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2129798,
+    "original_lossless_sha256": "1d2ca0a6d6f50c6e7b70145d627183ba1bea6459064a86b7ca45e47a6fb5a6f3",
+    "shipped_bytes": 554708,
+    "shipped_sha256": "56af898b692c2d78d899cf82d7f26df1ea0ec71b26b1c310c8e664de9a5f28c6",
+    "psnr_db": 35.165
+  },
+  {
+    "asset": "assets/characters/billiam-compare.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 2097732,
+    "original_lossless_sha256": "57cf4747b8277f792473bafd2f248b8cd9dcfdc052d7c49bd87d20fe2ab81dc9",
+    "shipped_bytes": 567720,
+    "shipped_sha256": "27d735b6111ca6201106f05bd315ed6d7756c0302534a0a326b3004d84eac20c",
+    "psnr_db": 35.816
+  },
+  {
+    "asset": "assets/categories/dining.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 1970520,
+    "original_lossless_sha256": "ab9f918a0eb864f1c23718d07d7f7c56fcf14eccfb355a5dfd4cb401dc3d1b7b",
+    "shipped_bytes": 505716,
+    "shipped_sha256": "5b250a645d2e53d1e65da7dc97186a4d7c3164f6b33a442db3bb2223d6c83999",
+    "psnr_db": 40.056
+  },
+  {
+    "asset": "assets/characters/savings-goals-button-chapo.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 2152512,
+    "original_lossless_sha256": "6fb114f7763c753087b4211bf8269249f014d0e387fa7b34fba65a5fff323de0",
+    "shipped_bytes": 572298,
+    "shipped_sha256": "811a501bb90d77b18f45e689a9023ab98e5caac00569cff2aee6d2f6aefa0fe7",
+    "psnr_db": 34.809
+  },
+  {
+    "asset": "assets/characters/premium-credit.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2098038,
+    "original_lossless_sha256": "5ffc20885520d067cd2171c7b1692d6c74d4a9cc0f948e0bc2a31a2314e69940",
+    "shipped_bytes": 555914,
+    "shipped_sha256": "147ac0d190db7635937a708f4ca9cc16f342fc995af094d99367fa7235d49725",
+    "psnr_db": 35.698
+  },
+  {
+    "asset": "assets/characters/billiam-canonical.webp",
+    "quality": 96,
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "original_lossless_bytes": 2055464,
+    "original_lossless_sha256": "60c8a5fa6553a5dd8f0c24c9373fcebf8dce6938a9ef84ed9d0a53adc957e7e6",
+    "shipped_bytes": 545674,
+    "shipped_sha256": "bd854b8f8e67f2cd0d2fae9ae0709f116feca82b891201c3a4646273a2992705",
+    "psnr_db": 37.324
+  },
+  {
+    "asset": "assets/characters/billiam-household.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 2064336,
+    "original_lossless_sha256": "d564d54d7ab82ae925d6e4ddefc38cbf47a336ca376ea94595487fba8824bea6",
+    "shipped_bytes": 543902,
+    "shipped_sha256": "fd86200ef0e33a12895365a59ef4143438d6c428da42af70f4b2125bb348f8a2",
+    "psnr_db": 35.646
+  },
+  {
+    "asset": "assets/characters/debt-mixed-snowplow.webp",
+    "quality": 96,
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "original_lossless_bytes": 2133616,
+    "original_lossless_sha256": "551b8fe127319468abd8d84d1cf2f971a82c811978402b2ab8dc0dca69bed872",
+    "shipped_bytes": 565774,
+    "shipped_sha256": "9b8795a0cc3c9af5acfe172d9fcb250006aad192f4dddba500121e134ef4d3a3",
+    "psnr_db": 35.566
+  },
+  {
+    "asset": "assets/characters/premium-watch.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2049848,
+    "original_lossless_sha256": "cb15275cbffd5e7dd9df4ade87e59995c8fd2c2f944590b91f16195c92b10efb",
+    "shipped_bytes": 544476,
+    "shipped_sha256": "aca821fbec47da31a815a5350e9b84338e87aa8b4dc17b97ab559bae135a283f",
+    "psnr_db": 36.224
+  },
+  {
+    "asset": "assets/characters/snapshot-extra-check.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2020376,
+    "original_lossless_sha256": "29d9a9a7cd4ec270727bdeeba711f9e7698da647d08feb315210d4bcc685bf72",
+    "shipped_bytes": 530254,
+    "shipped_sha256": "438a008e76fa882e507b5ddf01e33fe03a842a2137252a703cd82721b82d0e75",
+    "psnr_db": 38.801
+  },
+  {
+    "asset": "assets/characters/extra-paycheck-chapo-treat-rain.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 2013972,
+    "original_lossless_sha256": "f7b0ead00d9286f015e3020f7dc1f681b56aadbc4c43f500652ad7940f109ec9",
+    "shipped_bytes": 524672,
+    "shipped_sha256": "25779d7a52c4d0fcf62650a58895c1ab470a3ceb15182ee15b8ced121eb9fa59",
+    "psnr_db": 37.442
+  },
+  {
+    "asset": "assets/characters/premium-catchup.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 2024384,
+    "original_lossless_sha256": "04bfaa10640a26c306ce84e8851cf33490a0d656a589ad51b9227ca6917e66af",
+    "shipped_bytes": 517566,
+    "shipped_sha256": "6cf8c8597faae37a858a5c4ce7eb352f063473c3c5b90420f2ff5d8187172de5",
+    "psnr_db": 36.178
+  },
+  {
+    "asset": "assets/characters/daddy-neighborhood-feedback.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 1993924,
+    "original_lossless_sha256": "23c37448733866508a19bacebbef2031034ab14e65b237a753c7b6933b35c1d9",
+    "shipped_bytes": 520548,
+    "shipped_sha256": "bf96d8a9e6710a2fecbdb78844d0b90616ce3bebfab24282c844acdd7b3f3918",
+    "psnr_db": 34.764
+  },
+  {
+    "asset": "assets/characters/billiam-bill-scanner.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_lossless_bytes": 1793824,
+    "original_lossless_sha256": "0c8924930ff1aeb8f4c79b1edbda4b3bc2ec33acc8b4cc16a075ff253013ae1e",
+    "shipped_bytes": 462914,
+    "shipped_sha256": "da22146b39ee00e332e43ca81a2beabb03d0c65a86a4e5e5580e5cc3fe9314ab",
+    "psnr_db": 37.672
+  },
+  {
+    "asset": "assets/characters/snapshot-next-paycheck.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_lossless_bytes": 1860738,
+    "original_lossless_sha256": "87c5cdf8787385846bb12f82354bef00373261679c4b38b9121461da2c1032e1",
+    "shipped_bytes": 461754,
+    "shipped_sha256": "08d84abfb95cbdaf46a22c8c7e4f978e795e5ae911fc29e72d4b53669c2faa82",
+    "psnr_db": 37.246
+  },
+  {
+    "asset": "assets/characters/add-debt-family-budget.webp",
+    "quality": 96,
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "original_lossless_bytes": 1745640,
+    "original_lossless_sha256": "22cdf66a1a621b7bfc48e142a08252884a4a1fc5d06962bfda9f918176b51c74",
+    "shipped_bytes": 412690,
+    "shipped_sha256": "69601fef9a46bd484a264d9fef4deceea65f39e02f9d2ab15a7928c364dd1e9f",
+    "psnr_db": 37.386
+  }
+]

@@ -1,0 +1,218 @@
+[
+  {
+    "asset": "assets/characters/annie-family-wall.webp",
+    "bytes": 2129444,
+    "sha256": "1eee137b14c55da3283db150186c739e4fdd22d098f8d3d9bfe03a7f0b2bbc6d",
+    "reason": "Preserve reference or memorial artwork at exact prior quality."
+  },
+  {
+    "asset": "assets/characters/annie-red-door-village-night.jpg",
+    "bytes": 1421348,
+    "sha256": "b84e5521218a6f95e0ae5434050eb884e58b786ec5841c565ddf27958937adfd",
+    "reason": "Reviewed quality-96 4:4:4 JPEG at original dimensions; retains fine color detail where WebP failed the conservative threshold."
+  },
+  {
+    "asset": "assets/characters/annie-red-door-village.jpg",
+    "bytes": 1397562,
+    "sha256": "b5a8abce9f4b0389dbf985837bd0f4b2dd60f5e03bee18b4acb5b4911e2e4b51",
+    "reason": "Reviewed quality-96 4:4:4 JPEG at original dimensions; retains fine color detail where WebP failed the conservative threshold."
+  },
+  {
+    "asset": "assets/characters/annie-welcome-home-halloween.jpg",
+    "bytes": 1357033,
+    "sha256": "b26dad025623dd6c73ac258a350964b047a280b1b3ad9d4cad0f6b061972bd78",
+    "reason": "Reviewed quality-96 4:4:4 JPEG at original dimensions; retains fine color detail where WebP failed the conservative threshold."
+  },
+  {
+    "asset": "assets/characters/annie-welcome-home-summer.jpg",
+    "bytes": 1392491,
+    "sha256": "439c96dd1e3d65db4620414a18e323187ad88efa0b9da3c171758cb77de34638",
+    "reason": "Reviewed quality-96 4:4:4 JPEG at original dimensions; retains fine color detail where WebP failed the conservative threshold."
+  },
+  {
+    "asset": "assets/characters/belonging-quilt-approved.webp",
+    "bytes": 1143538,
+    "sha256": "9f00abfcc7f2d7a26296aabfd57df9e9a2ed571a560e96a5a2d3c696ef3bef36",
+    "reason": "Preserve screenshot text and exact interface details."
+  },
+  {
+    "asset": "assets/characters/bobbie-question-glass.webp",
+    "bytes": 1124896,
+    "sha256": "f9fe713e3af6f0606bdc84dbfffbf211d466ef4abbdf3394e44d5a6b8d9e6357",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/em-pawprint-memory-wall.webp",
+    "bytes": 1463934,
+    "sha256": "ed935f2993ee97228ece7bd513ffbf2106db7f63407dcf58e4887526893dbbf6",
+    "reason": "Preserve reference or memorial artwork at exact prior quality."
+  },
+  {
+    "asset": "assets/characters/feature-annie-care.webp",
+    "bytes": 2488118,
+    "sha256": "e59ded4ff11b8126361e34b026530b2a629ca7c426a8fea2b9f5926c92f7e219",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/feature-annie-porch-poster.webp",
+    "bytes": 2406728,
+    "sha256": "996a8347e48bcf41b945012610088e8dfff968ea952962948f4707d2b26cbd6e",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/feature-how-debt-works.webp",
+    "bytes": 2120600,
+    "sha256": "36a683f4025142875adebef5c7f8b25116f03d464fe9f5d57cc6382df51a666b",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/feature-how-home-works-daddy.webp",
+    "bytes": 1332074,
+    "sha256": "9ccb1ad3c95fcb5e3d25008344ea285662f7df1cd4fb09d75f2327c8a94bf2b9",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/feature-micropayments-billiam.webp",
+    "bytes": 1421262,
+    "sha256": "d510055fdf3423cd3ce5b7abfd88c0b540c97b74a4f4f98dcf50f50a5dba5e98",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/feature-monthly-calendar-billiam.webp",
+    "bytes": 1522882,
+    "sha256": "2acde8c061ce643df029e8f8b14b72f264279fdf4199512614663df619e6cdab",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/feature-plaid-banking-entry.webp",
+    "bytes": 1569508,
+    "sha256": "6bd6d1dba1e73800bac818b73687ec1039c5a93a2bc4bd2be020d6c2c4562f77",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/feature-purchase-categories-bobbie.webp",
+    "bytes": 1894100,
+    "sha256": "278311620a39f3999150c44cefe353492c79f33c3b00d614a74ae1fc7d281870",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/header-bills-billiam-westley.webp",
+    "bytes": 1241238,
+    "sha256": "5df8e82c8f7665b31a19601d792967c82795e52680b3d6d9c660f37d1aa6c65f",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/header-budget-daddy-chapo.webp",
+    "bytes": 1620384,
+    "sha256": "7daec822438f5c0efff2031059d38a76bd7dbced44e94683aef87281ec5af1f7",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/header-calm-bobbie-yoga.webp",
+    "bytes": 1483570,
+    "sha256": "3d9b693b90187fc003d7ba65078e99f3d7a396b13135add5f73ac7ca186627df",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/header-debt-bobbie-tate.webp",
+    "bytes": 1600838,
+    "sha256": "a3c87ab0cf77831615581bf7a0916cd653f3fd64246524277f625b9ee41d1b18",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/header-savings-westley-bobbie.webp",
+    "bytes": 1863316,
+    "sha256": "66ace80d22788964b9ea9c4980f8ded97af4ffe0a889974dfde2a3dda52eadab",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/lighthouse-tomas.webp",
+    "bytes": 1988390,
+    "sha256": "c368dfa5718e2b5896b57d0d15addbea46861835e01c2d40b3c5b74dd6a2a36d",
+    "reason": "Preserve reference or memorial artwork at exact prior quality."
+  },
+  {
+    "asset": "assets/characters/lighthouse-wyatt.webp",
+    "bytes": 1947270,
+    "sha256": "2f7830a67d7bc0f65d13ee13d80c90f48b7b5f5e8a6f38c69a7c68f5c644aa1c",
+    "reason": "Preserve reference or memorial artwork at exact prior quality."
+  },
+  {
+    "asset": "assets/characters/monarch-butterfly.webp",
+    "bytes": 1199292,
+    "sha256": "04cf7b5df8abe4934a2d02577badeca8c340e085efedc15402731615c9f5afde",
+    "reason": "Preserve moving mascot layer and alpha pixels."
+  },
+  {
+    "asset": "assets/characters/nav-plaid-bank-blank-sign.webp",
+    "bytes": 1376342,
+    "sha256": "968d8606a6770d4712518608a9c63dc17155b2fbd9b7f67ba78d897de3c9c069",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/neighborhood-building-tabs.jpg",
+    "bytes": 1579503,
+    "sha256": "95415f3752981ee681a42aaf3a293d855eb5bb40218d8266a3970c1fe66d2926",
+    "reason": "Reviewed quality-96 4:4:4 JPEG at original dimensions; retains fine color detail where WebP failed the conservative threshold."
+  },
+  {
+    "asset": "assets/characters/neighborhood-panorama-day.jpg",
+    "bytes": 1771361,
+    "sha256": "39db6251b91541c4db95b211ac08004fd8749e89c7e52918ed410ebf566d830c",
+    "reason": "Reviewed quality-96 4:4:4 JPEG at original dimensions; retains fine color detail where WebP failed the conservative threshold."
+  },
+  {
+    "asset": "assets/characters/neighborhood-panorama-night.jpg",
+    "bytes": 1680572,
+    "sha256": "4b473db040b6267c55c91e0df68956ce8d8c644f6459aff0ea04f034900a0176",
+    "reason": "Reviewed quality-96 4:4:4 JPEG at original dimensions; retains fine color detail where WebP failed the conservative threshold."
+  },
+  {
+    "asset": "assets/characters/neighborhood-tabby.jpg",
+    "bytes": 1475544,
+    "sha256": "f7a9ba7d9aa14238c909fa5d18e4e8eb164e4ae3f5bacb6f155cd5a7f6e5d60f",
+    "reason": "Reviewed quality-96 4:4:4 JPEG at original dimensions; retains fine color detail where WebP failed the conservative threshold."
+  },
+  {
+    "asset": "assets/characters/onboarding-bank-linking-bobbie.webp",
+    "bytes": 1478566,
+    "sha256": "b9a8c9c9e184b22c0d658bc9bafc28bc05fdd13f5a9559c00ce14387d82895fb",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/plaid-bank-daddy-tate.webp",
+    "bytes": 1816028,
+    "sha256": "c24b0c4f38e1bdfab0df25624fb590807094962f0ad3ed8e79debdeabafb2407",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/premium-bobbie-gala.webp",
+    "bytes": 1733940,
+    "sha256": "6f3105c888cb2c1a671ef231824d4c218bc3289461815fa0842de2fc63169711",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/characters/references/family-reference.webp",
+    "bytes": 2017606,
+    "sha256": "5012b6e9a5dc218f3f3711658cc8db2eade6b6c17ee433be36b0050594871ec6",
+    "reason": "Preserve reference or memorial artwork at exact prior quality."
+  },
+  {
+    "asset": "assets/characters/spa-hollywood-pawprint-art.jpg",
+    "bytes": 1025014,
+    "sha256": "ca7c71c9b53ccda5a1d58156fe0eeac624742bb4ba15f9e88045023fc7fa643e",
+    "reason": "Full-resolution higher-quality WebP test did not meet the conservative visual/alpha and meaningful-savings threshold; retain prior copy."
+  },
+  {
+    "asset": "assets/library/annie-library-away.jpg",
+    "bytes": 1192139,
+    "sha256": "d9a2b9f77921e985a8c4d6ba34da6730bf5346e804b84b6073dfbc44ab6e4aba",
+    "reason": "Reviewed quality-96 4:4:4 JPEG at original dimensions; retains fine color detail where WebP failed the conservative threshold."
+  },
+  {
+    "asset": "assets/library/annie-library-stocked.jpg",
+    "bytes": 1274981,
+    "sha256": "389bed4b3e095c82133761d7257cc46972c9e252ee24804e3504318d10f84ec4",
+    "reason": "Reviewed quality-96 4:4:4 JPEG at original dimensions; retains fine color detail where WebP failed the conservative threshold."
+  }
+]

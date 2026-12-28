@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Linking, Modal, Platform, SafeAreaView, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from "./Privacy";
 import FittedArtwork from "./FittedArtwork";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 // Only release/platform details go into the draft. Never include the saved plan.
 const body = [
@@ -29,7 +29,7 @@ export default function TesterFeedback({ onClose }) {
   return <>
     {!onClose && <Pressable artworkMode="integrated" accessibilityRole="button" accessibilityLabel="Beta feedback and testing tips"
       onPress={() => { setError(""); setVisible(true); }} style={s.entry}>
-      <FittedArtwork source={require('../assets/characters/neighborhood-tabby.png')} resizeMode="contain" accessible={false}/>
+      <FittedArtwork source={require('../assets/characters/neighborhood-tabby.jpg')} resizeMode="contain" accessible={false}/>
       <View style={s.caption}><Text style={s.entryText}>Help make the neighborhood better</Text>
         <Text accessible={false} style={s.chevron}>›</Text></View>
     </Pressable>}

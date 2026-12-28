@@ -1,0 +1,1042 @@
+[
+  {
+    "asset": "assets/characters/annie-pearl-01.webp",
+    "original_lossless_bytes": 2464740,
+    "original_lossless_sha256": "793a5c07ea6e317a24fe9abad177e113218056ae1873eea33a12ea0cc33e2099",
+    "shipped_bytes": 724708,
+    "shipped_sha256": "cb41911e7974a34bfed7c10bb27f3a407d713218b5d8710b16f2be27ab845005",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.376
+  },
+  {
+    "asset": "assets/characters/annie-pearl-02.webp",
+    "original_lossless_bytes": 2574380,
+    "original_lossless_sha256": "286d2434c276917ee64f4dbe19f6598e9c900a5e20ab5538f927c20cae6a313e",
+    "shipped_bytes": 794310,
+    "shipped_sha256": "1ebfca8f994aec4b93d35265712ff456ec7ae55988f52d6e9ce2e551f826a2e9",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.261
+  },
+  {
+    "asset": "assets/characters/annie-pearl-03.webp",
+    "original_lossless_bytes": 2339106,
+    "original_lossless_sha256": "5aebc9c85323f77ac58e9da660633d3ddd8b5ba1c551a1030569dd1c213a2dd3",
+    "shipped_bytes": 655622,
+    "shipped_sha256": "10851d88fcdcd98e07c1476676c55317d1310ad6c2070ed5e772f217f49f2aab",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 35.263
+  },
+  {
+    "asset": "assets/characters/annie-pearl-04.webp",
+    "original_lossless_bytes": 2542034,
+    "original_lossless_sha256": "d31e49e5026f1107c0a4f0ab3edaffd08f1a678e346b83f6b5ec4f415d95fe25",
+    "shipped_bytes": 775888,
+    "shipped_sha256": "3a3a1d562aa602ecfca2dc90a4b813679275e35a1018042203a3148eb6f9a928",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.138
+  },
+  {
+    "asset": "assets/characters/annie-pearl-05.webp",
+    "original_lossless_bytes": 2479830,
+    "original_lossless_sha256": "a5f428a53884e61108bfa2d032ca7e0326f8af704c584e8b4ce7c71729d69ac7",
+    "shipped_bytes": 748330,
+    "shipped_sha256": "3396beba7ac7c5fd0a8757616c493c970d1c57402dd5aa434ccb23fa9c4cd046",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.611
+  },
+  {
+    "asset": "assets/characters/annie-pearl-06.webp",
+    "original_lossless_bytes": 2404438,
+    "original_lossless_sha256": "9651d03e6e9feb36db72f26411194a737fc74cc922be3986111d67a88d7888c4",
+    "shipped_bytes": 701952,
+    "shipped_sha256": "506e2cdc3b2746e1c42a34da614d9952e0113e562e6386834c25cb7f86177afa",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.893
+  },
+  {
+    "asset": "assets/characters/annie-pearl-07.webp",
+    "original_lossless_bytes": 2539452,
+    "original_lossless_sha256": "e5621efbd0e17768cc8458f1ced992df1cc313b068bf29b41dfaf3477e14d6b4",
+    "shipped_bytes": 782748,
+    "shipped_sha256": "e2bd9e8847fd82845956bcebdc884532ab531edf3f71c5c1b64a81a67d45b99f",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.376
+  },
+  {
+    "asset": "assets/characters/annie-pearl-08.webp",
+    "original_lossless_bytes": 2501896,
+    "original_lossless_sha256": "a1d26ed04a06d8d9596f33693b9b03d306ddd1d79443bf9ebf5c5f0345653c6f",
+    "shipped_bytes": 759586,
+    "shipped_sha256": "4dfc16a453e198db4547cb5ed9dc1011350d19fb50f31d538a5df24495ee4a5b",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.367
+  },
+  {
+    "asset": "assets/characters/annie-pearl-09.webp",
+    "original_lossless_bytes": 2619142,
+    "original_lossless_sha256": "dfc6899ba5f9459ba94a6c5bd595cc1c4f166d1a4fcaf69e609f95e6530e0b08",
+    "shipped_bytes": 813920,
+    "shipped_sha256": "269c655dc91f02dab272d7eaf6de85b3a602df6d2a4b3cea5f95419d03ad1450",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 32.948
+  },
+  {
+    "asset": "assets/characters/annie-pearl-10.webp",
+    "original_lossless_bytes": 2601090,
+    "original_lossless_sha256": "9779dd0483982e219cabad2fefbcae0dd314651b4bae6965e748037d7c314098",
+    "shipped_bytes": 798976,
+    "shipped_sha256": "5f20e86df1103ae767a6eebd24bea7799752018cde2700bbc92db54c4b168345",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.179
+  },
+  {
+    "asset": "assets/characters/annie-pearl-11.webp",
+    "original_lossless_bytes": 2402902,
+    "original_lossless_sha256": "1e6cb866594e1d17536070253e023c8762572c7a1c621700fb88a264b4998a72",
+    "shipped_bytes": 713938,
+    "shipped_sha256": "f3d30b520dd1c449cc1009b425b3224a352bb33888bfacbed3edb8a3f0fdfde7",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.66
+  },
+  {
+    "asset": "assets/characters/annie-pearl-12.webp",
+    "original_lossless_bytes": 2361106,
+    "original_lossless_sha256": "7fdf91381410bdd4e648ab67732906437e6ea06aa1195cb4944be39e2bc8733f",
+    "shipped_bytes": 691596,
+    "shipped_sha256": "cfac0b3f58a1fd725851fa3fe7e6361656bf10c8c40fcb11861e0a86d40a90e3",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.873
+  },
+  {
+    "asset": "assets/characters/annie-pearl-13.webp",
+    "original_lossless_bytes": 2503834,
+    "original_lossless_sha256": "1f1af06845227c42e210903438e5dfabd56ea3e220d8145d794ba2590c703775",
+    "shipped_bytes": 749054,
+    "shipped_sha256": "23167add55686413c19e83e56d1c3a2df39f23961c92702bf10cbe248251c3f0",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.121
+  },
+  {
+    "asset": "assets/characters/annie-pearl-14.webp",
+    "original_lossless_bytes": 2464424,
+    "original_lossless_sha256": "2a590edca18da72d2cc74ae4dfacf8ffe1f7a1e67a322ddda194ea65d0412dc3",
+    "shipped_bytes": 743710,
+    "shipped_sha256": "5bdf079332d0d10b916b51d3902d5b829b453177f9f8406c43bfd5db605ccc7c",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.87
+  },
+  {
+    "asset": "assets/characters/annie-pearl-15.webp",
+    "original_lossless_bytes": 2450278,
+    "original_lossless_sha256": "ffaa0d5f0b53d313bb9c81048ce01589cf88b762f27084708f26d939f2527212",
+    "shipped_bytes": 738312,
+    "shipped_sha256": "4c597bb23bdab26fd57525a176a1aab13e1edcf48107e368cf5fd2715f7a784d",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 33.932
+  },
+  {
+    "asset": "assets/characters/annie-pearl-16.webp",
+    "original_lossless_bytes": 2571580,
+    "original_lossless_sha256": "e9600c8909d28697d62e7c4d0fa2600c7cbad3c8d2b55f5bce86eb3b3215c616",
+    "shipped_bytes": 778712,
+    "shipped_sha256": "25be627ddcab40ca569956a7e5fbe67bc7835ff39d2cc3f408a422e0f21514ed",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 32.626
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-01.webp",
+    "original_lossless_bytes": 2046826,
+    "original_lossless_sha256": "5c1f6f3c7ec19acee71adfe2c97d27ff555dc348baf7cbf5e820dfb6692c5f51",
+    "shipped_bytes": 543612,
+    "shipped_sha256": "dd7fa547bd453d61d7161a81c184e4cf5950216ae48193a986eaf10e8db7f019",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.69
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-02.webp",
+    "original_lossless_bytes": 1949220,
+    "original_lossless_sha256": "a2756abc14615da6ccc634ca75fd62ccbdfccac45a7d7ccc1a3c9363c81d4393",
+    "shipped_bytes": 516316,
+    "shipped_sha256": "a90d6f408a5541569363f5e4952f109f6c9143961d05886548b61311a0ea48f2",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.67
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-03.webp",
+    "original_lossless_bytes": 2161590,
+    "original_lossless_sha256": "3f6e84b5e6d4bbe53e691ce70d52a26a37e7e79458de120a9a5db4c71882bd11",
+    "shipped_bytes": 580452,
+    "shipped_sha256": "3854bdffe729c1ba09b2862f35c9b5031fbe0fcaf90b79ec3557e7e23fb9e3d3",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 36.15
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-04.webp",
+    "original_lossless_bytes": 2094192,
+    "original_lossless_sha256": "ff292fed1322ead74bc7d5c2bc17a1cc83d9d0e2e320b4dde3767ecb763bf31e",
+    "shipped_bytes": 555584,
+    "shipped_sha256": "4a73e478687dd73cd91b577bca1e702b3ba6754063ce5c92edc88cc3684491ef",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.453
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-05.webp",
+    "original_lossless_bytes": 2175416,
+    "original_lossless_sha256": "3d194c800bbc3c2105bebc2e8fef7495e61ef0139f9e34b7f24631b609ad60fb",
+    "shipped_bytes": 579396,
+    "shipped_sha256": "e92b9399ecb31ae43c36550b097a7e6b989b837614d6f00caa5f33f8ed6a89c1",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 36.38
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-06.webp",
+    "original_lossless_bytes": 2142894,
+    "original_lossless_sha256": "0b13e050cacb692fbeef78ceef800549a734319e18d3be6996e907d54b52d5d5",
+    "shipped_bytes": 612584,
+    "shipped_sha256": "163befcdd8a75b23b27279776b3e04f9e733831e7fa0145c3bd96b3b0cb3d72e",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 36.964
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-07.webp",
+    "original_lossless_bytes": 2167538,
+    "original_lossless_sha256": "92f20f46e92c6eabdecc853b2cfb0e0555a3a4996e5b72677bc6ba3e7684846a",
+    "shipped_bytes": 570102,
+    "shipped_sha256": "7f9540a13da82bdbd9445bb7ed0388bac6cfe8d56964bf9d37c25b54485f42a7",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 35.383
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-08.webp",
+    "original_lossless_bytes": 2031082,
+    "original_lossless_sha256": "771bcba3e3efb2ff9da0ef746d44eccc353622426e4bbce1e7a7972462ca358e",
+    "shipped_bytes": 529444,
+    "shipped_sha256": "ef7add50a1aec8ab5d55d1bceb85f697ce1f2d8f0534aafac24fd7d13b7f757b",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.292
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-09.webp",
+    "original_lossless_bytes": 2135422,
+    "original_lossless_sha256": "56b99df3c6415325d177d7a7e910908a5189260a5d936186d9945b1b31c88e29",
+    "shipped_bytes": 580336,
+    "shipped_sha256": "20671f404037863c31d666dbb4ea6aafc104f37ccc5aaee136805dc78211c263",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.394
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-10.webp",
+    "original_lossless_bytes": 2166978,
+    "original_lossless_sha256": "acc50fa4c7dbb99dcb2d493264bf121474349011e2e75fe6b8513d5693e63fb3",
+    "shipped_bytes": 565350,
+    "shipped_sha256": "2075f0070be7d716ef551cdebf9e203c4a674fad72068096b7b4e63890f51b34",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 35.418
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-11.webp",
+    "original_lossless_bytes": 1894504,
+    "original_lossless_sha256": "9e19a5db473ca97c100836a0bcf30c7a7c1e8530b86bed34d3ea61befa1c02c3",
+    "shipped_bytes": 500864,
+    "shipped_sha256": "9289cb823044f4cd0aa5ff728e2da0ec6ee7e3e0537ee21e24ce7993e3e46e61",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.296
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-12.webp",
+    "original_lossless_bytes": 2210962,
+    "original_lossless_sha256": "11db658e2a0b225d527d0072bf254e5c6c77af4606fa2514a83153b9909a2919",
+    "shipped_bytes": 595830,
+    "shipped_sha256": "736542d4de38529d8b5b584998b11d84bc83a290a3695fd6e258c5ebc8b750eb",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 35.723
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-13.webp",
+    "original_lossless_bytes": 2091600,
+    "original_lossless_sha256": "82f5f4ede6e91183de984ab9d9d4ed26c0c562c4f36f2541bf25952cb70fc549",
+    "shipped_bytes": 549308,
+    "shipped_sha256": "2ae618b0de71a1fde221cad9061a57cce6a324e20dab41c324d122c604088223",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.413
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-14.webp",
+    "original_lossless_bytes": 2196038,
+    "original_lossless_sha256": "9da4259938467c0256d64bf1f4aa97fc7f89f48d0886a2cef06bc6b3f9e678ba",
+    "shipped_bytes": 610252,
+    "shipped_sha256": "e8db4fc0374410de07fa930bfbcd3e4ce42d658d383246fa484eb6ac0d62c26a",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.105
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-15.webp",
+    "original_lossless_bytes": 2270132,
+    "original_lossless_sha256": "04cf84b3e49562a97c20d70f488a5352db1705de08efd52e8c1dbfb35eb7c9d9",
+    "shipped_bytes": 626898,
+    "shipped_sha256": "9d1bf5e40f356c18ba5d5f225344430203a0e5466d5ea7260fa8db9fa5436ca9",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 35.83
+  },
+  {
+    "asset": "assets/characters/bobbie-pearl-16.webp",
+    "original_lossless_bytes": 2041742,
+    "original_lossless_sha256": "7e46501fb1b99ffd02074e5da68160d0326346538677f5f9f7d7cc41c52d1781",
+    "shipped_bytes": 525102,
+    "shipped_sha256": "7e0f5e6fcec07fb913e4c47616e033feb63988465d88bd6101b0067dbfdb70e8",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.281
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-01.webp",
+    "original_lossless_bytes": 1948314,
+    "original_lossless_sha256": "17b182f511a35324301709e0148730f2b81b41b55086c35f824e6b2d067dadf4",
+    "shipped_bytes": 502254,
+    "shipped_sha256": "b57ad5e8140e61b811de3402676c22899abf3ef6ace8cd311f69280508a5d6c6",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.51
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-02.webp",
+    "original_lossless_bytes": 1951448,
+    "original_lossless_sha256": "f2c6e09705cbaf18419f1c75386c8f93949b4faa327f4b7a356786fc15fda60a",
+    "shipped_bytes": 534936,
+    "shipped_sha256": "94b2528740bab7f4d606561904a7419a1a4e6267892cc4ce757fa1fc38c06c54",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.946
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-03.webp",
+    "original_lossless_bytes": 1915448,
+    "original_lossless_sha256": "de2d3996a180ade53cbfd59f9b4d4ea23348c258e0ecf9f3aab872b6bfcfa074",
+    "shipped_bytes": 488252,
+    "shipped_sha256": "3f3f5534d8b4d713b2f45ff4673490ca1997f06fd366f77f1dbf3133eb74f97f",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.388
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-04.webp",
+    "original_lossless_bytes": 2060452,
+    "original_lossless_sha256": "bf5c1babc9b069a618e63a999256b36dff4a8fe9083190e03aca6cdbcd540326",
+    "shipped_bytes": 545972,
+    "shipped_sha256": "d6feaebfc611420fd21446f2727cbca06fa20b25e2e4bbb1211ab8b12d7758f9",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.471
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-05.webp",
+    "original_lossless_bytes": 2060572,
+    "original_lossless_sha256": "3852738aa9100e986d0f7aced79c7ea14164e30321abc688c62a4aa1ed11681b",
+    "shipped_bytes": 560370,
+    "shipped_sha256": "e8478899ccf66f9d059b643d6e8c96a972309646dffa2d5e78038f872836570f",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.208
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-06.webp",
+    "original_lossless_bytes": 2018622,
+    "original_lossless_sha256": "447076b4da77c91d8ad91f95af4469ad500e0d642c088387580b2262bb91180a",
+    "shipped_bytes": 536568,
+    "shipped_sha256": "20b6657954e3938b41909d133c2c98e9168c18a7a220ddaa182cc6dc0c5f3d02",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.619
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-07.webp",
+    "original_lossless_bytes": 2033446,
+    "original_lossless_sha256": "918c73c2f13639cace0331c164e7884c96e01d5b450ab358eeaaaa00c53702bb",
+    "shipped_bytes": 549514,
+    "shipped_sha256": "6622981e075ba60e690392fafc33f12431e7ca92368e4b977171d68a3e18fc70",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.727
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-08.webp",
+    "original_lossless_bytes": 2018498,
+    "original_lossless_sha256": "b955b2f31fc7c9b2cec86399d4b29aa8e5b85bec99da580304a6f701c771183e",
+    "shipped_bytes": 550272,
+    "shipped_sha256": "e57d68780346026560b68ea5660e70b5944da0830eeb068fe89cf5a3dde70b3d",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.573
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-09.webp",
+    "original_lossless_bytes": 1948032,
+    "original_lossless_sha256": "97ef726f7029deb80c8f74e09c46e35098277b4fd90dc1325ffed4ed98191eb6",
+    "shipped_bytes": 504816,
+    "shipped_sha256": "3dc8e0722fa99fef2cafcf8769ac75c5c9227bc8dd6fab378c459fd465ee566d",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.896
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-10.webp",
+    "original_lossless_bytes": 2094336,
+    "original_lossless_sha256": "06929bc19fa771757bf5b1a91a13c9d178877da935a15b70b8c5d2185f351e18",
+    "shipped_bytes": 569710,
+    "shipped_sha256": "b740a8a709216233a4d268c33b82944fe9e10324c1b3275353f7b82ee04cda17",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.875
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-11.webp",
+    "original_lossless_bytes": 2049864,
+    "original_lossless_sha256": "b231711fe8e8077c852c2017849d07ec560fa82175028e3db20c3d7bd5ab4892",
+    "shipped_bytes": 582044,
+    "shipped_sha256": "911ab268c4995ef78828db543454555158af11f2dfd085569a7fb6a3041aa6a0",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.373
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-12.webp",
+    "original_lossless_bytes": 1868418,
+    "original_lossless_sha256": "bb33339e2bdd32d816b017b89577cb4c778a7ea0e51599eac1597af09f8bb772",
+    "shipped_bytes": 483308,
+    "shipped_sha256": "24d01fc04472fee15bd0ed8aa834a7d83978183becb35eb801740a73c024aad4",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.87
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-13.webp",
+    "original_lossless_bytes": 2210122,
+    "original_lossless_sha256": "d9083fe77291eae4de9206a76361ba1bafab799cc751dd0ebd00b5d5cf0727fe",
+    "shipped_bytes": 625262,
+    "shipped_sha256": "0d57faa2f23ebe5c61200a39cd790044ce95a064c252882a8a4979305ee37c82",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 36.942
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-14.webp",
+    "original_lossless_bytes": 1984782,
+    "original_lossless_sha256": "35aec54c1cb167075e74e60e791c13876a279c705d6410902008cd95ee7c26a7",
+    "shipped_bytes": 514926,
+    "shipped_sha256": "dba3fbab005a740f27a587b21ace4369848d5b52fbd57a2d9f5d1f4900b035cc",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.567
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-15.webp",
+    "original_lossless_bytes": 1964380,
+    "original_lossless_sha256": "375c65e5cf6bfbb9fd4ff3074378468a80a79da79ef89c141a7614d2301a5069",
+    "shipped_bytes": 510094,
+    "shipped_sha256": "3007c0d09ee7d50e929345f19fb830330e545f708a270289bfb81bf3c2e283b7",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.959
+  },
+  {
+    "asset": "assets/characters/chapo-pearl-16.webp",
+    "original_lossless_bytes": 2044076,
+    "original_lossless_sha256": "16bd0078d503f81e60add8725920e517e5ca39363bdc9cc4b4e8ddb70a3cf09d",
+    "shipped_bytes": 562002,
+    "shipped_sha256": "6bfe35126a82a2e4d26e38b30cc0e658899c53d9c560ee6d0163de0a223d3d0d",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.847
+  },
+  {
+    "asset": "assets/characters/tate-pearl-01.webp",
+    "original_lossless_bytes": 1751202,
+    "original_lossless_sha256": "eb7147eac1c1d70fd7137d4a1b3af55c5024d6767f3409d94b6d854bdb0c6d18",
+    "shipped_bytes": 418520,
+    "shipped_sha256": "e2a7e721aaa5bb3288126d647ebce0ed9d1d4b63a6ff3de25e138d1851cdf0ec",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 40.088
+  },
+  {
+    "asset": "assets/characters/tate-pearl-02.webp",
+    "original_lossless_bytes": 1731272,
+    "original_lossless_sha256": "fc53d714187972a90da494eadf8cce6f26b62a45d97024cc381f086c282c2bd3",
+    "shipped_bytes": 406284,
+    "shipped_sha256": "26f15432d573cbb97871031c0a62e3fe56492327394847f8d9b777ff8e375b60",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 40.063
+  },
+  {
+    "asset": "assets/characters/tate-pearl-03.webp",
+    "original_lossless_bytes": 1733256,
+    "original_lossless_sha256": "b839e80ed4a64a8b9157b9709e0811016fd11168d42e7cb4c8e28f4998247228",
+    "shipped_bytes": 413000,
+    "shipped_sha256": "b38614502e762c525288a97e4c73a4cb7146b478e9e6982a8b93c96d8c0445a5",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 40.083
+  },
+  {
+    "asset": "assets/characters/tate-pearl-04.webp",
+    "original_lossless_bytes": 1799408,
+    "original_lossless_sha256": "854a9d8a56bc03c2eb2206ecb02c6ebd4f2c6f299fd3c1aa3ce1522f73eb5d63",
+    "shipped_bytes": 431446,
+    "shipped_sha256": "fd154bfa09588eb34a274005be0607bfedd88b3d415e481d6145f591f313c9ec",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.737
+  },
+  {
+    "asset": "assets/characters/tate-pearl-05.webp",
+    "original_lossless_bytes": 1940504,
+    "original_lossless_sha256": "488be0c0688a85c5604e1a97f08e5261beb4208acb37d979169cfa217958d34c",
+    "shipped_bytes": 499626,
+    "shipped_sha256": "2ec488ef5fa28c6aa53485b28d2b4f152b97a1e6587746ff9a3d8bdbde47a631",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.452
+  },
+  {
+    "asset": "assets/characters/tate-pearl-06.webp",
+    "original_lossless_bytes": 1757584,
+    "original_lossless_sha256": "a7486d79316170ddf416823244172cba77ccdf26c8ab78116093159aeec6c63c",
+    "shipped_bytes": 425336,
+    "shipped_sha256": "268554ed788b5e9787b089bf452a1522dc6f8e001396f99505669a5a18190bc5",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.03
+  },
+  {
+    "asset": "assets/characters/tate-pearl-07.webp",
+    "original_lossless_bytes": 1710512,
+    "original_lossless_sha256": "a6a49ccaa3b2d25fcdc9e70f32f01836685456a93a9b019e4100549cea073374",
+    "shipped_bytes": 403886,
+    "shipped_sha256": "689563fa7b4d066111fc2c9af8d2c4555cae6bc16a919d5a0cb1ef0fa3ebccd4",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.322
+  },
+  {
+    "asset": "assets/characters/tate-pearl-08.webp",
+    "original_lossless_bytes": 1921154,
+    "original_lossless_sha256": "0d70eb64bdda299f586cd2388fe9abcef7698c443ad872c2c2abc9b88568b0df",
+    "shipped_bytes": 497936,
+    "shipped_sha256": "75354dbdec7fefcdbb421c884fbd0fe2c45b7865afaaf25ca82a5316243308b0",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.095
+  },
+  {
+    "asset": "assets/characters/tate-pearl-09.webp",
+    "original_lossless_bytes": 1817414,
+    "original_lossless_sha256": "9562f05379d60463f16dfcdcf06ea7bacc8069d670ad0dbd44ae85c874079013",
+    "shipped_bytes": 442472,
+    "shipped_sha256": "c9c5927321b18c6cb2310f5e6aa3640cef29c7b8370f118b9fc826120ab1b854",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.326
+  },
+  {
+    "asset": "assets/characters/tate-pearl-10.webp",
+    "original_lossless_bytes": 1794610,
+    "original_lossless_sha256": "70edcd866a5c01f7956bd67b6ba0392070ab53a19cc634e70566b3e161e8024e",
+    "shipped_bytes": 445050,
+    "shipped_sha256": "2c2d4e11c5652c217ac283d840879219fe3d28d4d77719042588b01e31b753b0",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.307
+  },
+  {
+    "asset": "assets/characters/tate-pearl-11.webp",
+    "original_lossless_bytes": 1980034,
+    "original_lossless_sha256": "6aff810c6ad0008077cee26ecaddd7456e1fd0e53a8706e2ec2bb73f954cd9b5",
+    "shipped_bytes": 494378,
+    "shipped_sha256": "3337b79a757a5cddffcbfe96394a5ae0a55d60d30724eec03df11eb0fb5e754e",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 36.758
+  },
+  {
+    "asset": "assets/characters/tate-pearl-12.webp",
+    "original_lossless_bytes": 1940166,
+    "original_lossless_sha256": "87aecd83137c2821e0c189ccd6220cdd8bd32fd5d96697302ee5bbbf80b79e01",
+    "shipped_bytes": 475880,
+    "shipped_sha256": "152d1e55b4934464ad5d83f33f3b723a67ce0b77162eb2896c773ad9975d65a6",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.338
+  },
+  {
+    "asset": "assets/characters/tate-pearl-13.webp",
+    "original_lossless_bytes": 1879368,
+    "original_lossless_sha256": "ca65a07e0222950640eb9fa2546e2b7b2f93f4302d6e7a856d98b26a0d39ac0a",
+    "shipped_bytes": 472262,
+    "shipped_sha256": "c9b768e7acb71caf4d00aa25a00c423a5dd0a3deb08fe7f84e3d70929aef0d3a",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.148
+  },
+  {
+    "asset": "assets/characters/tate-pearl-14.webp",
+    "original_lossless_bytes": 1868102,
+    "original_lossless_sha256": "ff45c97c24b7454fd6ef6d763de33be04365301644feb8cbef3eb213848a70ad",
+    "shipped_bytes": 443100,
+    "shipped_sha256": "7ee8b55ea33fde7fdf1ab5ac66bcfc087c1fa836aa9d9e4e3470cf8d9c063050",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.238
+  },
+  {
+    "asset": "assets/characters/tate-pearl-15.webp",
+    "original_lossless_bytes": 1895512,
+    "original_lossless_sha256": "e7202883a9dbf9ae899b431117634e581325c1507aa1d6f2889a41d8a7f2fda8",
+    "shipped_bytes": 468310,
+    "shipped_sha256": "96469349fb392fdcbb7d488790576190a759b84ebf44582c31551981b69bd1bd",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.2
+  },
+  {
+    "asset": "assets/characters/tate-pearl-16.webp",
+    "original_lossless_bytes": 1692848,
+    "original_lossless_sha256": "7624a721f2d2f0b6d3b492907fdcbcc4ed1df8bcfe1bbd4a7a749f776cb0247a",
+    "shipped_bytes": 392718,
+    "shipped_sha256": "f70c40b21ad50049b3f216a8bfa57c58893eaeed1ac8731dd95639396ed2ae50",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 40.222
+  },
+  {
+    "asset": "assets/characters/westley-pearl-01.webp",
+    "original_lossless_bytes": 1718442,
+    "original_lossless_sha256": "723d277b7afe4626b04220bc3122d0a9a3fb9486ac9c608fc126329fd37b1b2c",
+    "shipped_bytes": 402010,
+    "shipped_sha256": "ddad021fb7aacdfe92567e0ddaa2c1f7279fc5f88c31df52239a91a4797e57cd",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.64
+  },
+  {
+    "asset": "assets/characters/westley-pearl-02.webp",
+    "original_lossless_bytes": 1917548,
+    "original_lossless_sha256": "d6e77f33a44c659f0938c6bf7b6ecfc7b1b6f3eee688eab9fb1b355fbc872a3f",
+    "shipped_bytes": 484270,
+    "shipped_sha256": "aefa37780d938d92e3750645709d4b8fe680d1896290196c3c744ec2a800e82b",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.791
+  },
+  {
+    "asset": "assets/characters/westley-pearl-03.webp",
+    "original_lossless_bytes": 1752190,
+    "original_lossless_sha256": "3e67955af17a36fbb8b322bd0c791709cc7373bffc9b896f29776e0f892c2e64",
+    "shipped_bytes": 411316,
+    "shipped_sha256": "866639d4d6be66dc9d5985cb382b0a0e40af2c42658f980f274dc902c86e9275",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.897
+  },
+  {
+    "asset": "assets/characters/westley-pearl-04.webp",
+    "original_lossless_bytes": 1739740,
+    "original_lossless_sha256": "2b06108adf0b0e504abd851fd0a3ad0e8d3c6acb6752027dbaef7b68ad0f826d",
+    "shipped_bytes": 418964,
+    "shipped_sha256": "9c1d102743ef3db0b18adbb34ef5c454566b485376b2f628a04d283933f828b2",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.515
+  },
+  {
+    "asset": "assets/characters/westley-pearl-05.webp",
+    "original_lossless_bytes": 1735454,
+    "original_lossless_sha256": "5dc51ef90d1325df5813823c147746b0eca196139c6f020942a5baa90b957d05",
+    "shipped_bytes": 405940,
+    "shipped_sha256": "bd04fdd74df8a5a6bdb0ee30c3c7ba156329f1e2ce648ac34ed7b016acdd9ab2",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.558
+  },
+  {
+    "asset": "assets/characters/westley-pearl-06.webp",
+    "original_lossless_bytes": 1846890,
+    "original_lossless_sha256": "f0c07b7f8275b09ece87b263418742d7e55a708fc47030e2b113b6df5ba8f7fa",
+    "shipped_bytes": 468548,
+    "shipped_sha256": "ba42d8d020d4c1f7ebb02a543091b6f573883fac70f36f46671907e405efc747",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.345
+  },
+  {
+    "asset": "assets/characters/westley-pearl-07.webp",
+    "original_lossless_bytes": 2024936,
+    "original_lossless_sha256": "121e233aa5bdce6fce211b4b5b3cdfbdde5973718be695fd324b5cefedaeec07",
+    "shipped_bytes": 510682,
+    "shipped_sha256": "67063e41aa78594fb77ff6e4acaf5e58dd663c94026f64ee7e3ae202bff0e74d",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.253
+  },
+  {
+    "asset": "assets/characters/westley-pearl-08.webp",
+    "original_lossless_bytes": 1880084,
+    "original_lossless_sha256": "4e7ba092696523b666c36140a586122964e30199709b58e286c494a1f7438fdb",
+    "shipped_bytes": 463324,
+    "shipped_sha256": "d86e7256eb9624f1815a251c0473976f26c589741fcbfc44e224b14dc8b535f4",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.49
+  },
+  {
+    "asset": "assets/characters/westley-pearl-09.webp",
+    "original_lossless_bytes": 1786946,
+    "original_lossless_sha256": "fe3c3e8fcf228bb5d64deb5550991c4962772f1bc49068d257718ef2de45a6f9",
+    "shipped_bytes": 424904,
+    "shipped_sha256": "17518e7acb6aaf4b29f33e642201d1ebc470d9d635850a84d8726f3be27be684",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 38.832
+  },
+  {
+    "asset": "assets/characters/westley-pearl-10.webp",
+    "original_lossless_bytes": 1818170,
+    "original_lossless_sha256": "8f8f590ddfb19d686bc9c72d12cd5efecbabb3aa88dcd8450f0027fc580fa88f",
+    "shipped_bytes": 437086,
+    "shipped_sha256": "61eb27ec14437f3ed460394e3a94156b526d187bd92d28d85d47a151dfca8a11",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 39.182
+  },
+  {
+    "asset": "assets/characters/westley-pearl-11.webp",
+    "original_lossless_bytes": 1812976,
+    "original_lossless_sha256": "f31ac1831d264ca660d0d88a561e6ee625a4a6b26b6dbd1916c78a09e097d4a2",
+    "shipped_bytes": 439974,
+    "shipped_sha256": "dd789e3dc623098dd5a79187faf2b2e14959b009453ccab7193ca0707ee535dc",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 40.146
+  },
+  {
+    "asset": "assets/characters/westley-pearl-12.webp",
+    "original_lossless_bytes": 1859274,
+    "original_lossless_sha256": "64f31dd6fce02c4d54ae64763511749b21e0b68da001ff8676e20634225eca8b",
+    "shipped_bytes": 473922,
+    "shipped_sha256": "01e7799e0eb5749d3fab6372224236f9f9509d7882471de9b105d4e1277fd054",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 40.557
+  },
+  {
+    "asset": "assets/characters/westley-pearl-13.webp",
+    "original_lossless_bytes": 1669460,
+    "original_lossless_sha256": "fb01d2030321f0676f22e838a52a32f28ed97e69b9a56d582700f2ae832b2b12",
+    "shipped_bytes": 388102,
+    "shipped_sha256": "f2bda133798a5b81703486549b41764ed00c613d43d6915a6b5791774d00d203",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 41.192
+  },
+  {
+    "asset": "assets/characters/westley-pearl-14.webp",
+    "original_lossless_bytes": 1777428,
+    "original_lossless_sha256": "17ca977fd5192d9e793bad8953b266a492d2f0d9d7328040ea48cf6d588e4204",
+    "shipped_bytes": 440500,
+    "shipped_sha256": "f86b742a63db61f51078e40737c6f977b69251e2356e8a14c9dff90f4723ea9e",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 41.589
+  },
+  {
+    "asset": "assets/characters/westley-pearl-15.webp",
+    "original_lossless_bytes": 1817246,
+    "original_lossless_sha256": "869cd5e15382be2cb59968e67c52ae18d782621d58cf2d33df507455e0fb3adc",
+    "shipped_bytes": 461810,
+    "shipped_sha256": "16597a1da65b8ad30b1d1bb5dd7a2732f93188d853aefccd757bcf13504ee30a",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 40.449
+  },
+  {
+    "asset": "assets/characters/westley-pearl-16.webp",
+    "original_lossless_bytes": 1978376,
+    "original_lossless_sha256": "eb8de3fd24d923b3f0f8197922e1d50f5379ccd8e2aa08032b377af62154953f",
+    "shipped_bytes": 514166,
+    "shipped_sha256": "2e619b998992eece12f692b8127e2b64584d101095f66cd36b4e3572922cde6d",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "quality": 96,
+    "psnr_db": 37.992
+  }
+]

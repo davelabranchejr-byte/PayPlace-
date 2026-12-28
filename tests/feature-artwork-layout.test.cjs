@@ -26,7 +26,7 @@ function loadComponents(model){
     if(name==='./Privacy')return {Text:'Text',TextInput:'TextInput'};
     if(name.endsWith('launch-essentials.mjs'))return model;
     if(name==='./PayPlaceBrand')return {__esModule:true,default:'PayPlaceBrand'};
-    if(name.endsWith('.png')){if(!assets.has(name))assets.set(name,assets.size+1);return assets.get(name);}
+    if((name.endsWith('.png')||name.endsWith('.webp'))){if(!assets.has(name))assets.set(name,assets.size+1);return assets.get(name);}
     throw new Error(`Unexpected dependency ${name}`);
   },console,Date,Math},{filename:'LaunchEssentials.js'});
   return module.exports;

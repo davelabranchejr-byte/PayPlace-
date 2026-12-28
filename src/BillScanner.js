@@ -9,7 +9,7 @@ import { parseBillText } from './bill-scanner.mjs';
 import { parseBreakdown } from './billiam-tools.mjs';
 import BillDraftReview from './BillDraftReview';
 
-const artwork = require('../assets/characters/billiam-bill-scanner.png');
+const artwork = require('../assets/characters/billiam-bill-scanner.webp');
 
 export default function BillScanner({ bills = [], onAdd, onUpdate, history = [], templates = [], onRecurring, initialOpen = false }) {
   const [open, setOpen] = useState(initialOpen);

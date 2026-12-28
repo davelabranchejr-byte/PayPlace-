@@ -2,7 +2,7 @@ import { MascotTouchable as TouchableOpacity } from './MascotTouchable';
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from "./Privacy";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Alert from "./alert";
 
 // Bank linking is a future paid feature. Enable only for owner testing or after

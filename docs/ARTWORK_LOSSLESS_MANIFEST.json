@@ -1,0 +1,1982 @@
+[
+  {
+    "path": "assets/characters/quilt-shared-per-view.png",
+    "old": 3974011,
+    "baseline": 3477555,
+    "new": 2749540,
+    "status": "verified",
+    "rgba_sha256": "959f5360f03129367f5ff0d22b050ee8abf3d38b707b6d537b11c7da27c1ba79",
+    "encoded_sha256": "812677c22e350ddb7739cf21b80c4c5e321ede07e4a4c6b4079623eeaa2c80f9",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "de4bbfbb0d762fec3d2cc75751b64f21ed66ace046af4d5712cb96545120ceb2",
+    "asset": "assets/characters/quilt-shared-per-view.webp"
+  },
+  {
+    "path": "assets/characters/neighborhood-panorama-day.png",
+    "old": 3698989,
+    "baseline": 3431341,
+    "new": 2891420,
+    "status": "verified",
+    "rgba_sha256": "287079d829e1b6384878b467d567029b7735f86711c6b271e70e998f11ca3795",
+    "encoded_sha256": "09a9e30a7af880f8747cf28a384e5b09d3bd244b29d765205c183d0542e2cdaf",
+    "dimensions": [
+      2172,
+      724
+    ],
+    "original_sha256": "92316ae292da24ebc5257813362c4ac2ea9df41bb4467cff505a5649ee84e295",
+    "asset": "assets/characters/neighborhood-panorama-day.webp"
+  },
+  {
+    "path": "assets/characters/neighborhood-panorama-night.png",
+    "old": 3465709,
+    "baseline": 3294455,
+    "new": 2783244,
+    "status": "verified",
+    "rgba_sha256": "559edd6bee41529acf96102f1e1a9058bbdc4337c5665e539ec4a8a199b3af6b",
+    "encoded_sha256": "325b2526372608b1ba9c8e8874651f4d5493efbf900b403e90813d7a6835355b",
+    "dimensions": [
+      2172,
+      724
+    ],
+    "original_sha256": "62c44526fcf10ef4dce148421a70b788af97e95c0988dcd74b8334c90c8441e4",
+    "asset": "assets/characters/neighborhood-panorama-night.webp"
+  },
+  {
+    "path": "assets/characters/neighborhood-tabby.png",
+    "old": 3423511,
+    "baseline": 3214346,
+    "new": 2626264,
+    "status": "verified",
+    "rgba_sha256": "4102b249f7af2e16ca4e8b19781289e1a8a7d42bc2bc9698f1a8f8067aba35a8",
+    "encoded_sha256": "6ccc309f9de405267895ba491bfe602910b50352bb9b03f36581507800b4443d",
+    "dimensions": [
+      1604,
+      981
+    ],
+    "original_sha256": "cb967c4e1e646e353f09f37431abc280dbcbdeebfe15f83d482c73e5fb90e33d",
+    "asset": "assets/characters/neighborhood-tabby.webp"
+  },
+  {
+    "path": "assets/characters/annie-welcome-home-winter.png",
+    "old": 3394681,
+    "baseline": 3225461,
+    "new": 2598622,
+    "status": "verified",
+    "rgba_sha256": "64ddcc9f04406f4c73e52800a5d5d6164c303b5e940063496efa2eb3a78cab17",
+    "encoded_sha256": "bb7504c1b49265e638209970f43688c3a1aa8625d160da15942df8c2e61b4a58",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "original_sha256": "157932d66ead6c4bd61dafd12346268e69b9912d7320618790ec6142d9cfaafa",
+    "asset": "assets/characters/annie-welcome-home-winter.webp"
+  },
+  {
+    "path": "assets/characters/annie-welcome-home-winter-holidays.png",
+    "old": 3296425,
+    "baseline": 3152782,
+    "new": 2688846,
+    "status": "verified",
+    "rgba_sha256": "7830e923b5f3d6b836e3d4100c36a025bae1053cdcb6aecb03b407a4870db864",
+    "encoded_sha256": "ccbbc45c1d8f6f2aaf0948d017f960221cb58177359d226d5efe305cf10dab6f",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "original_sha256": "0889c770f8930a345316bb945b3f96f3a100ca541e69f171501dda41e52ec46b",
+    "asset": "assets/characters/annie-welcome-home-winter-holidays.webp"
+  },
+  {
+    "path": "assets/characters/feature-annie-care.png",
+    "old": 3226114,
+    "baseline": 3121344,
+    "new": 2488118,
+    "status": "verified",
+    "rgba_sha256": "49f227ec3a864ff020a4d1ed43d5cab0c649212bdf76f937b43fc5cd1adf59f7",
+    "encoded_sha256": "e59ded4ff11b8126361e34b026530b2a629ca7c426a8fea2b9f5926c92f7e219",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "54602e44b3573fd09ab03c3a6afea3c193032e239bf05a3615e13162062f24cb",
+    "asset": "assets/characters/feature-annie-care.webp"
+  },
+  {
+    "path": "assets/characters/neighborhood-building-tabs.png",
+    "old": 3201928,
+    "baseline": 3014416,
+    "new": 2720386,
+    "status": "verified",
+    "rgba_sha256": "5f180affe396802c6e93ebf4b561bc0695fb9de9b44a9cb234f5fd447f6705ed",
+    "encoded_sha256": "978f461ef1d329bc1e80649798d9183a91fc1a848807897eb6b293ab1e5c45f2",
+    "dimensions": [
+      1983,
+      793
+    ],
+    "original_sha256": "4409b0aa73973daccde005d90bc96f3f7e6e4becbdf36736373f0fefac2da5eb",
+    "asset": "assets/characters/neighborhood-building-tabs.webp"
+  },
+  {
+    "path": "assets/characters/annie-welcome-home-summer.png",
+    "old": 3183865,
+    "baseline": 3059784,
+    "new": 2582044,
+    "status": "verified",
+    "rgba_sha256": "20f94449256407313d2c6307c07af01b769a5484a80fafd528b662b604b23a4e",
+    "encoded_sha256": "7db91dc1e2610f6e355e737d16776399a30ca0f77ee8f64417dcfca1b9153b86",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "original_sha256": "6b5fa2fd25242c01744101b33e55187274302ba7ac9f825522e65d1450d1d27a",
+    "asset": "assets/characters/annie-welcome-home-summer.webp"
+  },
+  {
+    "path": "assets/characters/annie-welcome-home-spring.png",
+    "old": 3163963,
+    "baseline": 3038410,
+    "new": 2541290,
+    "status": "verified",
+    "rgba_sha256": "84f31d53e4b9d6ab29cf2023599c7afe409910a687a723c1c26793a56c4a5908",
+    "encoded_sha256": "47372e23899cc35f4a8fae4013b6ace477cca1a83d17d2a0138cd77f14436e8a",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "original_sha256": "b8e1200da4e36a4bcb2a055719d2807b4d1a70b75fa6e4c6fa1569d5bbf53018",
+    "asset": "assets/characters/annie-welcome-home-spring.webp"
+  },
+  {
+    "path": "assets/characters/spa-glamour-and-tate.png",
+    "old": 3162482,
+    "baseline": 3010834,
+    "new": 2484812,
+    "status": "verified",
+    "rgba_sha256": "9794214ddfe29b657f7e3526bfeee45f17fb466885b5358bf9acf227d76e5a3a",
+    "encoded_sha256": "128f139a16d5ac0f6fc3d42981d96ed3cab776ef10cccfe217a0bc6567b358f8",
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "original_sha256": "d9b1685b0cbcd111026f3e2447010d34d9915698c0948060b4a704f74356b554",
+    "asset": "assets/characters/spa-glamour-and-tate.webp"
+  },
+  {
+    "path": "assets/characters/annie-welcome-home-autumn.png",
+    "old": 3117234,
+    "baseline": 3013774,
+    "new": 2557012,
+    "status": "verified",
+    "rgba_sha256": "fde1a100f38b8d27ad15d8c8120d07ff23466674f01f06b2c3f8abf9fad61891",
+    "encoded_sha256": "533a317011b6a4ca4e706d5ac2b2bdcefa43b0caed0ea3e08d5274d63ca9c957",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "original_sha256": "ed8601d9752e1a85f5f41b3499934f3e9d0bfd68b0a85c9451509eda01ee3658",
+    "asset": "assets/characters/annie-welcome-home-autumn.webp"
+  },
+  {
+    "path": "assets/characters/annie-red-door-village.png",
+    "old": 3072846,
+    "baseline": 2969002,
+    "new": 2559066,
+    "status": "verified",
+    "rgba_sha256": "564385757e335f5841da6f7cafe988e27972f701b490d8547d2414e642ad68dd",
+    "encoded_sha256": "a72109de4ca83b14afd38d004ebbe4d42ea1aaa8852cc5c436b0e6270b406add",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "original_sha256": "02799ebe306c0bff6fc0f275f096b6de7bd930cbada09a75b95d40b78dd20215",
+    "asset": "assets/characters/annie-red-door-village.webp"
+  },
+  {
+    "path": "assets/characters/annie-backyard-sunset.png",
+    "old": 3034769,
+    "baseline": 3006176,
+    "new": 2458424,
+    "status": "verified",
+    "rgba_sha256": "a106abcb65571c14deabc091c82fe8c667ad7475df72451340aecdf7ed066815",
+    "encoded_sha256": "cfc0429bb07f5ece5a077dd48ef395231a07146b56d4386dec21bc7895ba2fe1",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "original_sha256": "e758cc9641c2e5c2aa6723e2420e937dff13e30d0603985dc33809745e49fe7a",
+    "asset": "assets/characters/annie-backyard-sunset.webp"
+  },
+  {
+    "path": "assets/characters/lock-annie-fort-knox-family.png",
+    "old": 3034471,
+    "baseline": 2929304,
+    "new": 2425852,
+    "status": "verified",
+    "rgba_sha256": "118517f794bf7cd372735f7ed22a072e4954b4649ae5ede57a47ee11df216cca",
+    "encoded_sha256": "4f657cc26fe04cb95b858c4f1799793519c8d0ce73d5e78b506a6df70e85e293",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "8565329d14bbcd0e0de211050a8df7710f62dddab1313f31ba3c35580347974c",
+    "asset": "assets/characters/lock-annie-fort-knox-family.webp"
+  },
+  {
+    "path": "assets/characters/spa-chapo-cookie-cleanup.png",
+    "old": 3018315,
+    "baseline": 2884931,
+    "new": 2425914,
+    "status": "verified",
+    "rgba_sha256": "8d4c9f0b46d9e635ec48c70b4105e06b4050859393f9e9fbca99935503dda7c4",
+    "encoded_sha256": "b3ce2ffdb9b7912d36795737ce344c6a051a2eb55bb6ffe23d28a35063c0880e",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "5c887af46cfa883b1a41ab7f2d3cd87552625c651fe17e7c1d342a38df7d4f77",
+    "asset": "assets/characters/spa-chapo-cookie-cleanup.webp"
+  },
+  {
+    "path": "assets/characters/nav-budget-studio.png",
+    "old": 3015535,
+    "baseline": 2862482,
+    "new": 2282480,
+    "status": "verified",
+    "rgba_sha256": "e5ea78bd8ab94d6f889a0ade56e5387e04054e47aa1346c0742c42dd4abb9936",
+    "encoded_sha256": "6fce21d4d25513e91f46aa0d3d68997327543a03b09b6c125767fe6a46da8fd3",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "d11168fec29f4d0386acb976d1244358a8c5b00cce4b3daedb206946d4c480fd",
+    "asset": "assets/characters/nav-budget-studio.webp"
+  },
+  {
+    "path": "assets/characters/feature-annie-porch-poster.png",
+    "old": 2993568,
+    "baseline": 2960734,
+    "new": 2406728,
+    "status": "verified",
+    "rgba_sha256": "cc5ed60456d9ccf408772d66599a7f1a484cb5433bbd11e8b8cdda72c36a7250",
+    "encoded_sha256": "996a8347e48bcf41b945012610088e8dfff968ea952962948f4707d2b26cbd6e",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "8e6aa36a5a949bc1aa55c46c2c94ab8cb41d1fa2f8ddce6094d77a9fbafeb804",
+    "asset": "assets/characters/feature-annie-porch-poster.webp"
+  },
+  {
+    "path": "assets/characters/annie-front-door-mailbox.png",
+    "old": 2993478,
+    "baseline": 2847777,
+    "new": 2176302,
+    "status": "verified",
+    "rgba_sha256": "f786a89755360043f953e788fddef72d1848d8efb1e7c8420b0b7d79440654a6",
+    "encoded_sha256": "aa04f61cda9fdf500140b3a3f6ef8b755f839abfcc60262ce049bc664c231c14",
+    "dimensions": [
+      941,
+      1672
+    ],
+    "original_sha256": "04b9b4b6fbb9ab8ce7a0f2d55662e7c00d75b1aaecbe993fb8a7dc13db12f89a",
+    "asset": "assets/characters/annie-front-door-mailbox.webp"
+  },
+  {
+    "path": "assets/characters/feature-first-win.png",
+    "old": 2989947,
+    "baseline": 2868029,
+    "new": 2311466,
+    "status": "verified",
+    "rgba_sha256": "67c43a71a9af4797cf33f8d2c37aada59f9cad6fca8f38d130a0ffbb62468e2b",
+    "encoded_sha256": "31d3405ff16d3546928157df80fca800a21f61b45ed763a22c1597420bff4bf3",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "c4b58d53dccdd9beefd3cc633f62e64b75755895fc7ed8d8521b9b486ccd6fd0",
+    "asset": "assets/characters/feature-first-win.webp"
+  },
+  {
+    "path": "assets/characters/annie-red-door-village-night.png",
+    "old": 2989608,
+    "baseline": 2910328,
+    "new": 2506414,
+    "status": "verified",
+    "rgba_sha256": "17146d739dd04e6e6acc76d4b7c4b716f9e6648be93f096432f637ad3b86304f",
+    "encoded_sha256": "44ef57b18172b865f8fe27a0308ec81fd4b692ccf06d62ed937bc616c4b5c285",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "original_sha256": "2c6c96490f79750740d30889ee556b64e70a1c82736645a02bf8356d06e8bfd5",
+    "asset": "assets/characters/annie-red-door-village-night.webp"
+  },
+  {
+    "path": "assets/characters/spa-welcome.png",
+    "old": 2987026,
+    "baseline": 2859841,
+    "new": 2381282,
+    "status": "verified",
+    "rgba_sha256": "f6a997823841830ba305a328f6311d1d58e104ada1e43121cb3fa24564d9d715",
+    "encoded_sha256": "254e1780e56971e444707354624fa6c4ff2aa563f91f8a2663c5afad9493a1ee",
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "original_sha256": "b08cf9ea1fb833359daa76c366f85c6c011d20e6fc32b35e416fd3dd19c24f31",
+    "asset": "assets/characters/spa-welcome.webp"
+  },
+  {
+    "path": "assets/characters/annie-welcome-home-halloween.png",
+    "old": 2984803,
+    "baseline": 2914217,
+    "new": 2503170,
+    "status": "verified",
+    "rgba_sha256": "350461c276ef60d9c77edebb3a56de495f01d6c414551200e10040bdb83da707",
+    "encoded_sha256": "fa8009c37edbdb1ec2cca6b55ab9d76d95a250177189c28743b9f1d257f907cb",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "original_sha256": "3c5cf0a50113a3a40f091ee0d58bde8225247a36faa1fb84da49f2e913964344",
+    "asset": "assets/characters/annie-welcome-home-halloween.webp"
+  },
+  {
+    "path": "assets/characters/nav-calm-garden.png",
+    "old": 2973682,
+    "baseline": 2856111,
+    "new": 2288426,
+    "status": "verified",
+    "rgba_sha256": "127207216452d70d2ccb857ce21d73cb4cf3f4629777a8a3eddc3f791586d9b2",
+    "encoded_sha256": "090daf1773d6640953568113efc7edfb96b56cc901a5610f066e189ba38d2916",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "4343b609e05b627dff96b166b9ed60cf58e51084cc94d39279d0a1a4f9d1eb90",
+    "asset": "assets/characters/nav-calm-garden.webp"
+  },
+  {
+    "path": "assets/characters/bobbie-premium-clubhouse.png",
+    "old": 2967331,
+    "baseline": 2860699,
+    "new": 2334564,
+    "status": "verified",
+    "rgba_sha256": "2b8dc59d61c42daaeda1b0ae82ddde7f266383f76b7da3413c2f3846bcd1fdbf",
+    "encoded_sha256": "612f518af55c0b0ada296e2a92a9105ccfdd8cdf2265067580ce0594848ffdf3",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "6ff4d6224ab95070bb2f4db1921d16a57d37f958e11985e2d2b613778415630d",
+    "asset": "assets/characters/bobbie-premium-clubhouse.webp"
+  },
+  {
+    "path": "assets/characters/premium-roundup.png",
+    "old": 2955171,
+    "baseline": 2820115,
+    "new": 2262040,
+    "status": "verified",
+    "rgba_sha256": "a5fdd3ebddb0c809863009843873026a75d07eef6ab5137849b39cedae912996",
+    "encoded_sha256": "44c269979b440302dc4bb7bf10b7c917ad983e175f16f84e3695069dd8c7ab3a",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "114ca35ed51eee0c969cf6593dced1c0bd2db8eb79854216069e9e8a75a9fb0b",
+    "asset": "assets/characters/premium-roundup.webp"
+  },
+  {
+    "path": "assets/characters/spa-bobbie-jacuzzi.png",
+    "old": 2948640,
+    "baseline": 2825801,
+    "new": 2312374,
+    "status": "verified",
+    "rgba_sha256": "c96a3c674b157bf127fa0768fd0a5ab4578789a97590a1409a9417f705a4598a",
+    "encoded_sha256": "7392057e8787b6fcef05b4fff3072a8cab06305bc91e3916e29e61f750dc0b24",
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "original_sha256": "b921c2fb688f1967b7b900bf09679754d686396409371165815bcc14275c8e46",
+    "asset": "assets/characters/spa-bobbie-jacuzzi.webp"
+  },
+  {
+    "path": "assets/characters/billiam-breakdown.png",
+    "old": 2927848,
+    "baseline": 2809245,
+    "new": 2232214,
+    "status": "verified",
+    "rgba_sha256": "c0914dc2fec45efcd2654a02f64930fcf60c7e79e81872097bc2579ffa80910e",
+    "encoded_sha256": "171fea2371150e9e26caa25568dfe464f94074a9c1c495a55c76a440aa5ea013",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "7094ca8fdc0701e4da402ea6c2a4b457ca41939b8e2b86ce2c15319c689af7db",
+    "asset": "assets/characters/billiam-breakdown.webp"
+  },
+  {
+    "path": "assets/characters/annie-backyard-night.png",
+    "old": 2900477,
+    "baseline": 2868630,
+    "new": 2359998,
+    "status": "verified",
+    "rgba_sha256": "068f434c66dabe0b826a21198fde7b99ad2d2d732337c1adda95538a28b74437",
+    "encoded_sha256": "c0e4b1d32a6ba192f0317a7e66752508fa508103ebbd725e045c95fd0b5c3fba",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "original_sha256": "02ba583675f9307f16d371e70370605b9edf26ca0f9991ca3aef69ab87d983e1",
+    "asset": "assets/characters/annie-backyard-night.webp"
+  },
+  {
+    "path": "assets/characters/nav-post-office.png",
+    "old": 2885675,
+    "baseline": 2764705,
+    "new": 2161398,
+    "status": "verified",
+    "rgba_sha256": "112f1d6e5ead0ca28c955e8d4889b453328ff2d9005751837f11187cbeb34f3b",
+    "encoded_sha256": "d178aa19f91dac7d938ce2a71f4b75ee0fe75a430942ea5a1f5b5a146e2f6d9d",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "949391bed36059f10ce2f3af3ca738e54f26a68d6bc17ca81f19bbdcbf4c3cdd",
+    "asset": "assets/characters/nav-post-office.webp"
+  },
+  {
+    "path": "assets/characters/snapshot-debt-plan.png",
+    "old": 2882629,
+    "baseline": 2740335,
+    "new": 2159022,
+    "status": "verified",
+    "rgba_sha256": "a78afd992ca2aedc193cf3bee7997daa1ab4670789cad6613aa4c17ef03734c7",
+    "encoded_sha256": "2a602d5d49c6f0b2cbb8609fc0d3353750d4349abddb942268a03ee424724120",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "ba24ccc5f55b8f9485b1a5ef610a05f8dd1cb6bc36547716982545951e7bcf73",
+    "asset": "assets/characters/snapshot-debt-plan.webp"
+  },
+  {
+    "path": "assets/characters/sample-bills-westley-mailman.png",
+    "old": 2870088,
+    "baseline": 2737177,
+    "new": 2079006,
+    "status": "verified",
+    "rgba_sha256": "be4b4a9ff167b74941a86d7b22a88ec022fbb1de63de469bbf4a17d8c3a75a04",
+    "encoded_sha256": "1c4cb7e0babd2f3ec110fc9cd9a3642d9fd4bfb86d53675441c436d9363bad69",
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "original_sha256": "042ff3f9807885438c0441ed4588bf2bb9c1fbb2dbfe602831e8aa0cfab8aac0",
+    "asset": "assets/characters/sample-bills-westley-mailman.webp"
+  },
+  {
+    "path": "assets/characters/billiam-mailbox.png",
+    "old": 2869013,
+    "baseline": 2777923,
+    "new": 2212766,
+    "status": "verified",
+    "rgba_sha256": "c99af9507769d54a37c5c49963ab0a2fc9302143a9d5d0aa93c307aef86f075f",
+    "encoded_sha256": "a0683d354c9338b8bf74be4be03546cb7786148d7e00db77f7bef2f2b22a90d0",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "09a953a1d69af4496b3f60fb8f996907f5642bc73e9143446868dd1acc595806",
+    "asset": "assets/characters/billiam-mailbox.webp"
+  },
+  {
+    "path": "assets/characters/billiam-recurring.png",
+    "old": 2853592,
+    "baseline": 2762743,
+    "new": 2182454,
+    "status": "verified",
+    "rgba_sha256": "a28198e095f8dbeb785713ee2f34b74235e27c55521c93da53eb8b47a054c42b",
+    "encoded_sha256": "caecd19e2b6abf8768d251e9d9004ffc56fcb059964254d35f7044b06e3b11a3",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "4fb1e68ea802d8d21d74bce22d82f5e5718e069099e7e1d88a2f724c40e60c4d",
+    "asset": "assets/characters/billiam-recurring.webp"
+  },
+  {
+    "path": "assets/characters/feature-how-debt-works.png",
+    "old": 2851945,
+    "baseline": 2763044,
+    "new": 2120600,
+    "status": "verified",
+    "rgba_sha256": "906a633308ff62b7a8bfff467513824c528e47526c8aa23ca915727ba80e03be",
+    "encoded_sha256": "36a683f4025142875adebef5c7f8b25116f03d464fe9f5d57cc6382df51a666b",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "31593b1a1b033580f54c76d8b815547224c9d0be0e0150dfcf790db792a99743",
+    "asset": "assets/characters/feature-how-debt-works.webp"
+  },
+  {
+    "path": "assets/characters/lighthouse-tomas.png",
+    "old": 2845986,
+    "baseline": 2664966,
+    "new": 1988390,
+    "status": "verified",
+    "rgba_sha256": "8e79561fd353f5ad7c445541cc584e86494b6fd104674429edbb3b00e1dcf822",
+    "encoded_sha256": "c368dfa5718e2b5896b57d0d15addbea46861835e01c2d40b3c5b74dd6a2a36d",
+    "dimensions": [
+      1199,
+      1312
+    ],
+    "original_sha256": "a147cb499f85c074102a9d18e76985ed5da069b7fd69edd02523a0076c627aa3",
+    "asset": "assets/characters/lighthouse-tomas.webp"
+  },
+  {
+    "path": "assets/characters/premium-shock.png",
+    "old": 2842787,
+    "baseline": 2733117,
+    "new": 2213710,
+    "status": "verified",
+    "rgba_sha256": "d6c8ce398bf771c969235030b715d477ffa323852730aa54e22e790df2492401",
+    "encoded_sha256": "22a40b6516f30ee28033fdb48144de8eacce277d19c27495da9863274bb8674a",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "65c7c4e84546454c77e6f4c3fdd3aa7db1de49b1b5b05724d6e6b78b67a4251d",
+    "asset": "assets/characters/premium-shock.webp"
+  },
+  {
+    "path": "assets/characters/snapshot-calm-reset.png",
+    "old": 2835228,
+    "baseline": 2715923,
+    "new": 2120492,
+    "status": "verified",
+    "rgba_sha256": "89694e637ab780b03587e9ca4c0e8d6c3e9f2d82985ba15c09120ce67a4a879f",
+    "encoded_sha256": "91cac59de25c71faed3594f3ffb30d68dcc9b9273c3c5e79c19195522b2ca944",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "bf44bfa0b4d824c1e960cc1b559d2f68eb23bd2e5e25bf6db5718ef346f93d1c",
+    "asset": "assets/characters/snapshot-calm-reset.webp"
+  },
+  {
+    "path": "assets/characters/feature-payment-history.png",
+    "old": 2833708,
+    "baseline": 2718970,
+    "new": 2155564,
+    "status": "verified",
+    "rgba_sha256": "812a68883d0e8f449567b9c2acdf24bf3ed37a5969716b277f00bf97602ac10b",
+    "encoded_sha256": "c8b19b143a96ee7a72b7c7ecb4ec3e0682a0d32299c7acdba567f0cbd1607e9b",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "bddad07909f35e03e1dc73c76708dd54a20eb4917c9b26b636fe5b87135824d1",
+    "asset": "assets/characters/feature-payment-history.webp"
+  },
+  {
+    "path": "assets/characters/feature-quiet-mode.png",
+    "old": 2830284,
+    "baseline": 2717810,
+    "new": 2172572,
+    "status": "verified",
+    "rgba_sha256": "dab4cff6ddd76fee408f3ffd0c487a45dc9e30b29407c62cd55e2789c3796f9f",
+    "encoded_sha256": "f4d8184b4858478b6e46e0ff477f5d44c0b623254b4a15c33ef687b50d31a926",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "ec78723ff038ccf4f0cf896a5c55e7419bfd97dac78f32fc486483adc03eb772",
+    "asset": "assets/characters/feature-quiet-mode.webp"
+  },
+  {
+    "path": "assets/characters/lighthouse-wyatt.png",
+    "old": 2824058,
+    "baseline": 2614190,
+    "new": 1947270,
+    "status": "verified",
+    "rgba_sha256": "2658d47a7bfba5a2bf37f04b25b162e70dc3fec7025aa225b9b81a75f382f424",
+    "encoded_sha256": "2f7830a67d7bc0f65d13ee13d80c90f48b7b5f5e8a6f38c69a7c68f5c644aa1c",
+    "dimensions": [
+      1199,
+      1312
+    ],
+    "original_sha256": "41ff0cb28961a0e4f3221a1c370f8a6b835bb90d2352e885f4b3d01d0e32b580",
+    "asset": "assets/characters/lighthouse-wyatt.webp"
+  },
+  {
+    "path": "assets/categories/health.png",
+    "old": 2818224,
+    "baseline": 2632730,
+    "new": 1958126,
+    "status": "verified",
+    "rgba_sha256": "a7df1d89636c5d9e4b4bae5672cc7f570b22479354e3400f148bb304c799afa0",
+    "encoded_sha256": "7d49ab0f73b899881a3819f210de8cf947eb4e1643974b42c8900196ce0b503b",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "9921a2b09c854b50095ecfbb80d12a36141ef96d279deece39df6e9dacc07f94",
+    "asset": "assets/categories/health.webp"
+  },
+  {
+    "path": "assets/library/bobbie-reading-em.png",
+    "old": 2811147,
+    "baseline": 2708673,
+    "new": 2213660,
+    "status": "verified",
+    "rgba_sha256": "4cf9fecd7c574dc1b554f6d1aa1a5c6c70c3d2065ab7e6950cccf64a434f4f16",
+    "encoded_sha256": "31960ab6a732e1ba016cf4b0491980f2dbbd21d293beed386d2925b787f2605f",
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "original_sha256": "776fe33aa93af09f460e602d74f8ea65a9a5052ef4aa6e4da6f38df9db30f65d",
+    "asset": "assets/library/bobbie-reading-em.webp"
+  },
+  {
+    "path": "assets/characters/em-spa-building.png",
+    "old": 2805271,
+    "baseline": 2713570,
+    "new": 2155354,
+    "status": "verified",
+    "rgba_sha256": "567ec7e53435934007763ce7ff7d231be0ada7b88b8f0117dec11c1fbae0efe6",
+    "encoded_sha256": "4f56dd5a9dc39e8a88f25ec4c452f2fa1476c469e552dff51a2f94ec7a15c5a7",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "f7ed8c2ff08097a286041c7f8c1b4e9c3f7b75c8dc7afe573ec54273d59e92d5",
+    "asset": "assets/characters/em-spa-building.webp"
+  },
+  {
+    "path": "assets/library/annie-library-stocked.png",
+    "old": 2803701,
+    "baseline": 2725000,
+    "new": 2327442,
+    "status": "verified",
+    "rgba_sha256": "ffb0fb9c2cb2e336a5847ef907f275bbe8a038d9fabf2ec19abcbe1a91e6473a",
+    "encoded_sha256": "320aeec9f658e6805185018ef8075e0fe707345c8ed41beaa6a560c7902f8535",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "dc39d7bcd894230bd8bbdb2f3f03ba37d47793e08ccbe794f0d8e2bc19e7e385",
+    "asset": "assets/library/annie-library-stocked.webp"
+  },
+  {
+    "path": "assets/characters/billiam-batch.png",
+    "old": 2803179,
+    "baseline": 2701153,
+    "new": 2116892,
+    "status": "verified",
+    "rgba_sha256": "a9800f682a1e14e6e5b86a96b40e245909f6a6357d459ee29317dabd63f242c7",
+    "encoded_sha256": "ed8efdbbd2a7c5d83bc85299be9d43425601fdd39e316bd6a77cdf40bb8d7b75",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "effbae27992c2686592b8e66d4249788ae9d33cdf9000ca4f07fe2cdac24811d",
+    "asset": "assets/characters/billiam-batch.webp"
+  },
+  {
+    "path": "assets/characters/billiam-import.png",
+    "old": 2801592,
+    "baseline": 2715192,
+    "new": 2137114,
+    "status": "verified",
+    "rgba_sha256": "fb1ed0c653dc9bd03f913ffa8acf187fe9d3e0e25660d46e95f6701e8111ba67",
+    "encoded_sha256": "6239c55481313dfd1dbd75c8acc9f4b8622d7f25d450212f85ba97d229bfd5c3",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "e61332d3c07ed0c1ad0fbb133a160a0136ee60a856cb3f08b4a46b45fe04ff8c",
+    "asset": "assets/characters/billiam-import.webp"
+  },
+  {
+    "path": "assets/characters/spa-westley-secret.png",
+    "old": 2799395,
+    "baseline": 2668800,
+    "new": 2170984,
+    "status": "verified",
+    "rgba_sha256": "ba10f824c912f8f0090b6a9c1caa0774b04291d3cd2e0cea2309b047e9ec6d21",
+    "encoded_sha256": "33c772bf4a7efddcba271a78019e63c677466469e48ea6697d2de84f0341a039",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "d14b6d02f0797a536c51b26271a3c566e622aa3c9708c113380740c233dbece8",
+    "asset": "assets/characters/spa-westley-secret.webp"
+  },
+  {
+    "path": "assets/categories/entertainment.png",
+    "old": 2798934,
+    "baseline": 2663707,
+    "new": 1993156,
+    "status": "verified",
+    "rgba_sha256": "91290d923b29c0de496ce55ef2ab286facbdcb3968c91f91c6c68b9c2084b268",
+    "encoded_sha256": "3e9de3e0f20689ae5a49db93e294275e261317952b4b0285777b71eea6f970ce",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "581bbcc2f6f50c1bea766bfd7cf5a30ff446f6a3b7a7af2c59fa25c56eee96c5",
+    "asset": "assets/categories/entertainment.webp"
+  },
+  {
+    "path": "assets/library/daddy-reading-em.png",
+    "old": 2789882,
+    "baseline": 2628893,
+    "new": 2071764,
+    "status": "verified",
+    "rgba_sha256": "69db1b7581981cb3daf57bdceda20552c8a6784fca378966a1cb8d158046e4d3",
+    "encoded_sha256": "3e0e6c557426b0d148e63058fbf3516a4d92b26d31b4777f904a8ba879627182",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "1dd34e3b721da35f08e903fadb495c4c9aa5bcc29e6b2be7cc8b9170201c3921",
+    "asset": "assets/library/daddy-reading-em.webp"
+  },
+  {
+    "path": "assets/characters/spa-turkey-pawprint-art-pink-sign.png",
+    "old": 2784974,
+    "baseline": 2708693,
+    "new": 2171176,
+    "status": "verified",
+    "rgba_sha256": "47b073426a7300075fb81039776090056ce41a4a7a14674e1ca70eb3a088afe3",
+    "encoded_sha256": "dba4dd1757b401dfd61149da868bb8c72542cb426d1ce4eab022dd9b1687b739",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "b3b9db133c58cd39bb4f98a4eb42a26c670db3853a71993b7a18f1109601f85f",
+    "asset": "assets/characters/spa-turkey-pawprint-art-pink-sign.webp"
+  },
+  {
+    "path": "assets/characters/bobbie-darlending-show.png",
+    "old": 2781877,
+    "baseline": 2709948,
+    "new": 2073798,
+    "status": "verified",
+    "rgba_sha256": "b6fb7716702e1028a96eaf1ff36894e8e7e9e4b0983cdc980b4c1a883dd6f49d",
+    "encoded_sha256": "30209c0d5b9d49b343e57b852112a8e0d7c7e835bffd0a1f87c935c1dba3522a",
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "original_sha256": "dfd6d924f9b9d9be3e534676c3c6b1858f5b2a4b9d4fc036ad50ec10f30b022a",
+    "asset": "assets/characters/bobbie-darlending-show.webp"
+  },
+  {
+    "path": "assets/characters/nav-debt-climb.png",
+    "old": 2769942,
+    "baseline": 2684569,
+    "new": 2154528,
+    "status": "verified",
+    "rgba_sha256": "cd6fc209bc5d064f4463f9a5a92ef1a9e103a95f21099dd173e3cdd36a88bdc6",
+    "encoded_sha256": "4e0a8caad6a07a2b55ea222ee04d612759e25606d741d298fb63e789c9a1d403",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "9c4b903b90151f6b4386d803d8c59e0849bc1be37b6dd5ce8d0b3fd22a0985af",
+    "asset": "assets/characters/nav-debt-climb.webp"
+  },
+  {
+    "path": "assets/characters/premium-fund.png",
+    "old": 2768499,
+    "baseline": 2648017,
+    "new": 2132534,
+    "status": "verified",
+    "rgba_sha256": "dda2958d4f5d392a085ec1a77c8a8319d3867f09b9260e9f77ad73e48e985e76",
+    "encoded_sha256": "d4a7a9546779147f0f185247cd64779c0d5e5e8580705ed34f68037095f6af81",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "99329f1e44d357dba97e0c4b342d2078de0c4584f447508b6505cb89612ae6fc",
+    "asset": "assets/characters/premium-fund.webp"
+  },
+  {
+    "path": "assets/library/annie-reading-em.png",
+    "old": 2762102,
+    "baseline": 2671915,
+    "new": 2119802,
+    "status": "verified",
+    "rgba_sha256": "79e17e14e52812cd7e87cc82bff0234809f5b0044320ebd4766020b28031db8a",
+    "encoded_sha256": "b34083eabe833c0e56302ed17c6ecad2040f4830138f2a527ba932150fdc6415",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "fdc67403ffb786184f556425c70c261bfa71418ad881f7520b694914c3ec0965",
+    "asset": "assets/library/annie-reading-em.webp"
+  },
+  {
+    "path": "assets/characters/snapshot-upcoming-bills-billiam.png",
+    "old": 2760889,
+    "baseline": 2647635,
+    "new": 2097620,
+    "status": "verified",
+    "rgba_sha256": "3dd25841a83731fbca8959f714c892a192e25183aaf80b9c6e95719d0b34f71f",
+    "encoded_sha256": "e8e6d85f294d606b750d55161e0b9f14c18d6457b1e24f10eb911a0d3bb76914",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "d9a6e630a58c976839904cd6c20a2c9813366caf582f25c091e7dd21b81c0f78",
+    "asset": "assets/characters/snapshot-upcoming-bills-billiam.webp"
+  },
+  {
+    "path": "assets/characters/feature-until-payday.png",
+    "old": 2755861,
+    "baseline": 2639548,
+    "new": 2116386,
+    "status": "verified",
+    "rgba_sha256": "df144ae153f605c62d73d4b4700c343e2142a1af9397cc46136fc2cc586b4ea4",
+    "encoded_sha256": "3d25e680ff2bd62e523ef536ecf51862cb30db40df2f956ca1ab950d63bc0128",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "21be3fde99f3a365517bb4e1b5f3c80f574043443f781c217ab3fc07990a8f0f",
+    "asset": "assets/characters/feature-until-payday.webp"
+  },
+  {
+    "path": "assets/categories/household.png",
+    "old": 2755552,
+    "baseline": 2597917,
+    "new": 1887734,
+    "status": "verified",
+    "rgba_sha256": "4fd9cffa2796e476637fc2a050514e317f18323a36c558315e574e0d4f53c23a",
+    "encoded_sha256": "12bb54ee4c8f5b1469420dc0b1faf4e199fcb1a063f06cd5a1ec94f9dcea63fb",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "3d8810dec8f94e259195dff3a723a502800fdc8c2426fd3343f13b36c72aa93b",
+    "asset": "assets/categories/household.webp"
+  },
+  {
+    "path": "assets/characters/feature-micropayments-westley.png",
+    "old": 2752343,
+    "baseline": 2675759,
+    "new": 2129798,
+    "status": "verified",
+    "rgba_sha256": "312f69faf39d05c70c127c0ce0af2e642d40a7a3df084c301a211af8761a0910",
+    "encoded_sha256": "1d2ca0a6d6f50c6e7b70145d627183ba1bea6459064a86b7ca45e47a6fb5a6f3",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "5c0b65a581fbfd451ff3a203835b801e793d237a61b72d2b611d1607f23058dd",
+    "asset": "assets/characters/feature-micropayments-westley.webp"
+  },
+  {
+    "path": "assets/characters/billiam-compare.png",
+    "old": 2749750,
+    "baseline": 2657227,
+    "new": 2097732,
+    "status": "verified",
+    "rgba_sha256": "20257e929b9b70434a5d38a348429429c4c899611c6fd7fae0214f05ff90093f",
+    "encoded_sha256": "57cf4747b8277f792473bafd2f248b8cd9dcfdc052d7c49bd87d20fe2ab81dc9",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "e41da98810e50a019854ae4386d46b21589218321457422d3a79a832bf8cc662",
+    "asset": "assets/characters/billiam-compare.webp"
+  },
+  {
+    "path": "assets/categories/dining.png",
+    "old": 2746701,
+    "baseline": 2619847,
+    "new": 1970520,
+    "status": "verified",
+    "rgba_sha256": "7c7b4317c5e2791ebdb7665736151bc6ebe7abd76b2cf4013198c8abd73d7e3e",
+    "encoded_sha256": "ab9f918a0eb864f1c23718d07d7f7c56fcf14eccfb355a5dfd4cb401dc3d1b7b",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "d30b62d0d783a41f5417e2d53d3e1d77ee7ccdbfbee8bf842ba74746528d3ad6",
+    "asset": "assets/categories/dining.webp"
+  },
+  {
+    "path": "assets/characters/savings-goals-button-chapo.png",
+    "old": 2744432,
+    "baseline": 2649448,
+    "new": 2152512,
+    "status": "verified",
+    "rgba_sha256": "7214e3ba1644f8b37f5a98882aae74344a4721f6e0dc1fc51758e9ec56dc034c",
+    "encoded_sha256": "6fb114f7763c753087b4211bf8269249f014d0e387fa7b34fba65a5fff323de0",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "e3f44d5439bd1234cf8a65bfd2ce4f103d32c0960f885ce95ec627d2399d9526",
+    "asset": "assets/characters/savings-goals-button-chapo.webp"
+  },
+  {
+    "path": "assets/characters/premium-credit.png",
+    "old": 2739035,
+    "baseline": 2614410,
+    "new": 2098038,
+    "status": "verified",
+    "rgba_sha256": "7b145f3002c8bcd518d891e1c4ef195d909f346b6b182f771ec862944bbc5e17",
+    "encoded_sha256": "5ffc20885520d067cd2171c7b1692d6c74d4a9cc0f948e0bc2a31a2314e69940",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "53bc4b206c7b756c992df334f3d69bef2f11474be3ea030a125928906f0dde73",
+    "asset": "assets/characters/premium-credit.webp"
+  },
+  {
+    "path": "assets/characters/plaid-bank-neighborhood.png",
+    "old": 2733707,
+    "baseline": 2646812,
+    "new": 2233176,
+    "status": "verified",
+    "rgba_sha256": "7a0084f2ba865a7fd3718429dd025c087bd16d8c652c67e6070dca0f93fe5f04",
+    "encoded_sha256": "8203c07871791991a25b3bc9dc22a383e0e9a26cea8ad1432128613bfe3a7f29",
+    "dimensions": [
+      1672,
+      940
+    ],
+    "original_sha256": "cb39aa01a62f58a8a2017901b2c9e77ee313fd098a248387c11d83085422f0e0",
+    "asset": "assets/characters/plaid-bank-neighborhood.webp"
+  },
+  {
+    "path": "assets/characters/billiam-canonical.png",
+    "old": 2729472,
+    "baseline": 2631907,
+    "new": 2055464,
+    "status": "verified",
+    "rgba_sha256": "5cac684ebba9967b29b1c5dde8632d2756d62310c48d91d71036ac0f755a07c7",
+    "encoded_sha256": "60c8a5fa6553a5dd8f0c24c9373fcebf8dce6938a9ef84ed9d0a53adc957e7e6",
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "original_sha256": "0613b46607133c31c1bd1219314be3d8344840e0694e1e1e63e127d990c589b3",
+    "asset": "assets/characters/billiam-canonical.webp"
+  },
+  {
+    "path": "assets/characters/billiam-household.png",
+    "old": 2715220,
+    "baseline": 2615377,
+    "new": 2064336,
+    "status": "verified",
+    "rgba_sha256": "5ab22f19dce2e7aac122c0c5fb5307af2ea36c82aa8e679027988696799fc8ee",
+    "encoded_sha256": "d564d54d7ab82ae925d6e4ddefc38cbf47a336ca376ea94595487fba8824bea6",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "4e4819b271a4ed0739d730dfcf2b72ffe7bacfd66e2c0a56ef293dc418ee8349",
+    "asset": "assets/characters/billiam-household.webp"
+  },
+  {
+    "path": "assets/characters/debt-mixed-snowplow.png",
+    "old": 2713656,
+    "baseline": 2637184,
+    "new": 2133616,
+    "status": "verified",
+    "rgba_sha256": "23a4bf8161688f214bc58f62bac125d11c540494853ba65f3a52f3b3e348040f",
+    "encoded_sha256": "551b8fe127319468abd8d84d1cf2f971a82c811978402b2ab8dc0dca69bed872",
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "original_sha256": "a1b0a4cad415c232f4aee633796bdbaf35e33014b852e06e343558e25b8bc923",
+    "asset": "assets/characters/debt-mixed-snowplow.webp"
+  },
+  {
+    "path": "assets/characters/annie-family-wall.png",
+    "old": 2704985,
+    "baseline": 2601722,
+    "new": 2129444,
+    "status": "verified",
+    "rgba_sha256": "ee4c14936a4fd336487ffa1a4cf391641775728c3b16a4cf287245dc25825d38",
+    "encoded_sha256": "1eee137b14c55da3283db150186c739e4fdd22d098f8d3d9bfe03a7f0b2bbc6d",
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "original_sha256": "e9a132bceb9a5deab0fc1b845e3e6fe15af534a0baa754e6cc6eb8a96d4c36c8",
+    "asset": "assets/characters/annie-family-wall.webp"
+  },
+  {
+    "path": "assets/library/westley-reading-em.png",
+    "old": 2704636,
+    "baseline": 2593780,
+    "new": 1983246,
+    "status": "verified",
+    "rgba_sha256": "645b78ce10789f0ab76f46372c1fedc680ec51efe658e69835f6fd2e840071ca",
+    "encoded_sha256": "30f6dd77393ed7ac57580ecaefa453d284f4e333200286b6712231849666a2f0",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "68e135ef0b43f988a34c5d548c37ecc7f53179396d254dbb48007bd48fadc56f",
+    "asset": "assets/library/westley-reading-em.webp"
+  },
+  {
+    "path": "assets/characters/premium-watch.png",
+    "old": 2694520,
+    "baseline": 2563738,
+    "new": 2049848,
+    "status": "verified",
+    "rgba_sha256": "a989e233c99ec805bd3277773596942621d1d2d2dc1604339863a8d8c9ee2b6f",
+    "encoded_sha256": "cb15275cbffd5e7dd9df4ade87e59995c8fd2c2f944590b91f16195c92b10efb",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "5bd22fc17cc3c70038319bcdf7e69485611b2d23d1b6e64f8ceaf5650a5502d4",
+    "asset": "assets/characters/premium-watch.webp"
+  },
+  {
+    "path": "assets/characters/manual-mode-tate-convertible.png",
+    "old": 2691846,
+    "baseline": 2636050,
+    "new": 2069888,
+    "status": "verified",
+    "rgba_sha256": "a43f4591e41f87de73b79014d94d44d7bbc18300d52564b6afd3884e7cd7d7cb",
+    "encoded_sha256": "133c8d5bf3bb896e792a77f7fc49dc2d3da2258fef5524919e61a6c5a17f7ca1",
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "original_sha256": "431c46fe8b164ef4e311f185fa534cf08c0a4afe41a29127aeff5cdc731a4cc3",
+    "asset": "assets/characters/manual-mode-tate-convertible.webp"
+  },
+  {
+    "path": "assets/characters/snapshot-extra-check.png",
+    "old": 2683259,
+    "baseline": 2571982,
+    "new": 2020376,
+    "status": "verified",
+    "rgba_sha256": "e6794db1fa129b86d3e7fc3f5e4dbe4ecd34443b14faff6bcaf66978b1b73ee6",
+    "encoded_sha256": "29d9a9a7cd4ec270727bdeeba711f9e7698da647d08feb315210d4bcc685bf72",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "1b560d2d3993c263a33f4eeac2b879a609906e22a6cbebb07b21d434bd5a0fca",
+    "asset": "assets/characters/snapshot-extra-check.webp"
+  },
+  {
+    "path": "assets/characters/extra-paycheck-chapo-treat-rain.png",
+    "old": 2679235,
+    "baseline": 2581626,
+    "new": 2013972,
+    "status": "verified",
+    "rgba_sha256": "9439903f72ccc41192ea8a2854f08b7397623a6d7b2ba4076c4c64f3b954a2a0",
+    "encoded_sha256": "f7b0ead00d9286f015e3020f7dc1f681b56aadbc4c43f500652ad7940f109ec9",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "38c71ee2c861dcc4307c66c03dd314d7393d4fddf05cb81d8e80faa845733f25",
+    "asset": "assets/characters/extra-paycheck-chapo-treat-rain.webp"
+  },
+  {
+    "path": "assets/library/tate-reading-em.png",
+    "old": 2671067,
+    "baseline": 2561026,
+    "new": 1961896,
+    "status": "verified",
+    "rgba_sha256": "26c7aabed6458c6aaa3428b683249ef51e535f8861617ce53abad5f0b966708e",
+    "encoded_sha256": "e797e1aed0dcd9d2de5f1eba7e77a0d91e56e6d2db9d0906f6607db03034a7e2",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "117ea4764c1364b1d1dab67e0d90dbaef1f4cb1d79c1aaa9330827e45ad3714d",
+    "asset": "assets/library/tate-reading-em.webp"
+  },
+  {
+    "path": "assets/library/annie-library-away.png",
+    "old": 2669867,
+    "baseline": 2603878,
+    "new": 2210922,
+    "status": "verified",
+    "rgba_sha256": "c2a1a89b0f7abd1a1c6f6ca85262d608c567351d3b914a15a80a342f0a9f5858",
+    "encoded_sha256": "2ee7f32ae2bceac4a28d3555ecc8654201dce791a647ec2aa41e502c07d48311",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "60a9edb3322249836edd421ad2ff0decd5672ba57cd079e299ace5c0d5c18622",
+    "asset": "assets/library/annie-library-away.webp"
+  },
+  {
+    "path": "assets/characters/premium-catchup.png",
+    "old": 2638122,
+    "baseline": 2555887,
+    "new": 2024384,
+    "status": "verified",
+    "rgba_sha256": "dc43f445890488786923aaf13866bba4bbb4337201cb62cfbefb4375893f5290",
+    "encoded_sha256": "04bfaa10640a26c306ce84e8851cf33490a0d656a589ad51b9227ca6917e66af",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "b19e75edbce325059f75b9326ee8e67b096c5622b8fc113e13f0f0cebc6b3706",
+    "asset": "assets/characters/premium-catchup.webp"
+  },
+  {
+    "path": "assets/characters/references/family-reference.png",
+    "old": 2624203,
+    "baseline": 2523874,
+    "new": 2017606,
+    "status": "verified",
+    "rgba_sha256": "12bb56e6821fc212ba87ad2d03c5607b899f31aa1c03df0da9d8c72b69a5c33f",
+    "encoded_sha256": "5012b6e9a5dc218f3f3711658cc8db2eade6b6c17ee433be36b0050594871ec6",
+    "dimensions": [
+      1402,
+      1122
+    ],
+    "original_sha256": "fed24e5ed6e1b73de062cff663513749fe6398ba05317adca29a6c472c700af1",
+    "asset": "assets/characters/references/family-reference.webp"
+  },
+  {
+    "path": "assets/characters/daddy-neighborhood-feedback.png",
+    "old": 2553645,
+    "baseline": 2479746,
+    "new": 1993924,
+    "status": "verified",
+    "rgba_sha256": "b8e5cfcb2a36ed6ad14fe35e586bbd1aa725844f9c64347352c5e7f92458dcd9",
+    "encoded_sha256": "23c37448733866508a19bacebbef2031034ab14e65b237a753c7b6933b35c1d9",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "76a715498023e3479376c779eb747a1bbd5f804dacc54eb1570a76b0141eb8be",
+    "asset": "assets/characters/daddy-neighborhood-feedback.webp"
+  },
+  {
+    "path": "assets/characters/bobbie-smart-mirror.png",
+    "old": 2551685,
+    "baseline": 2501576,
+    "new": 1964992,
+    "status": "verified",
+    "rgba_sha256": "6633aabb548f7bf534769d4b27a56221806ec0568d0216efb4c11a8d3347e245",
+    "encoded_sha256": "75a9ff97ec16067cb58bbb804110a14e4992698cddd3e7d96c7dec0e1dace46b",
+    "dimensions": [
+      1199,
+      1312
+    ],
+    "original_sha256": "5e94e842c60448386f0e7e92a19fb44c5c0cf1cca2999c80d793b56271f1cbd0",
+    "asset": "assets/characters/bobbie-smart-mirror.webp"
+  },
+  {
+    "path": "assets/characters/feature-purchase-categories-bobbie.png",
+    "old": 2538508,
+    "baseline": 2463587,
+    "new": 1894100,
+    "status": "verified",
+    "rgba_sha256": "24abbff300ce479d84b7bdb232e7828cda0514f8b5029ab06e02cc47127cef93",
+    "encoded_sha256": "278311620a39f3999150c44cefe353492c79f33c3b00d614a74ae1fc7d281870",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "76d71b5aed61b73a71ff3137e4dacb0aea3fa2c2bb1ccaae41c02e9e4d02b145",
+    "asset": "assets/characters/feature-purchase-categories-bobbie.webp"
+  },
+  {
+    "path": "assets/library/chapo-reading-em.png",
+    "old": 2532734,
+    "baseline": 2441825,
+    "new": 1890730,
+    "status": "verified",
+    "rgba_sha256": "57ddd7407ab83f05e42855bbe9b15eb2a1f3ddfaf2c3be3a3aeb01e1a7ea9415",
+    "encoded_sha256": "37907d53563145546a0c19ecf462d4dd2574492714015ca1caaac817e9ab2226",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "87dc4aac8aef96b1afb2b462ffe60770ccea655575641a2757a7475dfdcb3063",
+    "asset": "assets/library/chapo-reading-em.webp"
+  },
+  {
+    "path": "assets/characters/header-savings-westley-bobbie.png",
+    "old": 2497197,
+    "baseline": 2403557,
+    "new": 1863316,
+    "status": "verified",
+    "rgba_sha256": "d4eadaa5fd342a4a41e6e497d6d7612d0c6554da1439956f4a7220df52ec2ebc",
+    "encoded_sha256": "66ace80d22788964b9ea9c4980f8ded97af4ffe0a889974dfde2a3dda52eadab",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "758a01664ce5bb168b117079171a17f9506617ee9451940f48dfd850ea48800d",
+    "asset": "assets/characters/header-savings-westley-bobbie.webp"
+  },
+  {
+    "path": "assets/characters/billiam-bill-scanner.png",
+    "old": 2431846,
+    "baseline": 2334146,
+    "new": 1793824,
+    "status": "verified",
+    "rgba_sha256": "a078579a32e37889741d9ee14ae41abdf23429709aa22bd89b7055b5710768aa",
+    "encoded_sha256": "0c8924930ff1aeb8f4c79b1edbda4b3bc2ec33acc8b4cc16a075ff253013ae1e",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "original_sha256": "c316e68767bacbcbe2a628a46f2f1e80fbef1859bbf00e3b83ad0b779c47d169",
+    "asset": "assets/characters/billiam-bill-scanner.webp"
+  },
+  {
+    "path": "assets/characters/snapshot-next-paycheck.png",
+    "old": 2429310,
+    "baseline": 2346697,
+    "new": 1860738,
+    "status": "verified",
+    "rgba_sha256": "5294e5cfaeb84fd3164c383b195f6fb5ffc6334a45421eac8371277afaeea901",
+    "encoded_sha256": "87c5cdf8787385846bb12f82354bef00373261679c4b38b9121461da2c1032e1",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "a18a09a84b93d4fc52e0c3c7bfd0b57247c41ec760a01e678023e6d7d6bdd81f",
+    "asset": "assets/characters/snapshot-next-paycheck.webp"
+  },
+  {
+    "path": "assets/characters/tate-small-bites.png",
+    "old": 2422616,
+    "baseline": 2343503,
+    "new": 1846424,
+    "status": "verified",
+    "rgba_sha256": "6e64649d1153e8425aa2de74208f82460bcb8badb6f4d8074ece84ecf1517a7b",
+    "encoded_sha256": "42a8b2076350c038769ea60f38ee1ad9caaaab2f6fb6299414792c6580e3ec06",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "original_sha256": "813ce7607abe5531939cb8df53ccf843e81b1cd88bd87acd2ba755bc72b456f3",
+    "asset": "assets/characters/tate-small-bites.webp"
+  },
+  {
+    "path": "assets/characters/feature-one-small-step-westley.png",
+    "old": 2391004,
+    "baseline": 2287502,
+    "new": 1640676,
+    "status": "verified",
+    "rgba_sha256": "a9e75631ead99857ebeab7fc8a5f6303314d80bad3a3ea10ae74e13b0fb8ffc6",
+    "encoded_sha256": "e84f726e55ab4746ea60588df450d8902ecba85c76c0f59352ae485ca8edd11f",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "a9797d82e709bc33901d7663082661579d4ac35960062433c07c25cfaac56327",
+    "asset": "assets/characters/feature-one-small-step-westley.webp"
+  },
+  {
+    "path": "assets/characters/plaid-bank-daddy-tate.png",
+    "old": 2374220,
+    "baseline": 2319831,
+    "new": 1816028,
+    "status": "verified",
+    "rgba_sha256": "9a5c665fa44a0e5957f4c64e46a9cfc572d0e1acaeb95247bc50adf165f7f1f1",
+    "encoded_sha256": "c24b0c4f38e1bdfab0df25624fb590807094962f0ad3ed8e79debdeabafb2407",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "9f43c2bcf21b6462160ea01430d6b4883d55771a5b4a918ba0542d9079fb750e",
+    "asset": "assets/characters/plaid-bank-daddy-tate.webp"
+  },
+  {
+    "path": "assets/characters/add-debt-family-budget.png",
+    "old": 2337861,
+    "baseline": 2218095,
+    "new": 1745640,
+    "status": "verified",
+    "rgba_sha256": "27c549cb6c376063c4b46f83e2f1dfba25d966abdac1e91a86132bfb43c42dd2",
+    "encoded_sha256": "22cdf66a1a621b7bfc48e142a08252884a4a1fc5d06962bfda9f918176b51c74",
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "original_sha256": "01675cc2689242d95afd95a83b64d38a54f1a703a22050b0b042872940739c96",
+    "asset": "assets/characters/add-debt-family-budget.webp"
+  },
+  {
+    "path": "assets/characters/premium-bobbie-gala.png",
+    "old": 2277498,
+    "baseline": 2201205,
+    "new": 1733940,
+    "status": "verified",
+    "rgba_sha256": "c541f8d4d0ccea7f7b61e62ece6f9d5c88aba5475bfd7d3ed2c30f481e4a5b1a",
+    "encoded_sha256": "6f3105c888cb2c1a671ef231824d4c218bc3289461815fa0842de2fc63169711",
+    "dimensions": [
+      1199,
+      1312
+    ],
+    "original_sha256": "a18d8048fc3d6d08aa33ff0eee2ced92cf06561af10075a733f26e3054233c6a",
+    "asset": "assets/characters/premium-bobbie-gala.webp"
+  },
+  {
+    "path": "assets/characters/feature-monthly-calendar-billiam.png",
+    "old": 2185316,
+    "baseline": 2087077,
+    "new": 1522882,
+    "status": "verified",
+    "rgba_sha256": "a5a6ec462a74e0f0f9aef9d654abd92b8255283f92aa13c6f138f843bdb25e86",
+    "encoded_sha256": "2acde8c061ce643df029e8f8b14b72f264279fdf4199512614663df619e6cdab",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "4700bb4ef1f936d0ba158cdb6ff9d7b66e2ca062001029bf198cc1423397da5f",
+    "asset": "assets/characters/feature-monthly-calendar-billiam.webp"
+  },
+  {
+    "path": "assets/characters/onboarding-payday-westley.png",
+    "old": 2180578,
+    "baseline": 2062919,
+    "new": 1494624,
+    "status": "verified",
+    "rgba_sha256": "f1006f1b9c050550c6a1c0115efdbb3372cdae8f826ea586ef45dc1c3844809f",
+    "encoded_sha256": "2b18793b644818cb32a6b7c9cf4bfccb3e5a2c7b4d6772d5d2bf91feb541a839",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "f61eb4456bcb8a95b8a1a4c7cd6d26903a75fd27e56be05111386fc5d1874cd1",
+    "asset": "assets/characters/onboarding-payday-westley.webp"
+  },
+  {
+    "path": "assets/characters/header-budget-daddy-chapo.png",
+    "old": 2166717,
+    "baseline": 2092269,
+    "new": 1620384,
+    "status": "verified",
+    "rgba_sha256": "ba3e77b69a08752d29ab044990d1bcff017d55fd600cf91d9df0d7d415c247c5",
+    "encoded_sha256": "7daec822438f5c0efff2031059d38a76bd7dbced44e94683aef87281ec5af1f7",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "feaebb029bc598b4744e9a9c8e163c4b1b6cad2a71ca94484ba6b982599bcd0c",
+    "asset": "assets/characters/header-budget-daddy-chapo.webp"
+  },
+  {
+    "path": "assets/characters/header-calm-bobbie-yoga.png",
+    "old": 2146034,
+    "baseline": 2013610,
+    "new": 1483570,
+    "status": "verified",
+    "rgba_sha256": "364615ef56f84adf1622e0c3664d0f5d6fc83e98cf8f82851a4e0470179577d4",
+    "encoded_sha256": "3d9b693b90187fc003d7ba65078e99f3d7a396b13135add5f73ac7ca186627df",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "9282333996c93d8c4301c7c96649656c5659d36bae31e0ec84b04c6370332230",
+    "asset": "assets/characters/header-calm-bobbie-yoga.webp"
+  },
+  {
+    "path": "assets/characters/header-debt-bobbie-tate.png",
+    "old": 2134350,
+    "baseline": 2065689,
+    "new": 1600838,
+    "status": "verified",
+    "rgba_sha256": "c40e4e9663df60bdd41bcb480e93e5c518ab4070ad007b86d6326e4d2da415de",
+    "encoded_sha256": "a3c87ab0cf77831615581bf7a0916cd653f3fd64246524277f625b9ee41d1b18",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "1b3da8f3958e6c1bc225fbec3cb36421cb8d1da91cf4282e07c22dc7ba595671",
+    "asset": "assets/characters/header-debt-bobbie-tate.webp"
+  },
+  {
+    "path": "assets/characters/onboarding-bank-linking-bobbie.png",
+    "old": 2095934,
+    "baseline": 1985183,
+    "new": 1478566,
+    "status": "verified",
+    "rgba_sha256": "a09348b4de36067936a5ec55f447647237616b40ca6373c0eeae37520673b401",
+    "encoded_sha256": "b9a8c9c9e184b22c0d658bc9bafc28bc05fdd13f5a9559c00ce14387d82895fb",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "a8244b3b5bf58450e2cb54a615a5011f3205286a7e4479c5ed0c459a3940cb27",
+    "asset": "assets/characters/onboarding-bank-linking-bobbie.webp"
+  },
+  {
+    "path": "assets/characters/feature-plaid-banking-entry.png",
+    "old": 2015060,
+    "baseline": 1955219,
+    "new": 1569508,
+    "status": "verified",
+    "rgba_sha256": "f6016ec09ef1d0dfa68a965751bfc8d61ea1620a6cd2e718916dcf94b944f156",
+    "encoded_sha256": "6bd6d1dba1e73800bac818b73687ec1039c5a93a2bc4bd2be020d6c2c4562f77",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "29e91ecc8b13a39b8408946503d0b564986bc492a5d0819100d585125fe0af20",
+    "asset": "assets/characters/feature-plaid-banking-entry.webp"
+  },
+  {
+    "path": "assets/characters/feature-micropayments-billiam.png",
+    "old": 1985695,
+    "baseline": 1919326,
+    "new": 1421262,
+    "status": "verified",
+    "rgba_sha256": "77fe81764fc27751a9971e9cba3981bfc87465ff91af5a3258a0e1b8cb6f3935",
+    "encoded_sha256": "d510055fdf3423cd3ce5b7abfd88c0b540c97b74a4f4f98dcf50f50a5dba5e98",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "5717d2fa6dae7f0beb0b717875d133723f96d603ec889dc94550ab79b2da6aa6",
+    "asset": "assets/characters/feature-micropayments-billiam.webp"
+  },
+  {
+    "path": "assets/characters/em-pawprint-memory-wall.png",
+    "old": 1937573,
+    "baseline": 1813470,
+    "new": 1463934,
+    "status": "verified",
+    "rgba_sha256": "9bb32dcdea295e6170259f282aaf6d2396f5b9a377ab32b69df8570e0c3d9681",
+    "encoded_sha256": "ed935f2993ee97228ece7bd513ffbf2106db7f63407dcf58e4887526893dbbf6",
+    "dimensions": [
+      1186,
+      1326
+    ],
+    "original_sha256": "5b554bcbdadc6d97a3cde452d81492130ea69e4de33bbfa27de26c708b56f190",
+    "asset": "assets/characters/em-pawprint-memory-wall.webp"
+  },
+  {
+    "path": "assets/characters/nav-plaid-bank-blank-sign.png",
+    "old": 1872365,
+    "baseline": 1785950,
+    "new": 1376342,
+    "status": "verified",
+    "rgba_sha256": "6f7a90d81c46b8c5d712c25abe8331eae18c90519d94ce0a52150ea1448b9c5c",
+    "encoded_sha256": "968d8606a6770d4712518608a9c63dc17155b2fbd9b7f67ba78d897de3c9c069",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "39ded6140e749b27a8a7ca059535f280d9a7bfdc2635030db3427922a516293e",
+    "asset": "assets/characters/nav-plaid-bank-blank-sign.webp"
+  },
+  {
+    "path": "assets/characters/feature-how-home-works-daddy.png",
+    "old": 1836801,
+    "baseline": 1771171,
+    "new": 1332074,
+    "status": "verified",
+    "rgba_sha256": "dabba5884a212df65ee288087bc38e91f3063faf52ffa675bb84419de98aceb2",
+    "encoded_sha256": "9ccb1ad3c95fcb5e3d25008344ea285662f7df1cd4fb09d75f2327c8a94bf2b9",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "6888400c315e7b45c7e4bc04c8ad92ef0147f4b923503e886efefc073b4633cc",
+    "asset": "assets/characters/feature-how-home-works-daddy.webp"
+  },
+  {
+    "path": "assets/characters/belonging-quilt-approved.png",
+    "old": 1690869,
+    "baseline": 1472640,
+    "new": 1143538,
+    "status": "verified",
+    "rgba_sha256": "c23062cd31ca0891b2b8c4c02c22af780aead91a0e595aee24a127140963e038",
+    "encoded_sha256": "9f00abfcc7f2d7a26296aabfd57df9e9a2ed571a560e96a5a2d3c696ef3bef36",
+    "dimensions": [
+      851,
+      1847
+    ],
+    "original_sha256": "10a051d0392d6dc36349680db3a7b48c07f8c32213618aa82ce26f84d6cd9e85",
+    "asset": "assets/characters/belonging-quilt-approved.webp"
+  },
+  {
+    "path": "assets/characters/header-bills-billiam-westley.png",
+    "old": 1669445,
+    "baseline": 1625785,
+    "new": 1241238,
+    "status": "verified",
+    "rgba_sha256": "c9fb0d2645bb0e469621a4ba0cc7e70e5a0624ae97ea9c48627c12b7a3585ef0",
+    "encoded_sha256": "5df8e82c8f7665b31a19601d792967c82795e52680b3d6d9c660f37d1aa6c65f",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "a3bebe992c1efecb184f4c75a0e07d7f3659aec8c4fdd49fc7fa8130c70ce04c",
+    "asset": "assets/characters/header-bills-billiam-westley.webp"
+  },
+  {
+    "path": "assets/characters/monarch-butterfly.png",
+    "old": 1604027,
+    "baseline": 1541542,
+    "new": 1199292,
+    "status": "verified",
+    "rgba_sha256": "306f41db712e3a7e257cb3aca1778fd39a07bc2127ff4c8b0f2dbe72aa36a7df",
+    "encoded_sha256": "04cf7b5df8abe4934a2d02577badeca8c340e085efedc15402731615c9f5afde",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "original_sha256": "5f88acf5d8bd068c8f2a988ec474dafe5592400201b132a1f2795cd2bde51df0",
+    "asset": "assets/characters/monarch-butterfly.webp"
+  },
+  {
+    "path": "assets/characters/bobbie-question-glass.png",
+    "old": 1460237,
+    "baseline": 1405806,
+    "new": 1124896,
+    "status": "verified",
+    "rgba_sha256": "a084cd6bc7a3ebeb9a84d80a4036a69b41afb96ceee5fdd0cb90d77f9d936c21",
+    "encoded_sha256": "f9fe713e3af6f0606bdc84dbfffbf211d466ef4abbdf3394e44d5a6b8d9e6357",
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "original_sha256": "19e463921f339715ff78cd4916526a8262766120e83529f101a2bb9764e395b2",
+    "asset": "assets/characters/bobbie-question-glass.webp"
+  },
+  {
+    "path": "assets/characters/857054EA-5272-487D-BDD7-1F4ABE1F9DCA.png",
+    "old": 577740,
+    "baseline": 575218,
+    "new": 414172,
+    "status": "verified",
+    "rgba_sha256": "d387e1603295431c7ebaa6f4d6246d0ef91f3eee790009bcd5aeb8263622758e",
+    "encoded_sha256": "c826b4b51b3f1758fde42ea0e56b3ecb5090676f81e4e06c266e68c49373bf89",
+    "dimensions": [
+      589,
+      582
+    ],
+    "original_sha256": "879bc9e801e384f9879a7b37aae004e484aa043ee700d8676cd924bac59f0e76",
+    "asset": "assets/characters/857054EA-5272-487D-BDD7-1F4ABE1F9DCA.webp"
+  },
+  {
+    "path": "assets/characters/home-cabaret-bobbie.png",
+    "old": 553977,
+    "baseline": 552621,
+    "new": 430932,
+    "status": "verified",
+    "rgba_sha256": "098bdf0139c4416628eec56d29c31cdf1e1fb2c83a5a94748f9b34a74ba4ba0d",
+    "encoded_sha256": "1e10873dd2878cd751999f808a04c4fb89aaf535dc835a9df2f327e49743c41a",
+    "dimensions": [
+      512,
+      512
+    ],
+    "original_sha256": "7b2d15b458cc7803f098fce896a9dce0e5b7f8e3a323e919750fc0e07eaf30ff",
+    "asset": "assets/characters/home-cabaret-bobbie.webp"
+  },
+  {
+    "path": "assets/characters/plan-premium-queen-bobbie.png",
+    "old": 527203,
+    "baseline": 525736,
+    "new": 416382,
+    "status": "verified",
+    "rgba_sha256": "48f09033c628d65748c42ceb6da61171c6c18f60eb95eea0ed5100f9f0592730",
+    "encoded_sha256": "9b70231918e52581b381290311b2a7c4ad155da8ee9b0a98f26f599b2faa62b7",
+    "dimensions": [
+      512,
+      512
+    ],
+    "original_sha256": "402e4a5de45112047f4a696da463d346e5fbc03f324ad5b3fc7e596a583959b8",
+    "asset": "assets/characters/plan-premium-queen-bobbie.webp"
+  },
+  {
+    "path": "assets/characters/IMG_3610.png",
+    "old": 458234,
+    "baseline": 456798,
+    "new": 338354,
+    "status": "verified",
+    "rgba_sha256": "661aaaaedf90682607aa1816696fba2c94da5e87fdc1b07f5702b7c63ef1eaff",
+    "encoded_sha256": "683821fda653d58e8ce499f95d063be22212f451be71c326dcc9b70610aa77c4",
+    "dimensions": [
+      556,
+      485
+    ],
+    "original_sha256": "a59ecc75c1e905444f9c69889a5e739e474d5eb0a52b8138c11014043bc48f45",
+    "asset": "assets/characters/IMG_3610.webp"
+  },
+  {
+    "path": "assets/characters/home-payoff-methods-westley.png",
+    "old": 445822,
+    "baseline": 444763,
+    "new": 338000,
+    "status": "verified",
+    "rgba_sha256": "d0081551a501588b5dee924de5384f0cf3fc0dfbac2ecbd55ca5f4d0c354af62",
+    "encoded_sha256": "921f4d8babd2912253d52fcc9431fea54d86e4bd1d1bae22d6e90a79c360b0ad",
+    "dimensions": [
+      512,
+      512
+    ],
+    "original_sha256": "d48a93cade2f928ad0ba8279282dd413f3a8e7508ed80b647e3d20a3e8503393",
+    "asset": "assets/characters/home-payoff-methods-westley.webp"
+  },
+  {
+    "path": "assets/characters/plan-basic-daddy.png",
+    "old": 440676,
+    "baseline": 439530,
+    "new": 344324,
+    "status": "verified",
+    "rgba_sha256": "b5d868bdb7f042672734148d2b1d45767e0de23fa0f94ee5357c00510cb5a5be",
+    "encoded_sha256": "b97a44c1d7895a6a142cb37f9c32a73cee6a7684733416f7e2b2683e830ecba5",
+    "dimensions": [
+      512,
+      512
+    ],
+    "original_sha256": "adc0abab81b2ce2b27c4a66a8d52cb5fe1d7e9f78973eaaffee95513ad8f4fb8",
+    "asset": "assets/characters/plan-basic-daddy.webp"
+  },
+  {
+    "path": "assets/characters/plan-plus-tate.png",
+    "old": 390776,
+    "baseline": 388846,
+    "new": 310094,
+    "status": "verified",
+    "rgba_sha256": "014843599f54cd588e0b9bc154901fbd88ccc32f7cb96b3557bd53f151bf6353",
+    "encoded_sha256": "a1a4f7b3279becd921cb94b9302ef7eec3aa94bc7df433006dcc76216d029565",
+    "dimensions": [
+      512,
+      512
+    ],
+    "original_sha256": "e6fd3c494fa503baedc74034e7e5cb97a9b70ceac5defbb7bdc46271327237c2",
+    "asset": "assets/characters/plan-plus-tate.webp"
+  },
+  {
+    "path": "assets/characters/home-bills-westley.png",
+    "old": 335742,
+    "baseline": 333568,
+    "new": 233034,
+    "status": "verified",
+    "rgba_sha256": "2096bdb0d5eafbe3e42cebe44e335b6b25a233b6c58e813e8b77afa7e2f18d35",
+    "encoded_sha256": "760c925e594948146e6fece3360c31a3bd23270f5040868fc7815569fa5cc0f7",
+    "dimensions": [
+      512,
+      512
+    ],
+    "original_sha256": "d0af056e94e0d9452ca14a8697546acb849aa8b07b6cba3bcf226f99e76c579b",
+    "asset": "assets/characters/home-bills-westley.webp"
+  },
+  {
+    "path": "assets/characters/quilt-joined-facebook.png",
+    "old": 95110,
+    "baseline": 95110,
+    "new": 81532,
+    "status": "verified",
+    "rgba_sha256": "ef7a16ec27042b5120feadfee25a0906b36e7a9af685553e18a25e9f1f23a3d5",
+    "encoded_sha256": "de8493b5e7df0d2970d05c1bd2a1fb2606504ef53036bfbb46a0a2fef9e31624",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "0cfd259e6f2832e89a1409791549a304007a292a40791587b9ad747c62536097",
+    "asset": "assets/characters/quilt-joined-facebook.webp"
+  },
+  {
+    "path": "assets/characters/quilt-saved-grooming.png",
+    "old": 92841,
+    "baseline": 92841,
+    "new": 69320,
+    "status": "verified",
+    "rgba_sha256": "996120af5bda384d01e28a8f1e6502f9c678cde1b07a67f258bf3b93e2df24de",
+    "encoded_sha256": "b20e1a9e62558463f033ebb7bc61bcf1f7d14cb5239d3df51356c377f90901b1",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "4343daa03f1428a411f963576bd4af3e71e66d333e7a0f24401119ce6b2d56f3",
+    "asset": "assets/characters/quilt-saved-grooming.webp"
+  },
+  {
+    "path": "assets/characters/quilt-planned-payday.png",
+    "old": 92065,
+    "baseline": 92065,
+    "new": 72662,
+    "status": "verified",
+    "rgba_sha256": "9d7bc5ba5949a936024e8e20e993c3a845edd13c64a1e311c6eab4abca96ec09",
+    "encoded_sha256": "bc6df5b38f704a36fde5036ef878bf6b4a0b0b27318a1a32e168018c01a4c6e1",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "8521ce5213ff6d000dbda436b28fc8468a6bbbf54a60c26c49b38f6290a9f281",
+    "asset": "assets/characters/quilt-planned-payday.webp"
+  },
+  {
+    "path": "assets/characters/quilt-paid-debt.png",
+    "old": 91670,
+    "baseline": 91670,
+    "new": 70846,
+    "status": "verified",
+    "rgba_sha256": "eb4754645c33225212b811f676a08934d6af5a5a799c1cd765ab64457862a97f",
+    "encoded_sha256": "6cd585a9255e59e9bdcfe7deb3d61d4f31df96fccd962e3e95d9195ece8aaf50",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "90779c8906941aae23fd89719311194f06c64b113aeb829b14743430b55ee327",
+    "asset": "assets/characters/quilt-paid-debt.webp"
+  },
+  {
+    "path": "assets/characters/quilt-invited-friend.png",
+    "old": 91275,
+    "baseline": 91275,
+    "new": 76634,
+    "status": "verified",
+    "rgba_sha256": "8833b4743631a6c0c6aec5038266dd052c70d16adffc44013279a676e0d2379b",
+    "encoded_sha256": "7de8aaf48e5c144254b03bc5bd0f42df6454da5e0b5ce2d9a026a3dd4b6a99b0",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "0ddfc1441fb64be775d5dc1dcce72d30a82ee95a3bfe76e2d2d1d2807084071a",
+    "asset": "assets/characters/quilt-invited-friend.webp"
+  },
+  {
+    "path": "assets/characters/quilt-added-savings.png",
+    "old": 90679,
+    "baseline": 90679,
+    "new": 71722,
+    "status": "verified",
+    "rgba_sha256": "29f0440fd0a0b0bea6ebf1171212b6f529da12ebbeced2cebfa1fde6d3509188",
+    "encoded_sha256": "28a4bc9d92804efad148bd50722d774b0082df62dd2df6080c583a117d11cbc9",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "8a97becf90f36fe247e46c6f31aee6e3ab9e53f02e1385812675d1a672a7d7b1",
+    "asset": "assets/characters/quilt-added-savings.webp"
+  },
+  {
+    "path": "assets/characters/quilt-borrowed-book.png",
+    "old": 90456,
+    "baseline": 90456,
+    "new": 68298,
+    "status": "verified",
+    "rgba_sha256": "fb59128877dbc7bbcbbe2e836dc67e58000eb140226172c20c421dbd107afad6",
+    "encoded_sha256": "eabe50b9be4e39584651519af49d6239918aec977c636a979e03928d0408cf57",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "95f4370035f7e27400f45611d2f2aa82b29f9703cc53b5027dfc48b02b6d66eb",
+    "asset": "assets/characters/quilt-borrowed-book.webp"
+  },
+  {
+    "path": "assets/characters/quilt-found-note.png",
+    "old": 90229,
+    "baseline": 90229,
+    "new": 61132,
+    "status": "verified",
+    "rgba_sha256": "e850353e7212dcd1988205337de4ff32c6d109653e907fe8c0ce6d7b1d639f81",
+    "encoded_sha256": "ba5a493e693b9f5ad22c0b0ec5d10e8a0b01fe581163ff12881fa5213ff30aa0",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "86496507323315c01e957347efdedf4529d4bf0827747b567ba17d57c44df1e6",
+    "asset": "assets/characters/quilt-found-note.webp"
+  },
+  {
+    "path": "assets/characters/quilt-savings-goal.png",
+    "old": 89981,
+    "baseline": 89981,
+    "new": 66292,
+    "status": "verified",
+    "rgba_sha256": "d28eef699b47e1a45d6095bfd39a9e1b66ab87d77146ce016f1ef012a2453d45",
+    "encoded_sha256": "b74f87be9a8274cd276fa944761932b640de9d3c8eb21064b05f8cf156fb4f25",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "d36ef1656770b48381e084d116b92b511dcbd4ee662836c53b9e611c8246ce39",
+    "asset": "assets/characters/quilt-savings-goal.webp"
+  },
+  {
+    "path": "assets/characters/quilt-paid-bill.png",
+    "old": 88901,
+    "baseline": 88901,
+    "new": 62494,
+    "status": "verified",
+    "rgba_sha256": "29c0f7a61826b0847d06ed0951caebfae173188a41ccc6e573455473c9bb3254",
+    "encoded_sha256": "c7becc2c2c11632b6f9fd82035fb1a9c2f99950b15ae411743bfff21950ef1fe",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "72cff96093e90895ea00768fb11f2a628f11246593ede0df602c9b451309cfa6",
+    "asset": "assets/characters/quilt-paid-bill.webp"
+  },
+  {
+    "path": "assets/characters/quilt-first-bill.png",
+    "old": 87922,
+    "baseline": 87922,
+    "new": 64660,
+    "status": "verified",
+    "rgba_sha256": "34d84cbd5b386040ee748a5610cf325e0523b2477ab688dfd28cbee3d81472dd",
+    "encoded_sha256": "30dabae8465ff17b73733f202a1eecf3cf8e04f9eb0ad893edb2e6646d438e60",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "60d29ce6a6bf544e94167ff3f5f0ffe201dce7167c3a6287acb68b4d87ce0b43",
+    "asset": "assets/characters/quilt-first-bill.webp"
+  },
+  {
+    "path": "assets/characters/quilt-tracked-subscription.png",
+    "old": 87150,
+    "baseline": 87150,
+    "new": 70960,
+    "status": "verified",
+    "rgba_sha256": "bcb2351355f15b5058eb84aa989a207b05c88917d70d74ccafb2ebcc00182632",
+    "encoded_sha256": "a9978bb758ca6ae87782e81613be0e0946b8bb19ab55bf32035ff4d665db8ad0",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "c85d1b493116a124ee8ef65f77008b10da604084a1069393b7c78bc970bcceb2",
+    "asset": "assets/characters/quilt-tracked-subscription.webp"
+  },
+  {
+    "path": "assets/characters/quilt-sent-note.png",
+    "old": 87071,
+    "baseline": 87071,
+    "new": 59588,
+    "status": "verified",
+    "rgba_sha256": "6b507168b103c875f14e72bab700cc08c9cd93a478dafcd6ca3c0ba0c6964330",
+    "encoded_sha256": "2086ac0281ec0864e047d8ccc84864e41e7b771f92eebaf5e6d85dfcfcd3153f",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "b5184b93348908369052bc50e5074ec2e6eac2f07448baea91302c9196434908",
+    "asset": "assets/characters/quilt-sent-note.webp"
+  },
+  {
+    "path": "assets/characters/quilt-micropayment.png",
+    "old": 82775,
+    "baseline": 82775,
+    "new": 62700,
+    "status": "verified",
+    "rgba_sha256": "bb893bd9a9c70ea9de9ffbe1f7a2392f7e38239bb3a11f2af6ec2bff88213169",
+    "encoded_sha256": "3de5cbc237c1400dac36c68e09ef3e8c85072df4d8f596ae4c9c6a9d441b2ae0",
+    "dimensions": [
+      192,
+      192
+    ],
+    "original_sha256": "251e33851c2845100131b22ec9a7ec72e358973a83f9860d224c51defeae9e61",
+    "asset": "assets/characters/quilt-micropayment.webp"
+  },
+  {
+    "path": "assets/characters/lighthouse-islet.png",
+    "old": 50035,
+    "baseline": 49510,
+    "new": 38478,
+    "status": "verified",
+    "rgba_sha256": "58c02d7c5a8e81360ba3e37ae756976a15b8864d9443537b9e90f2fd72b335c9",
+    "encoded_sha256": "6f46d76b3d29dc98d973a43bc2ef14ea0ee5cec804f5b6281330c02dd9755836",
+    "dimensions": [
+      219,
+      240
+    ],
+    "original_sha256": "c8c31eb981320a8a51d77ad18fdfa7244dfc10c7f80aa36aec3016a2b93ce4a3",
+    "asset": "assets/characters/lighthouse-islet.webp"
+  },
+  {
+    "path": "assets/characters/quilt-chair-joinedFacebook.png",
+    "old": 9521,
+    "baseline": 9521,
+    "new": 7926,
+    "status": "verified",
+    "rgba_sha256": "9748fc3eb01ed7b01370f1c450289b0dcccf9f6f4390c455366c3c89b71dfa71",
+    "encoded_sha256": "47648899a22a3d3fcb0c34ec41de2930ef7a0e48fb9d7d702ac1ec7f3b904a12",
+    "dimensions": [
+      55,
+      72
+    ],
+    "original_sha256": "e6ed3e86d1be82993ba08c6d537976b6863054c93b92ee86238f56348853439e",
+    "asset": "assets/characters/quilt-chair-joinedFacebook.webp"
+  },
+  {
+    "path": "assets/characters/quilt-chair-plannedPayday.png",
+    "old": 6457,
+    "baseline": 6457,
+    "new": 5206,
+    "status": "verified",
+    "rgba_sha256": "c8b21c54c959204b44cf23f872c9607700b84b84a3da4bd85402314d3ea7a030",
+    "encoded_sha256": "76112425e9131783d2d97cd084a9d08234e0b86f81f863d7ff447207b582fdec",
+    "dimensions": [
+      51,
+      52
+    ],
+    "original_sha256": "f9aca13010e864fb3d7787c357e6d43f56527ef6143aae92e0a3f23f15b24d9f",
+    "asset": "assets/characters/quilt-chair-plannedPayday.webp"
+  },
+  {
+    "path": "assets/characters/quilt-chair-savingsGoal.png",
+    "old": 6334,
+    "baseline": 6334,
+    "new": 4920,
+    "status": "verified",
+    "rgba_sha256": "a91146f6bfebade000086a4fbe64cc43dbf2abbc03d557d94e4bc8a109e29a58",
+    "encoded_sha256": "d9f13f2a23fc535a44a0423e9247748d1fbdc1fb473b4b8d34f3755305156160",
+    "dimensions": [
+      49,
+      53
+    ],
+    "original_sha256": "cb5c842a370fd92d0e9b60584a63cddd3b73872bdaec203fca385b7fb9509939",
+    "asset": "assets/characters/quilt-chair-savingsGoal.webp"
+  },
+  {
+    "path": "assets/characters/quilt-chair-foundNote.png",
+    "old": 6138,
+    "baseline": 6138,
+    "new": 4572,
+    "status": "verified",
+    "rgba_sha256": "9a96a0cb392634b0d0e47f76986bc4ad2d62ee7e7768a1f77f7f9e038db057a7",
+    "encoded_sha256": "a538017db64c8db732ebbecc1a046210c27c1b41243aecb266b5055b2a296ab6",
+    "dimensions": [
+      43,
+      60
+    ],
+    "original_sha256": "8058c3886dd106fbdd0b2c525236b172c4bdc39606125bbf2f3408b48995ddd4",
+    "asset": "assets/characters/quilt-chair-foundNote.webp"
+  },
+  {
+    "path": "assets/characters/quilt-chair-firstBill.png",
+    "old": 3423,
+    "baseline": 3423,
+    "new": 2362,
+    "status": "verified",
+    "rgba_sha256": "333ab9d9e2373682fc3209c82dd39716683e9c2020c7e91c72cae4e284a2a59c",
+    "encoded_sha256": "020292c5a178d40810eec41debe3eb70b59ecf751bfa90251dde678176127056",
+    "dimensions": [
+      50,
+      38
+    ],
+    "original_sha256": "080a13b4a76d7c8ad69516b6a11bef7c16dc50843ed7c802f63172e94db7098d",
+    "asset": "assets/characters/quilt-chair-firstBill.webp"
+  }
+]

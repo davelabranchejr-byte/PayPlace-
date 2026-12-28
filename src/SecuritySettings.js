@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { AppState, Modal, Platform, SafeAreaView, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from "./Privacy";
 import * as Crypto from 'expo-crypto';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Alert from './alert';
 import { useAppSecurity } from './AppSecurity';
 import { createBackup, restoreBackup } from './security-crypto.mjs';

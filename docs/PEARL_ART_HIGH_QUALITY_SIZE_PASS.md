@@ -1,0 +1,7 @@
+# Calm Garden high-quality WebP distribution copies
+
+All 80 existing 1254 × 1254 RGB illustrations are still bundled, offline, and use their original IDs and require paths. Dave reviewed the original-vs-quality-96 comparison and explicitly approved including the lighter copies. This is **lossy encoding** at original dimensions, not pixel-identical; source masters remain in Build 98 commit 35beaf3a62e264f36c83945950648da2e073b7db and its exact prior lossless manifest. The rest of the bundled artwork was unchanged by this pass. No new image, crop, resampling, or remote download requirement was introduced.
+
+Each image was converted with Pillow 13.0.0, WebP quality 96 and method 6; the decoded RGB dimensions and mode were verified. Quality was increased to 98 or 100 if PSNR was below 32 dB; if no acceptable smaller copy was possible, the original would be retained. The result is recorded in PEARL_ASSET_HIGH_QUALITY_MANIFEST.json alongside the untouched baseline PEARL_ASSET_LOSSLESS_MANIFEST.json. All 80 passed and retained dimensions. The aggregate original lossless size was 164,115,284 bytes; the new copies total 43,908,814 bytes (120,206,470 bytes saved; 73.25%). Lowest PSNR was 32.626 dB. Neither that score nor a visual sample proves complete perceptual equivalence; compare on iPhone during TestFlight.
+
+The total Expo content export must be compared independently with the signed native IPA and Apple's device-specific download size. All original files remain retrievable from Build 98; the prior release is unchanged.

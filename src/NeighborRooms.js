@@ -17,7 +17,7 @@ import PayPlacePerView, { DaddyTelevision } from './PayPlacePerView';
 
 const rooms = {
   Daddy: {
-    image: require('../assets/characters/daddy-neighborhood-feedback.png'),
+    image: require('../assets/characters/daddy-neighborhood-feedback.webp'),
     aspectRatio: 3 / 2,
     spots: [
       ['Open Daddy’s laptop to email him', 'email', 3, 66, 24, 32],
@@ -83,7 +83,7 @@ const spotCaptions = {
   email: 'Email Daddy', feedback: 'Beta Feedback',
 };
 
-export default function NeighborRoom({ destination, initialPanel = null, finance, onHome, onNavigate, onMirrorAction, onStepsChange, onLibraryChange, onQuiltMilestone, onPerViewChange }) {
+export default function NeighborRoom({ destination, initialPanel = null, finance, onHome, onNavigate, onMirrorAction, onStepsChange, onLibraryChange, onQuiltMilestone }) {
   const [story, setStory] = useState(null);
   const [quilt, setQuilt] = useState(false);
   const [feedback, setFeedback] = useState(false);
@@ -111,9 +111,16 @@ export default function NeighborRoom({ destination, initialPanel = null, finance
       <Text accessibilityRole="header" style={s.title}>{title}</Text>
       {destination === 'Bobbie' && <Text style={s.body}>High maintenance, not high and mighty.</Text>}
       <InteractiveRoom source={room.image} aspectRatio={room.aspectRatio} testID="neighbor-room-artwork"
-        artwork={isDaddy ? <View pointerEvents="none" accessible={false} style={s.laptopFrame}>
-          <Image source={require('../assets/characters/daddy-workshop-laptop.png')} style={s.laptop} resizeMode="contain" accessible={false} />
-        </View> : destination === 'Annie' && <><AnnieRoomPortraits /><ChairQuilt finance={finance} /></>}
+        artwork={isDaddy ? <>
+          <View pointerEvents="none" accessible={false} style={s.laptopFrame}>
+            <Image source={require('../assets/characters/daddy-workshop-laptop.webp')} style={s.laptop} resizeMode="contain" accessible={false} />
+          </View>
+          <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants"
+            testID="daddy-desk-candy-jar" style={s.candyJarFrame}>
+            <Image source={require('../assets/characters/taters-candy-jar-desk-prop.png')}
+              style={s.candyJar} resizeMode="contain" accessible={false} />
+          </View>
+        </> : destination === 'Annie' && <><AnnieRoomPortraits /><ChairQuilt finance={finance} /></>}
         destinations={room.spots.map(([label, target, x, y, width, height]) => ({
         label, caption: spotCaptions[target],
         area: { left: `${x}%`, top: `${y}%`, width: `${width}%`, height: `${height}%` }, open: () => open(target),
@@ -139,7 +146,7 @@ export default function NeighborRoom({ destination, initialPanel = null, finance
     {feedback && <TesterFeedback onClose={() => setFeedback(false)} />}
     {mailOpen && <DaddyMail onClose={() => setMailOpen(false)} />}
     <Modal visible={perViewOpen} animationType="slide" onRequestClose={() => setPerViewOpen(false)}>
-      {perViewOpen && <SafeAreaView style={s.perViewSafe}><PayPlacePerView value={finance.payPlacePerView} onChange={onPerViewChange} onQuiltMilestone={onQuiltMilestone} tvSquareEarned={finance.quiltMilestones?.includes('sharedPerView')} isSample={finance.planSource === 'Sample'} onClose={() => setPerViewOpen(false)} /></SafeAreaView>}
+      {perViewOpen && <SafeAreaView style={s.perViewSafe}><PayPlacePerView onClose={() => setPerViewOpen(false)} /></SafeAreaView>}
     </Modal>
   </ScrollView>;
 }
@@ -149,5 +156,7 @@ const s = StyleSheet.create({ screen: { flex: 1, backgroundColor: '#FFF8F2' }, c
   title: { color: '#173557', fontWeight: '900', fontSize: 28 }, body: { color: '#34465E', fontSize: 16, lineHeight: 24 },
   laptopFrame: { position: 'absolute', left: '3%', top: '69%', width: '23%', height: '27%' },
   laptop: { width: '100%', height: '100%' },
+  candyJarFrame: { position: 'absolute', left: '45.7%', top: '72.8%', width: '10%', height: '16%' },
+  candyJar: { width: '100%', height: '100%' },
   perViewSafe: { flex: 1, backgroundColor: '#111831' },
 });

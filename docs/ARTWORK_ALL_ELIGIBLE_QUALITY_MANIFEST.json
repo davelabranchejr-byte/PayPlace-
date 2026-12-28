@@ -1,0 +1,818 @@
+[
+  {
+    "original_asset": "assets/books/before-you-call-me-difficult.jpeg",
+    "asset": "assets/books/before-you-call-me-difficult.webp",
+    "quality": 98,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 566844,
+    "original_sha256": "69c73f84022dc7c932d58a404621d349b6a33943a0eb47157925adb95092b91e",
+    "shipped_bytes": 497406,
+    "shipped_sha256": "33ea48011f5ec5de7d2cce914d470cf3bed8929f7a9748dfe17feaab2556e5e3",
+    "psnr_db": 43.114
+  },
+  {
+    "original_asset": "assets/characters/feature-until-payday.webp",
+    "asset": "assets/characters/feature-until-payday.webp",
+    "quality": 98,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2116386,
+    "original_sha256": "3d25e680ff2bd62e523ef536ecf51862cb30db40df2f956ca1ab950d63bc0128",
+    "shipped_bytes": 693874,
+    "shipped_sha256": "e3952745e519d848d7591d60e967c22b2096ee6c2d076b6d38be336a859f91d6",
+    "psnr_db": 36.033
+  },
+  {
+    "original_asset": "assets/characters/annie-welcome-home-winter.webp",
+    "asset": "assets/characters/annie-welcome-home-winter.webp",
+    "quality": 98,
+    "dimensions": [
+      1672,
+      941
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2598622,
+    "original_sha256": "bb7504c1b49265e638209970f43688c3a1aa8625d160da15942df8c2e61b4a58",
+    "shipped_bytes": 905650,
+    "shipped_sha256": "0c79cd6aec464681c799ae7b9fbd8f975694a0fd671413f17ff18f20298995a3",
+    "psnr_db": 33.146
+  },
+  {
+    "original_asset": "assets/characters/feature-one-small-step-westley.webp",
+    "asset": "assets/characters/feature-one-small-step-westley.webp",
+    "quality": 98,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alpha_exact": true,
+    "original_bytes": 1640676,
+    "original_sha256": "e84f726e55ab4746ea60588df450d8902ecba85c76c0f59352ae485ca8edd11f",
+    "shipped_bytes": 763060,
+    "shipped_sha256": "de27fb004fc8c246e3f15a55dab4182e19691441edb16186af6b71f38f7ae3c3",
+    "psnr_db": 33.264
+  },
+  {
+    "original_asset": "assets/characters/westley-trusting-em.jpg",
+    "asset": "assets/characters/westley-trusting-em.webp",
+    "quality": 96,
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 438236,
+    "original_sha256": "64fa8266ac9cd6bbc2f6742152fb370ebe6f69682cabe3e9c2b08e931ce1bf89",
+    "shipped_bytes": 331016,
+    "shipped_sha256": "110860fd35f59dda04331c4473291d021b108ab06cb60c876d309db2b191a86f",
+    "psnr_db": 44.521
+  },
+  {
+    "original_asset": "assets/characters/annie-front-door-mailbox.webp",
+    "asset": "assets/characters/annie-front-door-mailbox.webp",
+    "quality": 96,
+    "dimensions": [
+      941,
+      1672
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2176302,
+    "original_sha256": "aa04f61cda9fdf500140b3a3f6ef8b755f839abfcc60262ce049bc664c231c14",
+    "shipped_bytes": 618368,
+    "shipped_sha256": "79983be4d69ad6fd24573deebd2a72315901ed2dcd34821411e02189fbd6d049",
+    "psnr_db": 38.446
+  },
+  {
+    "original_asset": "assets/characters/bills-tate-convertible.jpg",
+    "asset": "assets/characters/bills-tate-convertible.webp",
+    "quality": 96,
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 604114,
+    "original_sha256": "e4f0dbb355db618971029f2cc96532d983713c6a7146ddacd48cddf48a1ed376",
+    "shipped_bytes": 479050,
+    "shipped_sha256": "26fa78910fff9c5ad90424298ba331ce2c53042a32bf0660bbb8740656955515",
+    "psnr_db": 42.027
+  },
+  {
+    "original_asset": "assets/characters/quilt-first-bill.webp",
+    "asset": "assets/characters/quilt-first-bill.webp",
+    "quality": 96,
+    "dimensions": [
+      192,
+      192
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 64660,
+    "original_sha256": "30dabae8465ff17b73733f202a1eecf3cf8e04f9eb0ad893edb2e6646d438e60",
+    "shipped_bytes": 24362,
+    "shipped_sha256": "61eb647be6344cd1d6a52bb913d08ad785aad0fa16bccac2c45c5b317fc2137d",
+    "psnr_db": 32.737
+  },
+  {
+    "original_asset": "assets/characters/spa-turkey-pawprint-art-pink-sign.webp",
+    "asset": "assets/characters/spa-turkey-pawprint-art-pink-sign.webp",
+    "quality": 98,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2171176,
+    "original_sha256": "dba4dd1757b401dfd61149da868bb8c72542cb426d1ce4eab022dd9b1687b739",
+    "shipped_bytes": 663640,
+    "shipped_sha256": "8dda3e8f73f9bf240eb88092ac8be287c81d808586dfe16e02ca35852edb4fc4",
+    "psnr_db": 37.74
+  },
+  {
+    "original_asset": "assets/characters/bobbie-darlending-show.webp",
+    "asset": "assets/characters/bobbie-darlending-show.webp",
+    "quality": 98,
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2073798,
+    "original_sha256": "30209c0d5b9d49b343e57b852112a8e0d7c7e835bffd0a1f87c935c1dba3522a",
+    "shipped_bytes": 625230,
+    "shipped_sha256": "c445d6df0349f6ce65bafe1617167b399b99bf2c4917f73670e4986a3a0289d3",
+    "psnr_db": 37.039
+  },
+  {
+    "original_asset": "assets/characters/857054EA-5272-487D-BDD7-1F4ABE1F9DCA.webp",
+    "asset": "assets/characters/857054EA-5272-487D-BDD7-1F4ABE1F9DCA.webp",
+    "quality": 96,
+    "dimensions": [
+      589,
+      582
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 414172,
+    "original_sha256": "c826b4b51b3f1758fde42ea0e56b3ecb5090676f81e4e06c266e68c49373bf89",
+    "shipped_bytes": 120430,
+    "shipped_sha256": "a140934818889672e8b57b3a334621497f148f63e8e285d9948aa67d283f0081",
+    "psnr_db": 41.719
+  },
+  {
+    "original_asset": "assets/characters/plaid-bank-neighborhood.webp",
+    "asset": "assets/characters/plaid-bank-neighborhood.webp",
+    "quality": 96,
+    "dimensions": [
+      1672,
+      940
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2233176,
+    "original_sha256": "8203c07871791991a25b3bc9dc22a383e0e9a26cea8ad1432128613bfe3a7f29",
+    "shipped_bytes": 594162,
+    "shipped_sha256": "ccf7c573c41ec47a4bb3056029a9abd5d5599debc4058b07950edded3da7c89e",
+    "psnr_db": 33.341
+  },
+  {
+    "original_asset": "assets/characters/tate-small-bites.webp",
+    "asset": "assets/characters/tate-small-bites.webp",
+    "quality": 96,
+    "dimensions": [
+      1672,
+      941
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 1846424,
+    "original_sha256": "42a8b2076350c038769ea60f38ee1ad9caaaab2f6fb6299414792c6580e3ec06",
+    "shipped_bytes": 450098,
+    "shipped_sha256": "86a5372093f0b2cf05c00a808c4174409fcbfa16b07a3c4715a2498ed23de3fa",
+    "psnr_db": 38.075
+  },
+  {
+    "original_asset": "assets/characters/quilt-savings-goal.webp",
+    "asset": "assets/characters/quilt-savings-goal.webp",
+    "quality": 96,
+    "dimensions": [
+      192,
+      192
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 66292,
+    "original_sha256": "b74f87be9a8274cd276fa944761932b640de9d3c8eb21064b05f8cf156fb4f25",
+    "shipped_bytes": 25590,
+    "shipped_sha256": "3e5cf29ec2f979324e62af7c7ba65325bacd6e365fb6867be3465071c6d0c28e",
+    "psnr_db": 32.88
+  },
+  {
+    "original_asset": "assets/characters/em-spa-building.webp",
+    "asset": "assets/characters/em-spa-building.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA",
+    "alpha_exact": true,
+    "original_bytes": 2155354,
+    "original_sha256": "4f56dd5a9dc39e8a88f25ec4c452f2fa1476c469e552dff51a2f94ec7a15c5a7",
+    "shipped_bytes": 661352,
+    "shipped_sha256": "88dd00de2cf5607d9b50254ac3019794dbd3b8a0ea8748dbb634238a32c2cb34",
+    "psnr_db": 33.218
+  },
+  {
+    "original_asset": "assets/characters/extra-paycheck-chapo-bellybox.jpg",
+    "asset": "assets/characters/extra-paycheck-chapo-bellybox.webp",
+    "quality": 96,
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 643616,
+    "original_sha256": "f9a021726dc3081e6267807a1a688bf386577aaaf6ec1e0fbc1e75a5f4711106",
+    "shipped_bytes": 500248,
+    "shipped_sha256": "5a4a4dec35d702d30ddbb7504a3c1c8851c4074e934e1dbe943a09149a99e616",
+    "psnr_db": 41.209
+  },
+  {
+    "original_asset": "assets/characters/daddy-workshop-laptop.png",
+    "asset": "assets/characters/daddy-workshop-laptop.webp",
+    "quality": 98,
+    "dimensions": [
+      390,
+      256
+    ],
+    "mode": "RGBA",
+    "alpha_exact": true,
+    "original_bytes": 105049,
+    "original_sha256": "7e460eeaea1564470392b4986a791d31de40919e6d96e0feb514c80638251e17",
+    "shipped_bytes": 26706,
+    "shipped_sha256": "aa14f2a74688b85b7974fd61444c13166523134cd0c43a6e3a406d7eb37f4708",
+    "psnr_db": 32.013
+  },
+  {
+    "original_asset": "assets/characters/spa-welcome.webp",
+    "asset": "assets/characters/spa-welcome.webp",
+    "quality": 98,
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2381282,
+    "original_sha256": "254e1780e56971e444707354624fa6c4ff2aa563f91f8a2663c5afad9493a1ee",
+    "shipped_bytes": 788806,
+    "shipped_sha256": "580dce83796f3d9a46be2989c1d6f252e4475bd8e4fea3b2bcdb849cefca597b",
+    "psnr_db": 33.73
+  },
+  {
+    "original_asset": "assets/characters/overwhelmed-westley-cozy.jpg",
+    "asset": "assets/characters/overwhelmed-westley-cozy.webp",
+    "quality": 96,
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 509818,
+    "original_sha256": "6eaaa7c2ca9fda4f63990b597b3caafe1c61b79cdcd76dc643d5e8a001a2fbb0",
+    "shipped_bytes": 390150,
+    "shipped_sha256": "60fabddf61b3ecf9b833ac43cab188537045c244c725029ae39676e95f96d5be",
+    "psnr_db": 42.982
+  },
+  {
+    "original_asset": "assets/characters/quilt-saved-grooming.webp",
+    "asset": "assets/characters/quilt-saved-grooming.webp",
+    "quality": 96,
+    "dimensions": [
+      192,
+      192
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 69320,
+    "original_sha256": "b20e1a9e62558463f033ebb7bc61bcf1f7d14cb5239d3df51356c377f90901b1",
+    "shipped_bytes": 25936,
+    "shipped_sha256": "de274bd0313898b5dcd92b8619c80e4271edd1154d944bb2beefbac36ff26269",
+    "psnr_db": 32.962
+  },
+  {
+    "original_asset": "assets/characters/onboarding-payday-westley.webp",
+    "asset": "assets/characters/onboarding-payday-westley.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alpha_exact": true,
+    "original_bytes": 1494624,
+    "original_sha256": "2b18793b644818cb32a6b7c9cf4bfccb3e5a2c7b4d6772d5d2bf91feb541a839",
+    "shipped_bytes": 486716,
+    "shipped_sha256": "8e1433a73ee83ad84d3bc19a38d8828a8bbe9b9e239c0f4762484e0d7ff09b0a",
+    "psnr_db": 35.613
+  },
+  {
+    "original_asset": "assets/characters/plan-basic-daddy.webp",
+    "asset": "assets/characters/plan-basic-daddy.webp",
+    "quality": 96,
+    "dimensions": [
+      512,
+      512
+    ],
+    "mode": "RGBA",
+    "alpha_exact": true,
+    "original_bytes": 344324,
+    "original_sha256": "b97a44c1d7895a6a142cb37f9c32a73cee6a7684733416f7e2b2683e830ecba5",
+    "shipped_bytes": 130716,
+    "shipped_sha256": "e3af38ead32ed48c0f5a583ea3fd1fa5ee03fb888054fa4bed1ee7d455091f74",
+    "psnr_db": 32.141
+  },
+  {
+    "original_asset": "assets/characters/home-bills-westley.webp",
+    "asset": "assets/characters/home-bills-westley.webp",
+    "quality": 96,
+    "dimensions": [
+      512,
+      512
+    ],
+    "mode": "RGBA",
+    "alpha_exact": true,
+    "original_bytes": 233034,
+    "original_sha256": "760c925e594948146e6fece3360c31a3bd23270f5040868fc7815569fa5cc0f7",
+    "shipped_bytes": 98336,
+    "shipped_sha256": "79ce7b6ad8a79fc1e474f9bd2ef7139a418aff84fe055635bc1165eb3055381e",
+    "psnr_db": 35.531
+  },
+  {
+    "original_asset": "assets/characters/manual-mode-tate-convertible.webp",
+    "asset": "assets/characters/manual-mode-tate-convertible.webp",
+    "quality": 96,
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2069888,
+    "original_sha256": "133c8d5bf3bb896e792a77f7fc49dc2d3da2258fef5524919e61a6c5a17f7ca1",
+    "shipped_bytes": 560524,
+    "shipped_sha256": "a45960eebc9c9140ef23e60a9b0cc2627fbdb7f679f557a92a8843af2c4e7db4",
+    "psnr_db": 38.027
+  },
+  {
+    "original_asset": "assets/characters/annie-welcome-home-autumn.webp",
+    "asset": "assets/characters/annie-welcome-home-autumn.webp",
+    "quality": 98,
+    "dimensions": [
+      1672,
+      941
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2557012,
+    "original_sha256": "533a317011b6a4ca4e706d5ac2b2bdcefa43b0caed0ea3e08d5274d63ca9c957",
+    "shipped_bytes": 839062,
+    "shipped_sha256": "1fde7490911f6d184bcf6dce82554af009417d87850d79abcd37abc64ab411b0",
+    "psnr_db": 33.131
+  },
+  {
+    "original_asset": "assets/characters/spa-chapo-cookie-cleanup.webp",
+    "asset": "assets/characters/spa-chapo-cookie-cleanup.webp",
+    "quality": 98,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2425914,
+    "original_sha256": "b3ce2ffdb9b7912d36795737ce344c6a051a2eb55bb6ffe23d28a35063c0880e",
+    "shipped_bytes": 784346,
+    "shipped_sha256": "fa04716ef568d08c5239ff36891bb80b7786cba119a7043a2b7040fcba228d24",
+    "psnr_db": 33.543
+  },
+  {
+    "original_asset": "assets/characters/home-payoff-methods-westley.webp",
+    "asset": "assets/characters/home-payoff-methods-westley.webp",
+    "quality": 96,
+    "dimensions": [
+      512,
+      512
+    ],
+    "mode": "RGBA",
+    "alpha_exact": true,
+    "original_bytes": 338000,
+    "original_sha256": "921f4d8babd2912253d52fcc9431fea54d86e4bd1d1bae22d6e90a79c360b0ad",
+    "shipped_bytes": 138346,
+    "shipped_sha256": "acb93c514c5510e0c2c55942efe06c886594849b18d008d6d66f60106659a44f",
+    "psnr_db": 32.033
+  },
+  {
+    "original_asset": "assets/characters/spa-bobbie-jacuzzi.webp",
+    "asset": "assets/characters/spa-bobbie-jacuzzi.webp",
+    "quality": 98,
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2312374,
+    "original_sha256": "7392057e8787b6fcef05b4fff3072a8cab06305bc91e3916e29e61f750dc0b24",
+    "shipped_bytes": 765828,
+    "shipped_sha256": "91b67c30ccfe3070dcd8c45c25345ea3c5aa5e078635d27063ec8ab081472c30",
+    "psnr_db": 34.376
+  },
+  {
+    "original_asset": "assets/characters/bobbie-smart-mirror.webp",
+    "asset": "assets/characters/bobbie-smart-mirror.webp",
+    "quality": 98,
+    "dimensions": [
+      1199,
+      1312
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 1964992,
+    "original_sha256": "75a9ff97ec16067cb58bbb804110a14e4992698cddd3e7d96c7dec0e1dace46b",
+    "shipped_bytes": 615398,
+    "shipped_sha256": "9535e30753ae9afc9fff0f9b0507018df88394ce2e62050caf2bace5089117dc",
+    "psnr_db": 37.665
+  },
+  {
+    "original_asset": "assets/characters/annie-welcome-home-spring.webp",
+    "asset": "assets/characters/annie-welcome-home-spring.webp",
+    "quality": 98,
+    "dimensions": [
+      1672,
+      941
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2541290,
+    "original_sha256": "47372e23899cc35f4a8fae4013b6ace477cca1a83d17d2a0138cd77f14436e8a",
+    "shipped_bytes": 824452,
+    "shipped_sha256": "2b32dada70460a16c1bea103185db68e726936eff2a1fa796811827cef4e9138",
+    "psnr_db": 33.447
+  },
+  {
+    "original_asset": "assets/characters/showing-up-counts-westley-tate.jpg",
+    "asset": "assets/characters/showing-up-counts-westley-tate.webp",
+    "quality": 96,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 639576,
+    "original_sha256": "24e82bfdd62f4ec9b581227c46434e4b0e193d302ce9f3e802db02ef2732e17c",
+    "shipped_bytes": 486764,
+    "shipped_sha256": "313d3a905811c890aa91c86667d10d141b799e42c35fa27c923d051800d0899d",
+    "psnr_db": 41.611
+  },
+  {
+    "original_asset": "assets/characters/bobbie-premium-clubhouse.webp",
+    "asset": "assets/characters/bobbie-premium-clubhouse.webp",
+    "quality": 96,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2334564,
+    "original_sha256": "612f518af55c0b0ada296e2a92a9105ccfdd8cdf2265067580ce0594848ffdf3",
+    "shipped_bytes": 667348,
+    "shipped_sha256": "1fd8310662f35aeb4ff0568b2e425e8858bd77deacbfe1af57b21ae093b34f2e",
+    "psnr_db": 34.521
+  },
+  {
+    "original_asset": "assets/characters/westley-frightened-with-em.jpg",
+    "asset": "assets/characters/westley-frightened-with-em.webp",
+    "quality": 96,
+    "dimensions": [
+      1122,
+      1402
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 418949,
+    "original_sha256": "4733cd9f3e0606b0180649a979ca201b6a3a9c4fa8c69711e9c0a4629d4e3aeb",
+    "shipped_bytes": 299740,
+    "shipped_sha256": "ea136ea4ed4b3563d1b5e8de1882b203ac717a4de74965f310e43c8e99b29ef7",
+    "psnr_db": 44.413
+  },
+  {
+    "original_asset": "assets/characters/feature-first-win.webp",
+    "asset": "assets/characters/feature-first-win.webp",
+    "quality": 98,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2311466,
+    "original_sha256": "31d3405ff16d3546928157df80fca800a21f61b45ed763a22c1597420bff4bf3",
+    "shipped_bytes": 761660,
+    "shipped_sha256": "8e48bbf873c7d0c2d708b8b161df049a12f7d42daa78f507cfbf8edf41dfefc7",
+    "psnr_db": 35.196
+  },
+  {
+    "original_asset": "assets/characters/annie-welcome-home-winter-holidays.webp",
+    "asset": "assets/characters/annie-welcome-home-winter-holidays.webp",
+    "quality": 100,
+    "dimensions": [
+      1672,
+      941
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2688846,
+    "original_sha256": "ccbbc45c1d8f6f2aaf0948d017f960221cb58177359d226d5efe305cf10dab6f",
+    "shipped_bytes": 976582,
+    "shipped_sha256": "9a54934df444b3873589fe827760701249a3bff5f60bb654e33311f324ad1752",
+    "psnr_db": 33.051
+  },
+  {
+    "original_asset": "assets/characters/IMG_3610.webp",
+    "asset": "assets/characters/IMG_3610.webp",
+    "quality": 96,
+    "dimensions": [
+      556,
+      485
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 338354,
+    "original_sha256": "683821fda653d58e8ce499f95d063be22212f451be71c326dcc9b70610aa77c4",
+    "shipped_bytes": 101168,
+    "shipped_sha256": "24e9ab6aad87a9c5ea4fa25cc100176dbb42bf8f4c43ffd6d62d2e3c02249599",
+    "psnr_db": 41.488
+  },
+  {
+    "original_asset": "assets/characters/spa-glamour-and-tate.webp",
+    "asset": "assets/characters/spa-glamour-and-tate.webp",
+    "quality": 98,
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2484812,
+    "original_sha256": "128f139a16d5ac0f6fc3d42981d96ed3cab776ef10cccfe217a0bc6567b358f8",
+    "shipped_bytes": 829138,
+    "shipped_sha256": "bf7eed0d883fe9376f2c542b39c4d9abd16573d2cd4441b3d12019c69f755580",
+    "psnr_db": 33.7
+  },
+  {
+    "original_asset": "assets/characters/feature-payment-history.webp",
+    "asset": "assets/characters/feature-payment-history.webp",
+    "quality": 98,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2155564,
+    "original_sha256": "c8b19b143a96ee7a72b7c7ecb4ec3e0682a0d32299c7acdba567f0cbd1607e9b",
+    "shipped_bytes": 703104,
+    "shipped_sha256": "cd1102e2b00d871f6efcabf523d32e82358b9b4d32ca86b0656e06aec35289f9",
+    "psnr_db": 35.992
+  },
+  {
+    "original_asset": "assets/characters/feature-quiet-mode.webp",
+    "asset": "assets/characters/feature-quiet-mode.webp",
+    "quality": 98,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2172572,
+    "original_sha256": "f4d8184b4858478b6e46e0ff477f5d44c0b623254b4a15c33ef687b50d31a926",
+    "shipped_bytes": 689472,
+    "shipped_sha256": "d99e15381f140335c33c06832576dc2caa0a341181370db618f2edad5d5993ec",
+    "psnr_db": 35.763
+  },
+  {
+    "original_asset": "assets/characters/spa-westley-secret.webp",
+    "asset": "assets/characters/spa-westley-secret.webp",
+    "quality": 98,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2170984,
+    "original_sha256": "33c772bf4a7efddcba271a78019e63c677466469e48ea6697d2de84f0341a039",
+    "shipped_bytes": 683618,
+    "shipped_sha256": "66bc879b26fb11d836beed6a783f000cfe15dfe30a7be71c29107b4257262569",
+    "psnr_db": 35.271
+  },
+  {
+    "original_asset": "assets/characters/sample-bills-westley-mailman.webp",
+    "asset": "assets/characters/sample-bills-westley-mailman.webp",
+    "quality": 96,
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2079006,
+    "original_sha256": "1c4cb7e0babd2f3ec110fc9cd9a3642d9fd4bfb86d53675441c436d9363bad69",
+    "shipped_bytes": 561504,
+    "shipped_sha256": "bde1d90efc7b2d2d9c9685c912de8dec23c047a207b875b92d1d98d2db31e92b",
+    "psnr_db": 37.891
+  },
+  {
+    "original_asset": "assets/characters/em-wild-turkeys-painting.jpg",
+    "asset": "assets/characters/em-wild-turkeys-painting.webp",
+    "quality": 96,
+    "dimensions": [
+      1448,
+      1086
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 841110,
+    "original_sha256": "ad7b6cc19a94c8650a4b94bde6e1fd45fc519fc02b4d5340a123c5d9b2785087",
+    "shipped_bytes": 687548,
+    "shipped_sha256": "c489afa84dd3ba26e5a611a2d9f02d053ba44c326c1a1d2f0e5b056652b1bbce",
+    "psnr_db": 38.939
+  },
+  {
+    "original_asset": "assets/categories/electricity.jpg",
+    "asset": "assets/categories/electricity.webp",
+    "quality": 96,
+    "dimensions": [
+      627,
+      627
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 201726,
+    "original_sha256": "091bd905057015bbc790b49027998ca6e34845a557eaffc0f6327407d26db433",
+    "shipped_bytes": 174138,
+    "shipped_sha256": "1d671ef110052e5d6e48a5d37d0224c11a1290ac1d0913853174944067bf42bd",
+    "psnr_db": 33.428
+  },
+  {
+    "original_asset": "assets/categories/gas-bill.jpg",
+    "asset": "assets/categories/gas-bill.webp",
+    "quality": 96,
+    "dimensions": [
+      627,
+      627
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 208357,
+    "original_sha256": "3193b5e02eab4459bb7886eefad387d291c6c5f441e2c76a358e4aa1951c4a19",
+    "shipped_bytes": 170758,
+    "shipped_sha256": "63f379298f5706ee9c54d7f4c7337db41d5c8a661b3ed5943e640113d9a48700",
+    "psnr_db": 32.751
+  },
+  {
+    "original_asset": "assets/categories/water.jpg",
+    "asset": "assets/categories/water.webp",
+    "quality": 96,
+    "dimensions": [
+      627,
+      627
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 227002,
+    "original_sha256": "3d744b99011d262404a25aa4287df84bcd014a8ade7c0b39e26aa760282a5ac6",
+    "shipped_bytes": 197800,
+    "shipped_sha256": "8debe8bb9e4704aaa3f0c6bbf5839da26039f43be59f094e77b059f8fbebeee3",
+    "psnr_db": 32.857
+  },
+  {
+    "original_asset": "assets/library/westley-reading-em.webp",
+    "asset": "assets/library/westley-reading-em.webp",
+    "quality": 98,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 1983246,
+    "original_sha256": "30f6dd77393ed7ac57580ecaefa453d284f4e333200286b6712231849666a2f0",
+    "shipped_bytes": 636412,
+    "shipped_sha256": "c65b00a9a350943a123862d181e5b1ee969f191518db67a6a09d00f27e17bfae",
+    "psnr_db": 38.762
+  },
+  {
+    "original_asset": "assets/library/annie-reading-em.webp",
+    "asset": "assets/library/annie-reading-em.webp",
+    "quality": 98,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2119802,
+    "original_sha256": "b34083eabe833c0e56302ed17c6ecad2040f4830138f2a527ba932150fdc6415",
+    "shipped_bytes": 675570,
+    "shipped_sha256": "ac0962c28ba8c4b0884a83bdb3f97f1f84da5634bf2ee1edcccf4eb91f8a22df",
+    "psnr_db": 36.892
+  },
+  {
+    "original_asset": "assets/library/chapo-reading-em.webp",
+    "asset": "assets/library/chapo-reading-em.webp",
+    "quality": 98,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 1890730,
+    "original_sha256": "37907d53563145546a0c19ecf462d4dd2574492714015ca1caaac817e9ab2226",
+    "shipped_bytes": 577236,
+    "shipped_sha256": "7e8bbd85e7809da9da2ad18f227533930945e1a5d2ec58dd36c2cdb0938c4e1a",
+    "psnr_db": 38.242
+  },
+  {
+    "original_asset": "assets/library/daddy-reading-em.webp",
+    "asset": "assets/library/daddy-reading-em.webp",
+    "quality": 98,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2071764,
+    "original_sha256": "3e0e6c557426b0d148e63058fbf3516a4d92b26d31b4777f904a8ba879627182",
+    "shipped_bytes": 649800,
+    "shipped_sha256": "c4699aa0ba7d751cea397a32b6e8e6c09e43ff1f4e760e0777f35d7757f06f15",
+    "psnr_db": 38.38
+  },
+  {
+    "original_asset": "assets/library/tate-reading-em.webp",
+    "asset": "assets/library/tate-reading-em.webp",
+    "quality": 98,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 1961896,
+    "original_sha256": "e797e1aed0dcd9d2de5f1eba7e77a0d91e56e6d2db9d0906f6607db03034a7e2",
+    "shipped_bytes": 604338,
+    "shipped_sha256": "2838c09fd40a3b2f9caf268527063dc563b17584d04c1959153c71deea10ee87",
+    "psnr_db": 39.387
+  },
+  {
+    "original_asset": "assets/library/bobbie-reading-em.webp",
+    "asset": "assets/library/bobbie-reading-em.webp",
+    "quality": 98,
+    "dimensions": [
+      1312,
+      1199
+    ],
+    "mode": "RGB",
+    "alpha_exact": false,
+    "original_bytes": 2213660,
+    "original_sha256": "31960ab6a732e1ba016cf4b0491980f2dbbd21d293beed386d2925b787f2605f",
+    "shipped_bytes": 720842,
+    "shipped_sha256": "1bddd4f4e571068abf5d4b466854cf7d2164dd6a9a502bfd766999e2879c85a6",
+    "psnr_db": 34.608
+  }
+]

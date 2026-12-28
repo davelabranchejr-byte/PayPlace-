@@ -128,7 +128,7 @@ test('both keepsakes open uncropped from their positions on one family wall', as
     assert.equal(r.root.findByType('Modal').props.visible,false);
     await act(()=>turkeys.props.onPress());
     const painting=r.root.findByProps({testID:'wild-turkeys-full'});
-    assert.equal(painting.props.source,'em-wild-turkeys-painting.jpg');
+    assert.equal(painting.props.source,'em-wild-turkeys-painting.webp');
     assert.equal(painting.props.resizeMode,'contain');
     await act(()=>r.root.findByType('Modal').props.onRequestClose());
     assert.equal(r.root.findByType('Modal').props.visible,false);

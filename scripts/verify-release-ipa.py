@@ -36,6 +36,9 @@ def verify_ipa(path, expected_build, expected_version):
         for required in ("_CodeSignature/CodeResources", "embedded.mobileprovision", info.get("CFBundleExecutable", "")):
             if not required or main + required not in names:
                 raise ValueError(f"Missing signed app file {required!r}")
+        forbidden_ocr = ("latinocrresources", "rnmlkit", "googlemlkit", "mlkittextrecognition", "mlkitvision")
+        if any(name.startswith(main) and any(token in name.lower() for token in forbidden_ocr) for name in names):
+            raise ValueError("Unexpected bundled ML Kit OCR resources in Apple Vision candidate")
         bad_member = archive.testzip()
         if bad_member:
             raise ValueError(f"Corrupt archive member: {bad_member}")

@@ -8,10 +8,10 @@ import { Text } from './Privacy';
 import { payplaceColors } from './brand';
 import { NEIGHBORHOOD_DESTINATIONS, PRIMARY_DESTINATIONS, primaryDestination } from './neighborhood-destinations.mjs';
 
-const atlas = require('../assets/characters/neighborhood-building-tabs.png');
-const bills = require('../assets/characters/nav-post-office.png');
-const debt = require('../assets/characters/nav-debt-climb.png');
-const spa = require('../assets/characters/em-spa-building.png');
+const atlas = require('../assets/characters/neighborhood-building-tabs.jpg');
+const bills = require('../assets/characters/nav-post-office.webp');
+const debt = require('../assets/characters/nav-debt-climb.webp');
+const spa = require('../assets/characters/em-spa-building.webp');
 const atlasSize = artworkDimensions(atlas) || {width:1983,height:793};
 const cellWidth = atlasSize.width / 5;
 const cellHeight = atlasSize.height / 2;
@@ -21,10 +21,10 @@ export const spaPorchArtwork = {
 };
 
 export function buildingArtwork(id) {
-  if (id === 'Lighthouse') return require('../assets/characters/lighthouse-wyatt.png');
+  if (id === 'Lighthouse') return require('../assets/characters/lighthouse-wyatt.webp');
   if (id === 'Neighborhood') id = 'Home';
   const place = NEIGHBORHOOD_DESTINATIONS.find(item => item.id === id);
-  if (id === 'Billiam') return require('../assets/characters/billiam-mailbox.png');
+  if (id === 'Billiam') return require('../assets/characters/billiam-mailbox.webp');
   if (id === 'Bills') return bills;
   if (id === 'Debt') return debt;
   if (id === 'Spa') return spa;
@@ -43,7 +43,7 @@ const menuArtwork = {
   Home: require('../assets/characters/map-menu-home.jpg'),
   Finances: require('../assets/characters/map-menu-finances.jpg'),
   Budget: require('../assets/characters/map-menu-budget.jpg'),
-  Bills: require('../assets/characters/billiam-canonical.png'),
+  Bills: require('../assets/characters/billiam-canonical.webp'),
 };
 const tabColors = { Home: payplaceColors.purple, Finances: payplaceColors.coral, Budget: payplaceColors.yellow, Bills: payplaceColors.turquoise };
 export function NeighborhoodMenu({ current, switchTab, actions }) {

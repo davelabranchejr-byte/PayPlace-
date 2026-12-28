@@ -6,16 +6,16 @@ import { paydaySnapshot, moneyCents, canUndoPayment, quietSettings } from './lau
 import PayPlaceBrand from './PayPlaceBrand';
 import { artworkRatio } from './artwork-ratio';
 export const essentialsArtwork = {
-  payday:require('../assets/characters/feature-until-payday.png'),
-  history:require('../assets/characters/feature-payment-history.png'),
-  firstWin:require('../assets/characters/feature-first-win.png'),
-  quiet:require('../assets/characters/feature-quiet-mode.png'),
+  payday:require('../assets/characters/feature-until-payday.webp'),
+  history:require('../assets/characters/feature-payment-history.webp'),
+  firstWin:require('../assets/characters/feature-first-win.webp'),
+  quiet:require('../assets/characters/feature-quiet-mode.webp'),
 };
 const captions={payday:['Until next payday','Bills, groceries, gas, and what remains.'],history:['Undo & payment history','Correct a recorded payment or undo a mistake.'],firstWin:['Your first win with Annie','One payday. One bill. One useful next step.'],quiet:['Quiet Mode','Your reminders, your pace, your privacy.']};
 const tileColors={payday:{backgroundColor:'#FFE34F',borderColor:'#E5B900',color:'#0B1F40'},history:{backgroundColor:'#7842D2',borderColor:'#6027B8',color:'#FFFFFF'},firstWin:{backgroundColor:'#FF7EB5',borderColor:'#E64D92',color:'#0B1F40'},quiet:{backgroundColor:'#42D8CE',borderColor:'#16AAA0',color:'#0B1F40'}};
 const panelArtwork = {
-  history: require('../assets/characters/header-bills-billiam-westley.png'),
-  quiet: require('../assets/characters/header-calm-bobbie-yoga.png'),
+  history: require('../assets/characters/header-bills-billiam-westley.webp'),
+  quiet: require('../assets/characters/header-calm-bobbie-yoga.webp'),
 };
 export function FeatureArtwork({source,style,testID,resizeMode='contain'}) {
   const [bounds,setBounds]=useState({width:0,height:0});

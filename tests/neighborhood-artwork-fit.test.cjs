@@ -31,13 +31,13 @@ function harness(hour=12, motionEnabled=false, date = new Date(2026,9,15,hour), 
     if (dep === './MascotTouchable') return { MascotTouchable: 'TouchableOpacity', MascotPressable: 'Pressable' };
     if (dep === './Encouragement') return { EncouragementSpot: () => null };
       if(dep==='react')return React;
-      if(dep==='@expo/vector-icons')return {Ionicons:'Ionicons'};
+      if (dep === '@expo/vector-icons/Ionicons') return 'Ionicons';
       if(dep==='react-native')return ui;
       if(dep==='expo-video')return {VideoView:'VideoView',useVideoPlayer:()=>({status:'loading',addListener:()=>({remove(){}}),pause(){}})};
       if(dep==='./Privacy')return {Text:'Text'};
       if(dep==='./useNeighborhoodClock')return {__esModule:true,default:()=>date};
       if(dep==='./neighborhood-time.mjs')return {neighborhoodWelcomeTheme:runtime.welcomeTheme??(()=> 'halloween'),isNeighborhoodNight:()=>hour>=18||hour<6,neighborhoodSeasonalCameos:seasonalCameos,neighborhoodWelcomeLocations:require("../src/neighborhood-time.mjs").neighborhoodWelcomeLocations};
-      if(dep.endsWith('.png')||dep.endsWith('.jpeg')||dep.endsWith('.jpg')||dep.endsWith('.mp4'))return dep;
+      if((dep.endsWith('.png')||dep.endsWith('.webp'))||dep.endsWith('.jpeg')||dep.endsWith('.jpg')||dep.endsWith('.mp4'))return dep;
       if(dep.endsWith('.mjs'))return require(path.resolve(path.dirname(file),dep));
       if(dep.startsWith('./'))return load(dep.slice(2)+'.js');
       throw new Error('Unexpected dependency '+dep);
@@ -73,13 +73,13 @@ for(const hour of [12,23])test(`all new artwork fits measured phone frames at ${
         assert.equal(image.props.resizeMode,'contain','all edges of the source remain visible');
         assert.equal(flatten(frame.props.style).overflow,'hidden');
         if (id === 'neighborhood-panorama-artwork') {
-          assert.equal(image.props.source, `../assets/characters/neighborhood-panorama-${hour >= 18 ? 'night' : 'day'}.png`);
+          assert.equal(image.props.source, `../assets/characters/neighborhood-panorama-${hour >= 18 ? 'night' : 'day'}.jpg`);
           assert.equal(flatten(frame.props.style).width,width,'the complete scene is wider than the viewport');
         }
         if (id === 'bank-tab-artwork') {
           const badge = frame.findAllByType('Image').find(node => node.props.source === '../assets/branding/payplace-icon.png');
           assert.ok(badge, 'bank facade uses the locked PayPlace logo');
-          assert.equal(image.props.source, '../assets/characters/nav-plaid-bank-blank-sign.png');
+          assert.equal(image.props.source, '../assets/characters/nav-plaid-bank-blank-sign.webp');
           const sign = frame.findAllByType('View').find(node => node.props.pointerEvents === 'none').props.style;
           assert.equal(sign.left, (width - height) / 2 + height * 0.426);
           assert.equal(sign.top, height * 0.23);

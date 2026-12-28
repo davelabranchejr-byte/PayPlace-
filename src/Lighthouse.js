@@ -33,9 +33,9 @@ export default function Lighthouse({ finance, sample, status, plusAccess, onOpen
     <Text accessibilityRole="header" style={s.title}>Wyatt & Tomas’s Lighthouse</Text>
     <Text style={s.body}>A little piece of Heaven, together. A steady light for the days when money feels rough.</Text>
     <View style={[s.keepers, stacked && { flexDirection: 'column' }]}>
-      <View style={[s.keeper, stacked && s.stackedKeeper]}><FittedArtwork source={require('../assets/characters/lighthouse-wyatt.png')} aspectRatio={1199/1312} accessibilityLabel="Wyatt, an old Westie from New Hampshire, keeping the lighthouse" />
+      <View style={[s.keeper, stacked && s.stackedKeeper]}><FittedArtwork source={require('../assets/characters/lighthouse-wyatt.webp')} aspectRatio={1199/1312} accessibilityLabel="Wyatt, an old Westie from New Hampshire, keeping the lighthouse" />
         <Text style={s.name}>Wyatt · Lighthouse keeper</Text><Text style={s.body}>A New Hampshire gentleman who loved a Dunkin’ run—because it meant a car ride.</Text></View>
-      <View style={[s.keeper, stacked && s.stackedKeeper]}><FittedArtwork source={require('../assets/characters/lighthouse-tomas.png')} aspectRatio={1199/1312} accessibilityLabel="Tomas, a grey and black tabby from Newark, beside the lighthouse" />
+      <View style={[s.keeper, stacked && s.stackedKeeper]}><FittedArtwork source={require('../assets/characters/lighthouse-tomas.webp')} aspectRatio={1199/1312} accessibilityLabel="Tomas, a grey and black tabby from Newark, beside the lighthouse" />
         <Text style={s.name}>Tomas · Harbor lookout</Text><Text style={s.body}>From the mean streets of Newark, NJ. Watching the horizon beside his brother.</Text></View>
     </View>
     {plusAccess && <View style={s.card}><Text style={s.heading}>Fee refund follow-ups</Text><Text style={s.body}>{refundDue ? 'A gentle reminder: '+refundDue+' refund request(s) are ready for a follow-up.' : 'Your fee refund tracker is here whenever you need it.'}</Text><Pressable accessibilityRole="button" style={s.button} onPress={onFeeRefunds}><Text style={s.buttonText}>Open Fee Refund Request</Text></Pressable></View>}

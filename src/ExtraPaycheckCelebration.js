@@ -4,7 +4,7 @@ import { AccessibilityInfo, Animated, Image, ScrollView, StyleSheet, View } from
 import { PrivacyContext, Text } from "./Privacy";
 import { treatFlight, TREAT_SIZE } from './treat-flight.mjs';
 
-const artwork = require("../assets/characters/extra-paycheck-chapo-treat-rain.png");
+const artwork = require("../assets/characters/extra-paycheck-chapo-treat-rain.webp");
 const treats = ["🍪", "🐟", "🍪", "🦴", "🍪", "🐟", "🍪", "🦴"];
 export default function ExtraPaycheckCelebration({ event, onPlan, onDismiss }) {
   const [reduceMotion, setReduceMotion] = useState(true);
