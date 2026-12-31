@@ -36,3 +36,19 @@ export function scheduleNeighborhoodCountdown(target, run, clock = {now:Date.now
   },Math.max(0,target-TATE_COUNTDOWN_MS-now));
   return ()=>clock.cancel(task);
 }
+
+
+// The approved vertical film includes the complete five-second prelude and
+// ten-second sock drop. Start it at :45 so the first burst lands at midnight.
+export const JUBILEE_FILM_LEAD_MS = 15000;
+export function jubileeFilmOffsetSeconds(deadline, now = Date.now()) {
+  if (!Number.isFinite(deadline)) return 0;
+  return Math.max(0, (now - (deadline - JUBILEE_FILM_LEAD_MS)) / 1000);
+}
+export function scheduleNeighborhoodFilm(target, run, clock = {now:Date.now,schedule:setTimeout,cancel:clearTimeout}) {
+  if (!Number.isFinite(target) || clock.now() > target) return () => {};
+  const task = clock.schedule(() => {
+    if (clock.now() >= target - JUBILEE_FILM_LEAD_MS && clock.now() <= target + 15000) run(target);
+  }, Math.max(0, target - JUBILEE_FILM_LEAD_MS - clock.now()));
+  return () => clock.cancel(task);
+}

@@ -4,7 +4,7 @@ import { AccessibilityInfo, Animated, AppState, Easing, Image, Pressable, Scroll
 import Ionicons from '@expo/vector-icons/Ionicons';
 import FittedArtwork from './FittedArtwork';
 import NeighborhoodJubilee, { TateBasketDrop, TatePrelude, TATE_PRELUDE_MS } from './NeighborhoodJubilee';
-import { neighborhoodFireworksWindow, neighborhoodMidnight, scheduleNeighborhoodCountdown, TATE_COUNTDOWN_MS } from './neighborhood-fireworks.mjs';
+import { neighborhoodFireworksWindow, neighborhoodMidnight, scheduleNeighborhoodCountdown, scheduleNeighborhoodFilm, TATE_COUNTDOWN_MS } from './neighborhood-fireworks.mjs';
 import { Text } from './Privacy';
 import { isNeighborhoodNight, neighborhoodSeasonalCameos, neighborhoodWelcomeTheme } from './neighborhood-time.mjs';
 import { daytimeCameoChance, eveningCameoChance, SMORES_DISPLAY_MS, SNOWMAN_BUILD_DISPLAY_MS, SANTA_PORTRAITS_DISPLAY_MS } from './neighborhood-street-cameos.mjs';
@@ -502,9 +502,14 @@ function LivingNeighborhoodScene({ reduceAnimation = false, paused = false, onOp
   const failJubilee=useCallback(()=>{setJubileeError(true);stopJubilee();},[stopJubilee]);
   const startJubilee=useCallback((music,target=null)=>{
     setJubileeError(false);
+    if (!reduce) {
+      if (target!==null) lastCelebratedMidnight=target;
+      setJubilee({stage:'film',music,deadline:target,live:target!==null});
+      return;
+    }
     const deadline=target??(Date.now()+TATE_COUNTDOWN_MS+TATE_PRELUDE_MS);
     setJubilee({stage:target===null?'prelude':'basket',music,deadline,live:target!==null});
-  },[]);
+  },[reduce]);
   const scroll = useRef(null);
   const [viewportWidth, setViewportWidth] = useState(0);
   const offset = useRef(0);
@@ -536,13 +541,14 @@ function LivingNeighborhoodScene({ reduceAnimation = false, paused = false, onOp
   },[jubileeAllowed,stopJubilee]);
   useEffect(()=>{
     if(midnight===null)return;
-    return scheduleNeighborhoodCountdown(midnight, timestamp=>{
+    const schedule=reduce?scheduleNeighborhoodCountdown:scheduleNeighborhoodFilm;
+    return schedule(midnight, timestamp=>{
       if(AppState.currentState!=='active'||lastCelebratedMidnight===timestamp)return;
       startJubilee(musicPreference.current,timestamp);
     }, {now:Date.now,schedule:setTimeout,cancel:clearTimeout});
-  },[midnight,startJubilee]);
+  },[midnight,reduce,startJubilee]);
   useEffect(()=>{
-    if(midnight===null)return;
+    if(midnight===null||!reduce)return;
     const start=midnight-TATE_COUNTDOWN_MS-TATE_PRELUDE_MS;
     const now=Date.now();
     if(now>=midnight-TATE_COUNTDOWN_MS)return;
@@ -552,7 +558,7 @@ function LivingNeighborhoodScene({ reduceAnimation = false, paused = false, onOp
         {stage:'prelude',music:musicPreference.current,deadline:midnight,live:true});
     },Math.max(0,start-now));
     return ()=>clearTimeout(timer);
-  },[midnight]);
+  },[midnight,reduce]);
   useEffect(()=>{
     if(!jubileeAllowed||jubilee?.stage!=='prelude')return;
     const deadline=jubilee.deadline;
@@ -703,11 +709,11 @@ function LivingNeighborhoodScene({ reduceAnimation = false, paused = false, onOp
   </ScrollView>
   </View>
   {jubileeAllowed && jubilee?.stage==='prelude' && <TatePrelude deadline={jubilee.deadline} onStop={stopJubilee} motion={!reduce}/>}
-  {jubileeAllowed && jubilee?.stage==='fireworks' &&
-    <NeighborhoodJubilee motion={!reduce} withMusic={jubilee.music} onStop={stopJubilee} onError={failJubilee} />}
+  {jubileeAllowed && (jubilee?.stage==='fireworks'||jubilee?.stage==='film') &&
+    <NeighborhoodJubilee motion={!reduce} withMusic={jubilee.music} deadline={jubilee.stage==='film'?jubilee.deadline:null} onStop={stopJubilee} onError={failJubilee} />}
   {jubileeAllowed && jubileeWindow && <View style={s.jubileeControls}>
     <Text style={s.jubileeHint}>{jubileeWindow==='midnight'
-      ? 'Tate’s sock basket countdown begins ten seconds before midnight. Keep the map open.' : 'Happy New Year from PayPlace Lane.'}</Text>
+      ? 'The New Year show begins fifteen seconds before midnight. Keep the map open.' : 'Happy New Year from PayPlace Lane.'}</Text>
     {!reduce && <Pressable accessibilityRole="switch" accessibilityState={{checked:jubileeMusic}}
       accessibilityLabel="New Year fireworks music" onPress={()=>setJubileeMusic(value=>!value)} style={s.jubileeButton}>
       <Text style={s.jubileeLabel}>{jubileeMusic?'Fireworks music: on':'Fireworks music: off'}</Text>

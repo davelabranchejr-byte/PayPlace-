@@ -480,37 +480,7 @@ test('New Year starts with Tate’s basket, then shows the replay still with Red
   }finally{if(ui)await act(()=>ui.unmount());}
 });
 
-test('New Year countdown starts at 23:59:50 and launches fireworks at midnight with motion enabled',async()=>{
-  const delayed=new Map();let seq=0;
-  let now=new Date(2026,11,31,23,59,49).getTime();
-  class JubileeDate extends Date{static now(){return now;}}
-  const runtime={Date:JubileeDate,setTimeout(fn,ms){delayed.set(++seq,{fn,ms});return seq;},clearTimeout(id){delayed.delete(id);}};
-  const {Panorama}=harness(23,true,new Date(now),()=>[],runtime);
-  let ui;
-  const find=id=>ui.root.findAll(n=>typeof n.type==='string'&&n.props.testID===id)[0];
-  try{
-    await act(()=>{ui=create(React.createElement(Panorama,{mapOnly:true,onOpen(){},sharedWeather:{kind:'clear'}}));});
-    await act(()=>find('neighborhood-panorama-artwork').props.onLayout({nativeEvent:{layout:{width:960,height:640}}}));
-    assert.equal(find('tate-new-year-sock-drop'),undefined);
-    now+=1000;
-    await act(()=>[...delayed.values()].find(x=>x.ms===1000).fn());
-    assert.ok(find('tate-countdown-clock'));
-    assert.ok(find('jubilee-neighbors-gather'));
-    for(const id of ['daddy','westley','chapo','billiam','em','bobbie'])assert.ok(find(`jubilee-neighbor-${id}`));
-    assert.ok(ui.root.findByProps({testID:'jubilee-blanket-daddy'}));
-    assert.ok(ui.root.findByProps({testID:'jubilee-blanket-em'}));
-    assert.equal(find('tate-countdown-clock').findAllByType('Text')[0].props.children,10);
-    assert.equal(find('tate-illuminated-year').findAllByType('Text')[1].props.children,2027);
-    assert.equal(find('neighborhood-fireworks-show'),undefined);
-    now+=10000;
-    await act(()=>[...delayed.values()].find(x=>x.ms===10000).fn());
-    assert.ok(find('neighborhood-fireworks-video'));
-    assert.equal(find('tate-new-year-sock-drop'),undefined);
-    assert.equal(find('jubilee-neighbors-gather'),undefined);
-  }finally{if(ui)await act(()=>ui.unmount());}
-});
-
-test('New Year prelude shows Annie and Tate five seconds before the countdown',async()=>{
+test('New Year plays the approved complete film at 23:59:45 without a second countdown',async()=>{
   const delayed=new Map();let seq=0;
   let now=new Date(2026,11,31,23,59,44).getTime();
   class JubileeDate extends Date{static now(){return now;}}
@@ -521,15 +491,27 @@ test('New Year prelude shows Annie and Tate five seconds before the countdown',a
   try{
     await act(()=>{ui=create(React.createElement(Panorama,{mapOnly:true,onOpen(){},sharedWeather:{kind:'clear'}}));});
     await act(()=>find('neighborhood-panorama-artwork').props.onLayout({nativeEvent:{layout:{width:960,height:640}}}));
-    assert.equal(find('tate-jubilee-prelude'),undefined);
+    assert.equal(find('neighborhood-fireworks-show'),undefined);
     now+=1000;
     await act(()=>[...delayed.values()].find(x=>x.ms===1000).fn());
-    assert.ok(find('tate-jubilee-prelude'));
-    assert.equal(find('tate-countdown-clock'),undefined);
-    now+=5000;
-    await act(()=>[...delayed.values()].find(x=>x.ms===6000).fn());
-    assert.ok(find('tate-countdown-clock'));
+    assert.ok(find('neighborhood-fireworks-video'));
+    assert.equal(find('neighborhood-fireworks-video').props.contentFit,'contain');
     assert.equal(find('tate-jubilee-prelude'),undefined);
+    assert.equal(find('tate-countdown-clock'),undefined);
+    assert.equal(find('tate-new-year-sock-drop'),undefined);
+    assert.equal(find('jubilee-neighbors-gather'),undefined);
+  }finally{if(ui)await act(()=>ui.unmount());}
+});
+
+test('New Year replay begins with the complete selected film',async()=>{
+  const {Panorama}=harness(0,true,new Date(2027,0,1,0,1));
+  let ui;
+  const find=id=>ui.root.findAll(n=>typeof n.type==='string'&&n.props.testID===id)[0];
+  try{
+    await act(()=>{ui=create(React.createElement(Panorama,{mapOnly:true,onOpen(){},sharedWeather:{kind:'clear'}}));});
+    await act(()=>find('neighborhood-fireworks-replay').props.onPress());
+    assert.ok(find('neighborhood-fireworks-video'));
+    assert.equal(find('tate-countdown-clock'),undefined);
   }finally{if(ui)await act(()=>ui.unmount());}
 });
 

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, AppState, Image, Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Text } from './Privacy';
-import { TATE_COUNTDOWN_MS } from './neighborhood-fireworks.mjs';
+import { TATE_COUNTDOWN_MS, jubileeFilmOffsetSeconds } from './neighborhood-fireworks.mjs';
 
 const show = require('../assets/characters/seasonal/new-year-fireworks.mp4');
 const still = require('../assets/characters/seasonal/new-year-fireworks-still.jpg');
@@ -91,7 +91,7 @@ export function TateBasketDrop({ height, width, motion, deadline }) {
   </View>;
 }
 
-function FireworksVideo({ withMusic, onStop, onError }) {
+function FireworksVideo({ withMusic, deadline, onStop, onError }) {
   const [ready,setReady]=useState(false);
   const player=useVideoPlayer(show, p=>{
     p.loop=false;p.muted=!withMusic;p.staysActiveInBackground=false;p.audioMixingMode='mixWithOthers';
@@ -102,7 +102,9 @@ function FireworksVideo({ withMusic, onStop, onError }) {
       if(!mounted)return;
       if(status==='error'){onError();return;}
       if(status!=='readyToPlay'||started||AppState.currentState!=='active')return;
-      started=true;player.muted=!withMusic;setReady(true);player.play();
+      started=true;player.muted=!withMusic;
+      if (Number.isFinite(deadline)) player.currentTime=jubileeFilmOffsetSeconds(deadline);
+      setReady(true);player.play();
     };
     const subscriptions=[
       player.addListener('statusChange',({status})=>listen(status)),
@@ -115,7 +117,7 @@ function FireworksVideo({ withMusic, onStop, onError }) {
       mounted=false;clearTimeout(timeout);subscriptions.forEach(sub=>sub.remove());
       try{player.pause();}catch{/* native view already disposed */}
     };
-  },[onError,onStop,player,withMusic]);
+  },[deadline,onError,onStop,player,withMusic]);
   return <>
     <VideoView testID="neighborhood-fireworks-video" player={player} style={s.showArtwork} contentFit="contain"
       nativeControls={false} playsInline allowsPictureInPicture={false} />
@@ -124,15 +126,16 @@ function FireworksVideo({ withMusic, onStop, onError }) {
   </>;
 }
 
-export default function NeighborhoodJubilee({ motion, withMusic, onStop, onError }) {
+export default function NeighborhoodJubilee({ motion, withMusic, deadline, onStop, onError }) {
   const {width,height}=useWindowDimensions();
-  const filmWidth=Math.min(920,Math.max(120,width-24),Math.max(120,height-180)*(960/864));
+  const aspect=motion?9/16:960/864;
+  const filmWidth=Math.min(920,Math.max(120,width-24),Math.max(120,height-180)*aspect);
   return <Modal animationType="none" transparent visible onRequestClose={onStop}>
     <View style={s.veil} accessibilityViewIsModal testID="neighborhood-fireworks-show">
       <View style={s.card}>
         <Text accessibilityRole="header" style={s.title}>Happy New Year, PayPlace Lane!</Text>
-        <View style={[s.film,{width:filmWidth}]}>
-          {motion ? <FireworksVideo {...{withMusic,onStop,onError}} />
+        <View style={[s.film,{width:filmWidth,aspectRatio:aspect}]}>
+          {motion ? <FireworksVideo {...{withMusic,deadline,onStop,onError}} />
             : <Image testID="neighborhood-fireworks-still" source={still} style={s.showArtwork}
                 accessibilityLabel="A still of the PayPlace Lane New Year celebration" resizeMode="contain" />}
         </View>
@@ -156,7 +159,7 @@ const s=StyleSheet.create({
   card:{width:'100%',maxWidth:920,alignSelf:'center',alignItems:'center',gap:14,
     paddingVertical:16,borderRadius:16,backgroundColor:'#191C35'},
   title:{color:'#FFE4A0',textAlign:'center',fontSize:20,fontWeight:'800',paddingHorizontal:12},
-  film:{width:'100%',aspectRatio:960/864,backgroundColor:'#0D1930'},
+  film:{width:'100%',aspectRatio:9/16,backgroundColor:'#0D1930'},
   showArtwork:{width:'100%',height:'100%'},
   note:{color:'#FFF4D0',textAlign:'center',fontSize:15,paddingHorizontal:12},
   button:{minHeight:44,paddingHorizontal:16,justifyContent:'center',borderRadius:10,backgroundColor:'#563E77'},
