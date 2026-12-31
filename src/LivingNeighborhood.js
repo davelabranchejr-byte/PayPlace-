@@ -3,8 +3,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Easing, Image, Pressable, ScrollView, View, StyleSheet, useWindowDimensions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import FittedArtwork from './FittedArtwork';
-import NeighborhoodJubilee, { TateBasketDrop, TATE_OPENING_MS } from './NeighborhoodJubilee';
-import { neighborhoodFireworksWindow, neighborhoodMidnight, scheduleNeighborhoodMidnight } from './neighborhood-fireworks.mjs';
+import NeighborhoodJubilee, { TateBasketDrop, TatePrelude, TATE_PRELUDE_MS } from './NeighborhoodJubilee';
+import { neighborhoodFireworksWindow, neighborhoodMidnight, scheduleNeighborhoodCountdown, TATE_COUNTDOWN_MS } from './neighborhood-fireworks.mjs';
 import { Text } from './Privacy';
 import { isNeighborhoodNight, neighborhoodSeasonalCameos, neighborhoodWelcomeTheme } from './neighborhood-time.mjs';
 import { daytimeCameoChance, eveningCameoChance, SMORES_DISPLAY_MS, SNOWMAN_BUILD_DISPLAY_MS, SANTA_PORTRAITS_DISPLAY_MS } from './neighborhood-street-cameos.mjs';
@@ -15,7 +15,7 @@ import useNeighborhoodWeather from './useNeighborhoodWeather';
 import TateBasketLift from './TateBasketLift';
 import NeighborhoodStreetWeather from './NeighborhoodStreetWeather';
 import { laneMoon, laneWaterBands, laneWaterSparkles, laneWarmRipples, santaReflectionOpacity } from './neighborhood-night-reflections.mjs';
-import { NeighborhoodCast, NeighborhoodEffects, NeighborhoodWalkers, TownLife } from './NeighborhoodWorld';
+import { JubileeGathering, NeighborhoodCast, NeighborhoodEffects, NeighborhoodWalkers, TownLife } from './NeighborhoodWorld';
 import { isNeighborhoodLeafSeason, neighborhoodResidents, neighborhoodWalkers, neighborhoodWeatherNames, seasonalNeighborhoodWeather } from './neighborhood-world.mjs';
 const laneMoonArtwork = require('../assets/characters/seasonal/lane-night-moon.png');
 const laneNightArtwork = require('../assets/characters/seasonal/lane-night-sky-and-lanterns.png');
@@ -494,15 +494,16 @@ function LivingNeighborhoodScene({ reduceAnimation = false, paused = false, onOp
   const [reduce,setReduce]=useState(true);
   const [active,setActive]=useState(AppState.currentState==='active');
   const [jubilee,setJubilee]=useState(null);
-  const [jubileeMusic,setJubileeMusic]=useState(false);
-  const musicPreference=useRef(false);
+  const [jubileeMusic,setJubileeMusic]=useState(true);
+  const musicPreference=useRef(true);
   musicPreference.current=jubileeMusic;
   const [jubileeError,setJubileeError]=useState(false);
   const stopJubilee=useCallback(()=>setJubilee(null),[]);
   const failJubilee=useCallback(()=>{setJubileeError(true);stopJubilee();},[stopJubilee]);
-  const startJubilee=useCallback((music)=>{
+  const startJubilee=useCallback((music,target=null)=>{
     setJubileeError(false);
-    setJubilee({stage:'basket',music});
+    const deadline=target??(Date.now()+TATE_COUNTDOWN_MS+TATE_PRELUDE_MS);
+    setJubilee({stage:target===null?'prelude':'basket',music,deadline,live:target!==null});
   },[]);
   const scroll = useRef(null);
   const [viewportWidth, setViewportWidth] = useState(0);
@@ -535,18 +536,39 @@ function LivingNeighborhoodScene({ reduceAnimation = false, paused = false, onOp
   },[jubileeAllowed,stopJubilee]);
   useEffect(()=>{
     if(midnight===null)return;
-    return scheduleNeighborhoodMidnight(midnight, timestamp=>{
+    return scheduleNeighborhoodCountdown(midnight, timestamp=>{
       if(AppState.currentState!=='active'||lastCelebratedMidnight===timestamp)return;
-      lastCelebratedMidnight=timestamp;
-      startJubilee(musicPreference.current);
+      startJubilee(musicPreference.current,timestamp);
     }, {now:Date.now,schedule:setTimeout,cancel:clearTimeout});
   },[midnight,startJubilee]);
   useEffect(()=>{
-    if(!jubileeAllowed||jubilee?.stage!=='basket')return;
-    const later=setTimeout(()=>setJubilee(value=>value?.stage==='basket'?{...value,stage:'fireworks'}:value),
-      reduce ? 1350 : TATE_OPENING_MS+150);
+    if(midnight===null)return;
+    const start=midnight-TATE_COUNTDOWN_MS-TATE_PRELUDE_MS;
+    const now=Date.now();
+    if(now>=midnight-TATE_COUNTDOWN_MS)return;
+    const timer=setTimeout(()=>{
+      if(AppState.currentState!=='active'||lastCelebratedMidnight===midnight||Date.now()>=midnight-TATE_COUNTDOWN_MS)return;
+      setJubilee(value=>value?.stage==='basket'||value?.stage==='fireworks'?value:
+        {stage:'prelude',music:musicPreference.current,deadline:midnight,live:true});
+    },Math.max(0,start-now));
+    return ()=>clearTimeout(timer);
+  },[midnight]);
+  useEffect(()=>{
+    if(!jubileeAllowed||jubilee?.stage!=='prelude')return;
+    const deadline=jubilee.deadline;
+    const later=setTimeout(()=>setJubilee(value=>value?.stage==='prelude'&&value.deadline===deadline?{...value,stage:'basket'}:value),Math.max(0,deadline-TATE_COUNTDOWN_MS-Date.now()));
     return ()=>clearTimeout(later);
-  },[jubilee?.stage,jubileeAllowed,reduce]);
+  },[jubileeAllowed,jubilee?.stage,jubilee?.deadline]);
+  useEffect(()=>{
+    if(!jubileeAllowed||jubilee?.stage!=='basket')return;
+    const deadline=jubilee.deadline;
+    const later=setTimeout(()=>{
+      if(AppState.currentState!=='active')return;
+      if(jubilee.live)lastCelebratedMidnight=deadline;
+      setJubilee(value=>value?.stage==='basket'&&value.deadline===deadline?{...value,stage:'fireworks'}:value);
+    },Math.max(0,deadline-Date.now()));
+    return ()=>clearTimeout(later);
+  },[jubilee?.stage,jubilee?.deadline,jubilee?.live,jubileeAllowed]);
   const playing=active&&!reduce&&!reduceAnimation&&!paused&&!jubilee;
   // Leave room for the 44-point map targets, without tying artwork size to text settings.
   const sceneWidth = mapOnly
@@ -564,7 +586,7 @@ function LivingNeighborhoodScene({ reduceAnimation = false, paused = false, onOp
   }, [mapOnly, lighthouseUnread, scrollEnd, sceneWidth, viewportWidth]);
   useEffect(()=>{
     if(jubileeAllowed&&jubilee?.stage==='basket'&&viewportWidth>0){
-      scroll.current?.scrollTo({x:Math.max(0,Math.min(scrollEnd,sceneWidth*.326-viewportWidth/2)),animated:false});
+      scroll.current?.scrollTo({x:Math.max(0,Math.min(scrollEnd,sceneWidth*.42-viewportWidth/2)),animated:false});
     }
   },[jubilee?.stage,jubileeAllowed,sceneWidth,scrollEnd,viewportWidth]);
   // Full-screen map has no pan buttons, so native scrolling needs no JS event.
@@ -640,7 +662,8 @@ function LivingNeighborhoodScene({ reduceAnimation = false, paused = false, onOp
       <StreetCameo key={kind} kind={kind} month={now.getMonth()} day={now.getDate()} hour={hour} dark={dark}
         dry={weatherKind !== 'rain' && (kind === 'daytime' || weatherKind !== 'snow')}
         snowy={weatherKind === 'snow'} eligible={active && !paused && !jubilee && width > 0} motion={playing} />)}
-    {jubileeAllowed && jubilee?.stage==='basket' && width>0 && height>0 && <TateBasketDrop {...{width,height}} motion={!reduce}/>}
+    {jubileeAllowed && jubilee?.stage==='basket' && <JubileeGathering {...{width,height}} motion={!reduce} deadline={jubilee.deadline}/>}
+    {jubileeAllowed && jubilee?.stage==='basket' && width>0 && height>0 && <TateBasketDrop {...{width,height}} motion={!reduce} deadline={jubilee.deadline}/>}
     <LakeLighthouse night={dark} unread={lighthouseUnread} animate={playing} street={mapOnly} />
     <EncouragementSpot place="town" style={mapOnly ? { left: '69%', top: '72%' } : { left: '73%' }} />
     <NeighborhoodWalkers {...{ walkers, playing, width, height, onMeet, raining }} street={mapOnly} />
@@ -679,11 +702,12 @@ function LivingNeighborhoodScene({ reduceAnimation = false, paused = false, onOp
   </FittedArtwork>
   </ScrollView>
   </View>
+  {jubileeAllowed && jubilee?.stage==='prelude' && <TatePrelude deadline={jubilee.deadline} onStop={stopJubilee} motion={!reduce}/>}
   {jubileeAllowed && jubilee?.stage==='fireworks' &&
     <NeighborhoodJubilee motion={!reduce} withMusic={jubilee.music} onStop={stopJubilee} onError={failJubilee} />}
   {jubileeAllowed && jubileeWindow && <View style={s.jubileeControls}>
     <Text style={s.jubileeHint}>{jubileeWindow==='midnight'
-      ? 'Tate drops his sock basket at midnight. Keep the map open.' : 'Happy New Year from PayPlace Lane.'}</Text>
+      ? 'Tate’s sock basket countdown begins ten seconds before midnight. Keep the map open.' : 'Happy New Year from PayPlace Lane.'}</Text>
     {!reduce && <Pressable accessibilityRole="switch" accessibilityState={{checked:jubileeMusic}}
       accessibilityLabel="New Year fireworks music" onPress={()=>setJubileeMusic(value=>!value)} style={s.jubileeButton}>
       <Text style={s.jubileeLabel}>{jubileeMusic?'Fireworks music: on':'Fireworks music: off'}</Text>

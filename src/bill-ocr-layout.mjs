@@ -20,7 +20,17 @@ export function visionBillText(observations) {
   // A row containing fragments from two columns may be ambiguous. The
   // existing parser recognizes explicit labels and excludes ambiguous
   // values. Keep the original fragment boundaries as spaces, not digits.
-  const text = rows.map(row => row.fragments.sort((a,b)=>a.x-b.x).map(item=>item.text).join(' ')).join('\n');
+  const text = rows.map(row => {
+    const fragments=row.fragments.sort((a,b)=>a.x-b.x);
+    return fragments.map((item,index)=>{
+      const previous=fragments[index-1];
+      // A visibly separate statement-table heading/label on the right of
+      // a mailing block must not become part of the provider name or address.
+      const separate=previous && item.x>=.40 && item.x-previous.x-previous.width>=.025 &&
+        /^(?:account summary$|account (?:number|no\.?)\s*[-–—]\s*customer (?:id|number)|(?:total )?charges due (?:by|after)\b|current charges\b|previous balance\b|penalties\b|payments received\b|bill date\b|statement number\b)/i.test(item.text);
+      return (index ? separate ? '  ' : ' ' : '')+item.text;
+    }).join('');
+  }).join('\n');
   if (text.length > 50000) throw Error('This bill has too much text. Import a shorter document.');
   return {text};
 }

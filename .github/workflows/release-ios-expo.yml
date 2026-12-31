@@ -14,7 +14,7 @@ on:
       build_number:
         description: Build number for a signing-only archive
         type: string
-        default: '99'
+        default: '100'
       approve_testflight_upload:
         description: Upload the verified signed candidate to TestFlight (not App Store review)
         type: boolean
@@ -57,8 +57,8 @@ jobs:
             echo "::error::Direct upload is retired; use signed Expo artifact workflow."
             exit 1
           fi
-          if ! [[ "$PAYPLACE_BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]] || [ "$PAYPLACE_BUILD_NUMBER" -lt 99 ]; then
-            echo "::error::Build number must be confirmed unused and at least 99."
+          if ! [[ "$PAYPLACE_BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]] || [ "$PAYPLACE_BUILD_NUMBER" -lt 100 ]; then
+            echo "::error::Build number must be confirmed unused and at least 100."
             exit 1
           fi
       - name: Verify Apple-required Xcode and iOS SDK

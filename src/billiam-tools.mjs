@@ -1,5 +1,5 @@
-import { billDate, reviewedScannedBill } from './bill-scanner.mjs';
-export const BREAKDOWN_FIELDS = [['currentCharges','Current charges'],['pastDue','Past-due balance'],['minimumPayment','Minimum payment'],['lateFees','Late fees'],['otherFees','Other fees']];
+import { billDate, billStatementLines, reviewedScannedBill } from './bill-scanner.mjs';
+export const BREAKDOWN_FIELDS = [['currentCharges','Current charges'],['previousBalance','Previous balance'],['paymentsReceived','Payments received'],['pastDue','Past-due balance'],['minimumPayment','Minimum payment'],['lateFees','Late fees'],['otherFees','Other fees']];
 export const vendorKey = name => String(name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 export function amountCents(value, allowZero = false) {
   const text = String(value ?? '').trim().replace(/^\$\s*/,'');
@@ -8,12 +8,12 @@ export function amountCents(value, allowZero = false) {
   return Number.isSafeInteger(cents) && cents <= 1000000000 && (allowZero ? cents >= 0 : cents > 0) ? cents : null;
 }
 export function parseBreakdown(text) {
-  const lines = String(text || '').slice(0,50000).split(/\r?\n/).map(line=>line.trim());
-  const labels = {currentCharges:/^(?:current charges|new charges|current balance charges)\s*:?\s*(.*)$/i,pastDue:/^(?:past[ -]due(?: balance| amount)?|previous unpaid balance)\s*:?\s*(.*)$/i,minimumPayment:/^(?:minimum payment(?: due)?)\s*:?\s*(.*)$/i,lateFees:/^(?:late fees?|late payment fees?)\s*:?\s*(.*)$/i,otherFees:/^(?:other fees?|service fees?)\s*:?\s*(.*)$/i};
+  const lines = billStatementLines(text);
+  const labels = {currentCharges:/^(?:current charges(?:\s*[-–—]\s*services)?|new charges|current balance charges)\s*:?\s*(.*)$/i,pastDue:/^(?:past[ -]due(?: balance| amount)?|previous unpaid balance)\s*:?\s*(.*)$/i,minimumPayment:/^(?:minimum payment(?: due)?)\s*:?\s*(.*)$/i,lateFees:/^(?:late fees?|late payment fees?|penalties)\s*:?\s*(.*)$/i,otherFees:/^(?:other fees?|service fees?)\s*:?\s*(.*)$/i,previousBalance:/^previous balance\s*:?\s*(.*)$/i,paymentsReceived:/^payments received(?: since last bill)?\s*:?\s*(.*)$/i};
   return Object.fromEntries(Object.entries(labels).map(([field,re])=>{
-    const values = [...new Set(lines.flatMap((line,index)=>{const match=line.match(re);if(!match)return [];const cents=amountCents(match[1] || lines[index+1],true);return cents===null?[]:[(cents/100).toFixed(2)];}))];
+    const values = [...new Set(lines.flatMap((line,index)=>{const match=line.match(re);if(!match)return [];const token=match[1] || lines[index+1];const cents=amountCents(field==='paymentsReceived'?String(token || '').replace(/^[-−]\s*/, '').replace(/^\$\s*[-−]\s*/, '$'):token,true);return cents===null?[]:[(cents/100).toFixed(2)];}))];
     return [field,values.length===1?values[0]:''];
-  }));
+  }).filter(([field,value])=>value!=='' || !['previousBalance','paymentsReceived'].includes(field)));
 }
 export function reviewedBreakdown(draft = {}) {
   const fields = {};

@@ -22,3 +22,17 @@ export function scheduleNeighborhoodMidnight(target, run, clock = { now: Date.no
   }, delay);
   return () => clock.cancel(task);
 }
+
+// Start the basket during the final ten seconds, not after midnight. A user
+// who opens the map during the countdown joins at the correct remaining time.
+export const TATE_COUNTDOWN_MS = 10000;
+export function scheduleNeighborhoodCountdown(target, run, clock = {now:Date.now,schedule:setTimeout,cancel:clearTimeout}) {
+  if(!Number.isFinite(target)) return ()=>{};
+  const now=clock.now();
+  if(now>target) return ()=>{};
+  const task=clock.schedule(()=>{
+    const current=clock.now();
+    if(current>=target-TATE_COUNTDOWN_MS && current<=target+15000)run(target);
+  },Math.max(0,target-TATE_COUNTDOWN_MS-now));
+  return ()=>clock.cancel(task);
+}

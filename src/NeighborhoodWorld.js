@@ -8,6 +8,7 @@ import { isWeatherZip } from './neighborhood-local-weather.mjs';
 import { neighborhoodResidents, neighborhoodWalkRoute, neighborhoodWeatherNames } from './neighborhood-world.mjs';
 import useNeighborhoodClock from './useNeighborhoodClock';
 import { daddyPorchRoute, streetWalkerScale } from './neighborhood-street-perspective.mjs';
+import { TATE_COUNTDOWN_MS } from './neighborhood-fireworks.mjs';
 
 const sprites = {
   daddy: { grip: [0.67, 0.54], source: require('../assets/characters/town-daddy.png'), walk: require('../assets/characters/town-daddy-walk.png'), scale: 1, stepMs: 84 },
@@ -210,6 +211,87 @@ export function NeighborhoodWalkers({ walkers, playing, width, height, onMeet, r
     return sprite && route && <Walker key={`${resident.id}-${resident.destination}-${resident.path}`}
       perspective={Boolean(street && streetRoute)} {...{ resident, route, sprite, width, height, index, onMeet, raining }} />;
   });
+}
+
+// One-time New Year gathering, using the same realistic, clothed eight-frame
+// walk artwork and street depth scale as the normal neighborhood. Tate stays
+// in his basket, Annie is the oak, and Wyatt/Tomas remain at the lighthouse.
+const jubileeRoutes = {
+  daddy:{route:[...daddyPorchRoute].reverse().concat([[.36,.91],[.365,.88]]),end:6200},
+  westley:{route:[...streetWalks.Westley].reverse().concat([[.42,.79],[.445,.75]]),end:4500},
+  chapo:{route:[...streetWalks.Chapo].reverse().concat([[.50,.76],[.565,.735]]),end:5100},
+  billiam:{route:[...streetWalks.Billiam].reverse().concat([[.55,.68],[.515,.65]]),end:4800},
+  em:{route:[...streetWalks.Spa].reverse().concat([[.60,.79],[.61,.88]]),end:7200},
+  bobbie:{route:[...streetWalks.Cabaret].reverse().concat([[.69,.80],[.68,.795]]),end:7300},
+};
+function JubileeNeighbor({id,entry,width,height,deadline,motion}) {
+  const sprite=sprites[id],route=entry.route;
+  const projected=streetWalkerScale(route,height,sprite.scale);
+  const size=projected.artworkHeight;
+  const progress=useRef(new Animated.Value(0)).current;
+  const [walking,setWalking]=useState(motion);
+  const start=deadline-TATE_COUNTDOWN_MS;
+  const duration=entry.end;
+  useEffect(()=>{
+    const elapsed=Math.max(0,Date.now()-start);
+    const fraction=motion?Math.min(1,elapsed/duration):1;
+    progress.setValue(fraction);
+    if(fraction>=1){setWalking(false);return;}
+    let mounted=true;
+    setWalking(true);
+    const move=Animated.timing(progress,{toValue:1,duration:Math.max(0,duration-elapsed),
+      easing:Easing.linear,useNativeDriver:true,isInteraction:false});
+    move.start(({finished})=>{if(mounted&&finished)setWalking(false);});
+    return ()=>{mounted=false;move.stop();};
+  },[deadline,progress,motion,duration,start]);
+  const distance=route.reduce((sum,[x,y],i)=>i?sum+Math.hypot((x-route[i-1][0])*width,(y-route[i-1][1])*height):0,0);
+  const points=route.reduce((steps,[x,y],i)=>i?[...steps,i===route.length-1?1:steps.at(-1)+Math.hypot((x-route[i-1][0])*width,(y-route[i-1][1])*height)/distance]:steps,[0]);
+  const facing=route.at(-1)[0]>=route[0][0]?1:-1;
+  return <Animated.View testID={`jubilee-neighbor-${id}`} pointerEvents="none" style={[s.walker,{
+    transform:[
+      {translateX:progress.interpolate({inputRange:points,outputRange:route.map(([x])=>x*width-size/2)})},
+      {translateY:progress.interpolate({inputRange:points,outputRange:route.map(([,y])=>y*height-size)})},
+    ]}]}>
+    <Animated.View style={{width:size,height:size,transformOrigin:'50% 100%',transform:[{scale:progress.interpolate({inputRange:points,outputRange:projected.scales})}]}}>
+      <View style={[s.walkerShadow,{left:size*.24,width:size*.52}]} />
+      {walking?<WalkArtwork sprite={{...sprite,stepMs:Math.max(50,Math.round(sprite.stepMs*.75))}} size={size} facing={facing} raining={false}/>:<Image source={sprite.source} resizeMode="contain" accessible={false} style={{width:size,height:size}}/>}
+    </Animated.View>
+  </Animated.View>;
+}
+
+const jubileeBlankets=[
+  {id:'daddy',source:require('../assets/characters/seasonal/jubilee-daddy-blanket.webp'),x:.405,y:.84,at:6100},
+  {id:'em',source:require('../assets/characters/seasonal/jubilee-em-blanket.webp'),x:.52,y:.85,at:7050}
+];
+function JubileeBlanket({entry,width,height,deadline,motion}){
+  const progress=useRef(new Animated.Value(0)).current;
+  useEffect(()=>{
+    const elapsed=Date.now()-(deadline-TATE_COUNTDOWN_MS+entry.at);
+    if(!motion||elapsed>=550){progress.setValue(1);return;}
+    const initial=Math.max(0,elapsed/550);
+    progress.setValue(initial);
+    let unfold;
+    const timer=setTimeout(()=>{
+      unfold=Animated.timing(progress,{toValue:1,duration:550*(1-initial),useNativeDriver:true,isInteraction:false});
+      unfold.start();
+    },Math.max(0,-elapsed));
+    return ()=>{clearTimeout(timer);unfold?.stop();};
+  },[entry.at,deadline,motion,progress]);
+  return <Animated.Image testID={`jubilee-blanket-${entry.id}`} pointerEvents="none" accessible={false}
+    source={entry.source} resizeMode="contain"
+    style={{position:'absolute',left:entry.x*width,top:entry.y*height,width:width*.125,height:height*.086,
+      opacity:progress.interpolate({inputRange:[0,.12,1],outputRange:[0,.9,1]}),
+      transform:[{translateY:progress.interpolate({inputRange:[0,1],outputRange:[-height*.06,0]})},
+        {scale:progress.interpolate({inputRange:[0,1],outputRange:[.35,1]})}]}}/>;
+}
+
+export function JubileeGathering({width,height,deadline,motion}){
+  if(!width||!height)return null;
+  return <View testID="jubilee-neighbors-gather" pointerEvents="none" accessible={false}
+    importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFillObject}>
+    {jubileeBlankets.map(entry=><JubileeBlanket key={entry.id} {...{entry,width,height,deadline,motion}}/>)}
+    {Object.entries(jubileeRoutes).map(([id,entry])=><JubileeNeighbor key={id} {...{id,entry,width,height,deadline,motion}}/>)}
+  </View>;
 }
 
 const particles = {

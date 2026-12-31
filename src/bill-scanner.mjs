@@ -26,7 +26,43 @@ function money(value) {
   return amount > 0 && amount <= 10000000 ? amount.toFixed(2) : '';
 }
 
+// Utility statements often place their return address beside the account table.
+const tableLabel = /^(?:account (?:number|no\.?)\s*[-–—]\s*customer (?:id|number)|(?:total )?charges due (?:by|after)\b|current charges\b|previous balance\b|penalties\b|payments received(?: since last bill)?\b|amount due\b|bill date\b|statement number\b)/i;
+export function billStatementLines(raw) {
+  return String(raw ?? '').slice(0,50000)
+    .replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B-\u001F]/g, '')
+    .split('\n').flatMap(row => {
+      // Split clearly labeled right-hand cells from unrelated left-hand cells
+      // when PDF extraction retains tabs/column spacing. Do not split values.
+      const cells = row.split(/\t+| {2,}/).map(part=>part.trim()).filter(Boolean);
+      const boundary = cells.findIndex((part,index)=>index>0 && tableLabel.test(part));
+      if (boundary < 0 || tableLabel.test(cells[0])) return [row.trim()];
+      const left=cells.slice(0,boundary).join(' ');
+      // Never promote "minimum payment", "past due", etc. to the total due.
+      if (!/^(?:p\.?\s*o\.?\s+box\s+\d|\d+\s+.+\b(?:street|st|avenue|ave|road|rd|drive|dr|lane|ln|boulevard|blvd)\b|[\p{L} .'-]+,\s*[A-Z]{2}\s+\d{5}|customer service\b|(?:https?:\/\/|www\.)|[\w.+-]+@[\w.-]+\.[a-z]{2,})/iu.test(left)) return [row.trim()];
+      return [left,cells.slice(boundary).join(' ')];
+    }).map(line=>line.trim()).filter(Boolean);
+}
+function readTimedCharge(line,next) {
+  // An explicitly labeled before-deadline total is not the penalty-inclusive
+  // "after 5 PM" amount. Only accept a complete date, and an explicit amount.
+  const label=line.match(/^(?:(total)\s+)?charges due by\s+(?:(?:[1-9]|1[0-2])(?::[0-5]\d)?\s*[ap]\.?m\.?\s*(?:on\s*)?)?:?\s*/i);
+  if(!label)return null;
+  const tail=line.slice(label[0].length).trim();
+  const dateAndAmount=tail.match(/^(\d{1,2}[/.-]\d{1,2}[/.-]\d{4}|\d{4}-\d{2}-\d{2})(?:\s+(.*))?$/);
+  const due=billDate(dateAndAmount?.[1] || (!tail ? next : ''));
+  if(!due)return null;
+  return {due,amount:label[1] && dateAndAmount ? money(dateAndAmount[2] === '$' ? '$'+(next || '') : dateAndAmount[2] || (/^\$?\s*\d[\d,]*\.\d{2}$/.test(next || '')?next:'')) : ''};
+}
+
 function readAccountLast4(line, next) {
+  // A two-part account/customer-ID row contains two different identifiers.
+  // Retain only the suffix of the explicitly first (account) field.
+  const combined=line.match(/^account (?:number|no\.?)\s*[-–—]\s*customer (?:id|number)\s*:?\s*(.*)$/i);
+  if(combined){
+    const pair=(combined[1] || next || '').match(/^(\d{4,30})\s*[-–—]\s*(\d{3,30})$/);
+    return pair ? pair[1].slice(-4) : '';
+  }
   const label = line.match(/^(?:(?:customer|billing|service)\s+)?(?:account|acct\.?)\s*(?:(?:number|no\.?)(?=\s|:|#|$)|#)?\s*/i);
   if (!label || !/^(?:account|acct)(?=[.\s:#]|$)/i.test(line.replace(/^(?:customer|billing|service)\s+/i,''))) return '';
   let tail = line.slice(label[0].length).trim();
@@ -43,7 +79,7 @@ function readAccountLast4(line, next) {
 }
 
 function cleanBillName(value) {
-  const name = String(value || '').trim().replace(/\s+/g, ' ');
+  const name = String(value || '').trim().replace(/\s+/g, ' ').replace(/\s+ACCOUNT SUMMARY$/i,'');
   return name.length >= 3 && name.length <= 100
     && /^[\p{L}\p{N}][\p{L}\p{N} &'’.,()–-]*$/u.test(name)
     && /\p{L}/u.test(name)
@@ -52,14 +88,14 @@ function cleanBillName(value) {
 }
 
 export function parseBillText(raw) {
-  const lines = String(raw ?? '').slice(0, 50000)
-    .replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B-\u001F]/g, '')
-    .split('\n').map(line => line.trim()).filter(Boolean);
+  const lines = billStatementLines(raw);
   const amounts = [], dates = [], accounts = new Set();
   const amountLabel = /^(total (?:amount )?(?:now )?due|amount (?:now )?due|balance due|current (?:amount|balance) due)\b\s*(?::|[–—-](?=\s))?\s*/i;
   const dateLabel = /^(?:payment due date|due date|payment due(?: on)?|due on|pay(?:ment)? by|due by)\b\s*(?::|[–—-](?=\s))?\s*/i;
   const names = new Map();
   lines.forEach((line, index) => {
+    const timed=readTimedCharge(line,lines[index+1]);
+    if(timed){dates.push(timed.due);if(timed.amount)amounts.push({value:timed.amount,rank:0});}
     // Separate explicit adjacent labels in the same OCR row, not arbitrary numbers.
     const firstLabel = line.match(amountLabel) || line.match(dateLabel);
     const splitLabels = /\s+(?=(?:payment due date|due date|payment due(?: on)?|due on|pay(?:ment)? by|due by|total (?:amount )?(?:now )?due|amount (?:now )?due|balance due|current (?:amount|balance) due)\b\s*(?::|[–—-](?=\s))?\s*(?=[$\dA-Za-z]))/gi;
